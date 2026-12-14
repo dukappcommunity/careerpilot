@@ -88,12 +88,13 @@ async function finishRun(admin, runId, source, status) {
 
 export { mergeExtraction };
 
-export async function extractFields(n) {
+export async function extractFields(n, admin = null) {
   try {
     const { data } = await structured({
       prompt: listingExtract,
       schema: listingExtractionSchema,
       effort: 'low',
+      track: admin ? { admin } : undefined,
       content: [{ type: 'text', text: `Listing type: ${n.type}\nTitle: ${n.title}\nOrganization: ${n.organization}\nLocations: ${n.locations.join('; ')}\n\n${untrusted('listing', clip(n.description_md, 30000))}` }],
     });
     return data;
@@ -126,7 +127,7 @@ export async function processListing(admin, msg) {
   }
 
   const raw = n.description_md ?? '';
-  const extracted = await extractFields(n);
+  const extracted = await extractFields(n, admin);
   const merged = mergeExtraction(n, extracted, `${raw}\n${n.apply_email ?? ''}`);
   const applyEmail = merged.apply_email ?? n.apply_email ?? detectApplyEmail(raw);
   // Only compact fields are cached. The description is used here (extraction, flags, embedding) and then dropped:

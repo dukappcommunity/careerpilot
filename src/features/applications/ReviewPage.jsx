@@ -12,6 +12,7 @@ import { useEmailAccounts } from '@/hooks/useDashboard';
 import { ErrorState, LineSkeleton } from '@/components/ui';
 import { STATUS_LABEL } from '@/lib/format';
 import MissingItems from './MissingItems';
+import TailoredResume from './TailoredResume';
 
 function EditableField({ field, onSave }) {
   const [editing, setEditing] = useState(false);
@@ -119,6 +120,8 @@ export default function ReviewPage() {
           </details>
         ) : null)}
       </section>
+
+      <TailoredResume listing={o} />
 
       {app.route === 'email' && !connected && (
         <div className="notice notice-info">Connect your Gmail or Outlook to send from your own address, or approve to get a ready-to-send copy. <Link className="link" to="/app/settings/email">Connect a mailbox</Link></div>

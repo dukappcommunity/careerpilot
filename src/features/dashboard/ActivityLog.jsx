@@ -12,6 +12,7 @@ const LABEL = {
   'application.failed.email': 'Sending failed', 'application.failed.api': 'Submission failed', 'application.started': 'Application started', 'application.rejected_by_user': 'You chose not to send',
   'application.confirmed_manual_send': 'You confirmed you sent it', 'email.connected': 'Mailbox connected', 'email.disconnected': 'Mailbox disconnected', 'resume.parsed': 'Resume read by AI',
   'draft.created': 'Draft created', 'account.exported': 'Data exported', 'auth.two_step_verified': 'Signed in (email code)', 'automation.paused': 'Automation paused', 'automation.resumed': 'Automation resumed',
+  'support.access_granted': 'You gave support access to your documents', 'support.access_revoked': 'You revoked support access', 'support.documents_viewed': 'Support viewed your documents (with your access)',
 };
 
 function detail(e) {

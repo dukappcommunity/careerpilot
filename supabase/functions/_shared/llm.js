@@ -3,6 +3,7 @@
 // treat it as data. The model never chooses where data is sent; destinations come from validated fields + approval.
 import Anthropic from '@anthropic-ai/sdk';
 import { toStructuredSchema } from './core/schemas.js';
+import { recordLlmUsage } from './monitor.js';
 
 export class LlmUnavailable extends Error {
   constructor(msg = 'AI features are not configured') {
@@ -36,7 +37,8 @@ export const MODEL = () => Deno.env.get('LLM_MODEL') ?? 'claude-opus-5-5';
  * @param {'low'|'medium'|'high'} [o.effort]
  * @param {number} [o.maxTokens]
  */
-export async function structured({ prompt, content, schema, effort = 'medium', maxTokens = 16000 }) {
+/** `track` = { admin, userId } to record token usage for cost monitoring (counts only). */
+export async function structured({ prompt, content, schema, effort = 'medium', maxTokens = 16000, track }) {
   const anthropic = getClient();
   const res = await anthropic.beta.messages.create({
     model: MODEL(),
@@ -48,6 +50,7 @@ export async function structured({ prompt, content, schema, effort = 'medium', m
     output_config: { effort, format: { type: 'json_schema', schema: toStructuredSchema(schema) } },
     messages: [{ role: 'user', content }],
   });
+  if (track?.admin) await recordLlmUsage(track.admin, { userId: track.userId ?? null, feature: prompt.id, model: res.model, usage: res.usage });
   if (res.stop_reason === 'refusal') throw new LlmOutputError('The AI declined this request');
   if (res.stop_reason === 'max_tokens') throw new LlmOutputError('The AI response was cut off');
   const text = res.content.filter((b) => b.type === 'text').map((b) => b.text).join('');

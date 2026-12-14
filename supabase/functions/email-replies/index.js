@@ -6,10 +6,12 @@ import { gmail, outlook } from '../_shared/mail/providers.js';
 import { replyClassificationSchema } from '../_shared/core/schemas.js';
 import { LlmUnavailable, structured, untrusted } from '../_shared/llm.js';
 import { replyClassify } from '../_shared/prompts/index.js';
+import { recordRun } from '../_shared/monitor.js';
 
 serve(async (req) => {
   requireCron(req);
   const admin = adminClient();
+  const started = Date.now();
   const since = new Date(Date.now() - 60 * 86400000).toISOString();
   const { data: accounts } = await admin.from('email_accounts').select('*').eq('status', 'connected').eq('reply_tracking', true);
   let found = 0;
@@ -42,7 +44,7 @@ serve(async (req) => {
       for (const m of incoming) {
         let cls = { classified_as: 'other', suggested_status: null, summary: 'New reply' };
         try {
-          cls = (await structured({ prompt: replyClassify, schema: replyClassificationSchema, effort: 'low', content: [{ type: 'text', text: untrusted('email', String(m.text ?? '').slice(0, 8000)) }] })).data;
+          cls = (await structured({ prompt: replyClassify, schema: replyClassificationSchema, effort: 'low', track: { admin, userId: acct.user_id }, content: [{ type: 'text', text: untrusted('email', String(m.text ?? '').slice(0, 8000)) }] })).data;
         } catch (e) {
           if (!(e instanceof LlmUnavailable)) console.error('[classify]', e.message);
         }
@@ -56,5 +58,6 @@ serve(async (req) => {
       }
     }
   }
+  await recordRun(admin, 'email-replies', started, { items: found });
   return json(req, { replies: found });
 });

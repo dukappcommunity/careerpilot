@@ -34,8 +34,9 @@ export function useRates() {
     queryKey: ['rates'],
     staleTime: 6 * 3600_000,
     queryFn: async () => {
-      const rows = unwrap(await supabase.from('fx_rates').select('currency, usd_rate, as_of'));
-      return { rates: Object.fromEntries(rows.map((r) => [r.currency, Number(r.usd_rate)])), asOf: rows[0]?.as_of ?? null };
+      const rows = unwrap(await supabase.from('fx_rates').select('currency, usd_rate, as_of, source'));
+      const latest = rows.reduce((a, r) => (!a || r.as_of > a.as_of ? r : a), null);
+      return { rates: Object.fromEntries(rows.map((r) => [r.currency, Number(r.usd_rate)])), asOf: latest?.as_of ?? null, source: latest?.source ?? null };
     },
   });
 }

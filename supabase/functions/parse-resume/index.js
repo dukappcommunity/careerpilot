@@ -38,7 +38,7 @@ serve(async (req) => {
     const content = doc.mime === 'application/pdf'
       ? [pdfBlock(toBase64(bytes)), { type: 'text', text: 'Parse the attached resume.' }]
       : [{ type: 'text', text: `Parse this resume:\n\n${untrusted('resume', docxText(bytes))}` }];
-    const { data, meta } = await structured({ prompt: resumeParse, schema: parsedResumeSchema, content, effort: 'medium' });
+    const { data, meta } = await structured({ prompt: resumeParse, schema: parsedResumeSchema, content, effort: 'medium', track: { admin, userId: user.id } });
 
     const { data: existing } = await admin.from('profiles').select('data, confirmed_sections').eq('user_id', user.id).single();
     const hasData = (existing?.data?.experience ?? []).length || (existing?.data?.education ?? []).length;

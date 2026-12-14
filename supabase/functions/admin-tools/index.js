@@ -24,6 +24,7 @@ const Body = z.discriminatedUnion('action', [
   }) }),
   z.object({ action: z.literal('run_source'), source_id: z.uuid() }),
   z.object({ action: z.literal('curate_url'), url: z.url({ protocol: /^https$/ }), type: z.enum(['job', 'scholarship']).default('scholarship'), organization: z.string().min(2).max(200), title: z.string().min(2).max(300) }),
+  z.object({ action: z.literal('support_documents'), email: z.email() }),
   z.object({ action: z.literal('review_listing'), opportunity_id: z.uuid(), decision: z.enum(['publish', 'reject', 'close']), patch: z.record(z.string(), z.any()).optional() }),
 ]);
 
@@ -47,9 +48,10 @@ serve(async (req) => {
         admin.from('email_messages').select('id').eq('status', 'failed').gte('created_at', since),
       ]);
       const { data: dbSize } = await admin.rpc('database_size_mb');
+      const { data: monitoring } = await admin.rpc('monitoring_summary', { p_days: 30 });
       const submitted = (apps ?? []).filter((a) => a.status === 'submitted').length;
       const failed = (apps ?? []).filter((a) => ['send_manually', 'needs_check'].includes(a.status)).length;
-      return json(req, { runs, queue_depths: depths ?? {}, pending_review: pending, flagged, submissions: { submitted, failed, error_rate: submitted + failed ? failed / (submitted + failed) : 0 }, email_failures: failedMail?.length ?? 0, database_mb: dbSize, database_limit_mb: Number(Deno.env.get('DB_LIMIT_MB') ?? 500) });
+      return json(req, { runs, queue_depths: depths ?? {}, pending_review: pending, flagged, submissions: { submitted, failed, error_rate: submitted + failed ? failed / (submitted + failed) : 0 }, email_failures: failedMail?.length ?? 0, database_mb: dbSize, database_limit_mb: Number(Deno.env.get('DB_LIMIT_MB') ?? 500), monitoring });
     }
     case 'update_source': {
       const { error } = await admin.from('sources').update(body.patch).eq('id', body.source_id);
@@ -74,7 +76,7 @@ serve(async (req) => {
       if (!res.ok) throw new HttpError(400, `The page returned ${res.status}`);
       const md = htmlToMarkdown((await res.text()).slice(0, 2_000_000));
       const n = { type: body.type, title: body.title, organization: body.organization, description_md: md, locations: [], skills: [], apply_email: null, deadline: null, allowed_timezones: [] };
-      const x = await extractFields(n);
+      const x = await extractFields(n, admin);
       const merged = mergeExtraction(n, x, md);
       const { data: src } = await admin.from('sources').select('id').eq('connector', 'manual').limit(1).single();
       const row = {
@@ -92,6 +94,23 @@ serve(async (req) => {
       if (src) await admin.from('opportunity_sources').insert({ opportunity_id: data.id, source_id: src.id, external_id: body.url, source_url: body.url });
       await log('listing.curated', data.id, { url: body.url });
       return json(req, { id: data.id, extracted: !!x, flags: row.flags, unverifiable: x?.unverifiable ?? ['AI extraction unavailable: fill in every field'] });
+    }
+    case 'support_documents': {
+      // Only with the user's active, time-limited grant; every viewing is logged in THEIR activity log.
+      const { data: target } = await admin.from('users').select('id, email').ilike('email', body.email.trim()).maybeSingle();
+      if (!target) throw new HttpError(404, 'No user with that email');
+      const now = new Date().toISOString();
+      const { data: g } = await admin.from('support_grants').select('*').eq('user_id', target.id).is('revoked_at', null).gt('expires_at', now).order('expires_at', { ascending: false }).limit(1).maybeSingle();
+      if (!g) throw new HttpError(403, 'This user has not given support access (or it expired). Ask them to grant it in Settings → Privacy & data.');
+      const { data: docs } = await admin.from('documents').select('id, type, version_label, file_name, size_bytes, scan_status, storage_key, created_at').eq('user_id', target.id).order('created_at', { ascending: false });
+      const files = [];
+      for (const d of docs ?? []) {
+        const { data: signed } = d.scan_status === 'clean' ? await admin.storage.from('documents').createSignedUrl(d.storage_key, 600) : { data: null };
+        files.push({ id: d.id, type: d.type, version_label: d.version_label, file_name: d.file_name, size_bytes: d.size_bytes, scan_status: d.scan_status, url: signed?.signedUrl ?? null });
+      }
+      await audit(admin, { userId: target.id, actor: 'admin', action: 'support.documents_viewed', target: g.id, details: { admin_id: user.id, documents: files.length, grant_expires_at: g.expires_at } });
+      await admin.from('notifications').insert({ user_id: target.id, type: 'support_access', channel: 'in_app', title: 'Support viewed your documents', body: `Under the access you granted (until ${g.expires_at.slice(0, 16).replace('T', ' ')} UTC).`, link: '/app/activity', sent_at: now });
+      return json(req, { grant: { reason: g.reason, expires_at: g.expires_at }, files });
     }
     case 'review_listing': {
       const patch = Object.fromEntries(Object.entries(body.patch ?? {}).filter(([k]) => EDITABLE.includes(k)));

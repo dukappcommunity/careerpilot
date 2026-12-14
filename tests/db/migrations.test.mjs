@@ -246,4 +246,23 @@ console.log('✓ account deletion cascades; audit log kept without the user link
   assert.ok(pub.some((x) => x.slug === 'ext-active'));
   console.log('✓ listing cache: expired hidden, evicted when gone at source; applications and saved items keep source IDs and history');
 }
+// ----------------------------------------------------------------------------- reminders, monitoring, support grants
+{
+  const u = await newUser('support@example.com');
+  await as(u, () => db.query(`insert into public.support_grants (user_id, reason, expires_at) values ($1, 'help', now() + interval '1 day')`, [u]));
+  await denied(as(u, () => db.query(`insert into public.support_grants (user_id, reason, expires_at) values ($1, 'too long', now() + interval '30 days')`, [u])));
+  const stranger = await newUser('stranger@example.com');
+  assert.equal((await as(stranger, () => all(`select * from public.support_grants`))).length, 0, 'grants are private');
+  await db.query(`insert into public.notifications (user_id, type, title) values ($1, 'reminder', 'r'), ($1, 'saved_search', 's'), ($1, 'admin_alert', 'a')`, [u]);
+  await db.query(`insert into public.llm_usage (user_id, feature, model, input_tokens, output_tokens) values ($1, 'draft', 'claude-opus-5-5', 1000000, 100000), (null, 'listing-extract', 'claude-opus-5-5', 500000, 0)`, [u]);
+  await db.query(`insert into public.job_runs (fn, duration_ms, items) values ('process-queue', 130000, 4), ('process-queue', 2000, 1)`);
+  const m = (await one(`select public.monitoring_summary(30) m`)).m;
+  assert.equal(Number(m.ai_cost_usd), 8, '1M in + 0.1M out ($4 + $2) + 0.5M in ($2)');
+  assert.equal(Number(m.ai_cost_system_usd), 2);
+  assert.equal(m.jobs[0].near_timeout, 1);
+  await denied(as(u, () => db.query(`select public.monitoring_summary(30)`)));
+  const recent = await as(null, () => all(`select slug from public.search_opportunities('{"type":"job","first_seen_after":"2999-01-01"}')`), { role: 'anon' });
+  assert.equal(recent.length, 0, 'saved-search alerts only see listings first seen after the last alert');
+  console.log('✓ support grants (max 7 days, private), new notification types, AI cost and job monitoring, saved-search filter');
+}
 console.log('\nAll database tests passed.');

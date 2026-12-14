@@ -12,6 +12,7 @@ import { useApplication, useDraft, useSaveOverrides, useSetApplicationStatus } f
 import { useDocuments, useReferees, useUploadDocument } from '@/hooks/useProfile';
 import { CopyButton, DeadlineChip, ErrorState, LineSkeleton, ScoreBadge } from '@/components/ui';
 import { fmtDate } from '@/lib/format';
+import TailoredResume from './TailoredResume';
 
 function Referees({ app }) {
   const { user } = useAuth();
@@ -183,6 +184,7 @@ export default function GuidedApplication() {
         {save.isPending && <p className="small muted" role="status">Saving progress…</p>}
       </section>
 
+      <TailoredResume listing={o} />
       {o.type === 'scholarship' && <Referees app={app} />}
       {o.type === 'scholarship' && <EssayHelper app={app} />}
 

@@ -20,6 +20,22 @@ function Health() {
           <div key={k} className="card"><div className="small muted">{k}</div><div style={{ fontSize: 24, fontWeight: 600, color: k.includes('error') && data.submissions.error_rate > 0.05 ? 'var(--danger)' : undefined }}>{v}</div></div>
         ))}
       </div>
+      {data.monitoring && (
+        <section className="card stack-sm" aria-labelledby="mon-h">
+          <h2 id="mon-h" style={{ fontSize: 17 }}>Last {data.monitoring.days} days</h2>
+          <p className="small">AI cost: <strong>${data.monitoring.ai_cost_usd}</strong> ({data.monitoring.ai_calls} calls) · per active user ${data.monitoring.ai_cost_per_user_usd} · background jobs ${data.monitoring.ai_cost_system_usd} · submission error rate {Math.round((data.monitoring.submission_error_rate ?? 0) * 1000) / 10}%</p>
+          {data.monitoring.ai_top_users?.length > 0 && <p className="small muted">Highest AI cost: {data.monitoring.ai_top_users.map((u) => `${u.user_id.slice(0, 8)}… $${u.cost} (${u.calls})`).join(' · ')}</p>}
+          <div style={{ overflowX: 'auto' }}>
+            <table className="table">
+              <thead><tr><th>Scheduled job</th><th>Runs</th><th>Average</th><th>Longest</th><th>Near time limit (&gt;120 s of 150 s)</th><th>Errors</th></tr></thead>
+              <tbody>{(data.monitoring.jobs ?? []).map((j) => (
+                <tr key={j.fn}><td>{j.fn}</td><td>{j.runs}</td><td>{(j.avg_ms / 1000).toFixed(1)} s</td><td>{(j.max_ms / 1000).toFixed(1)} s</td>
+                  <td style={j.near_timeout ? { color: 'var(--danger)' } : undefined}>{j.near_timeout}</td><td style={j.errors ? { color: 'var(--danger)' } : undefined}>{j.errors}</td></tr>
+              ))}</tbody>
+            </table>
+          </div>
+        </section>
+      )}
       <div style={{ overflowX: 'auto' }}>
         <table className="table">
           <thead><tr><th>Source</th><th>Started</th><th>Status</th><th>Fetched</th><th>New</th><th>Updated</th><th>Closed</th><th>Flagged</th><th>Errors</th></tr></thead>
@@ -147,14 +163,37 @@ function ReviewQueue() {
   );
 }
 
+function Support() {
+  const [email, setEmail] = useState('');
+  const view = useMutation({ mutationFn: () => admin({ action: 'support_documents', email }), onError: (e) => toast.error(e.message) });
+  return (
+    <div className="stack">
+      <p className="small muted">You can see a user's documents only while they have given support access (Settings → Privacy & data). Each viewing is recorded in their activity log and they are notified. Links expire after 10 minutes.</p>
+      <form className="row" onSubmit={(e) => { e.preventDefault(); view.mutate(); }}>
+        <input className="input" style={{ maxWidth: 320 }} type="email" required aria-label="User email" placeholder="user@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <button className="btn btn-primary" disabled={view.isPending}>Open documents</button>
+      </form>
+      {view.data && (
+        <div className="card stack-sm">
+          <p className="small">Access granted for: <strong>{view.data.grant.reason}</strong> · until {fmtDate(view.data.grant.expires_at, 'UTC', 'd MMM yyyy, HH:mm')} UTC</p>
+          <ul className="list-plain stack-sm">
+            {view.data.files.map((f) => <li key={f.id} className="spread small"><span>{f.file_name} · {f.type} · {f.version_label}</span>{f.url ? <a className="btn btn-sm" href={f.url} target="_blank" rel="noopener noreferrer">Open</a> : <span className="muted">{f.scan_status}</span>}</li>)}
+            {!view.data.files.length && <li className="muted small">No documents.</li>}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function AdminPage() {
   const [tab, setTab] = useState('health');
-  const tabs = [['health', 'Health'], ['sources', 'Sources'], ['curation', 'Add a listing'], ['queue', 'Review queue']];
+  const tabs = [['health', 'Health'], ['sources', 'Sources'], ['curation', 'Add a listing'], ['queue', 'Review queue'], ['support', 'Support']];
   return (
     <div className="stack">
       <h1 className="page-title">Admin</h1>
       <div className="pill-row" role="tablist">{tabs.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className="pill" onClick={() => setTab(k)}>{l}</button>)}</div>
-      <div role="tabpanel">{tab === 'health' ? <Health /> : tab === 'sources' ? <Sources /> : tab === 'curation' ? <Curation /> : <ReviewQueue />}</div>
+      <div role="tabpanel">{tab === 'health' ? <Health /> : tab === 'sources' ? <Sources /> : tab === 'curation' ? <Curation /> : tab === 'support' ? <Support /> : <ReviewQueue />}</div>
     </div>
   );
 }

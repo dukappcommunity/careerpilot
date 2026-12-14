@@ -5,6 +5,7 @@ import { callFunction } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
 import { useConsents, useSetConsent } from '@/hooks/useProfile';
 import { Dialog } from '@/components/ui';
+import SupportAccess from './SupportAccess';
 
 export const CONSENT_TEXT = {
   matching: { title: 'Match me with listings', body: 'Compare your profile and preferences with job and scholarship listings to score and explain matches. Your data stays in CareerPilot.' },
@@ -55,6 +56,7 @@ export default function PrivacySettings() {
           </label>
         ))}
       </section>
+      <SupportAccess />
       <section className="card stack-sm" aria-labelledby="export-h">
         <h2 id="export-h" style={{ fontSize: 18 }}>Export your data</h2>
         <p className="small muted">A ZIP with everything we hold about you (JSON) and all your files.</p>

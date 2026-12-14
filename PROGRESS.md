@@ -32,6 +32,11 @@ All 5 phases have been built (2026-12-14). The README holds the setup steps, the
 - CI fixes: branch coverage 78.9% (gate 70%); Lighthouse runs all categories, 100 on all four for the public pages.
 - Needs the user: push with a dukappcommunity token; Vercel env vars; a Supabase project. See README "Deployment".
 
+## Remaining spec features (2026-12-14)
+- Built: saved-search alerts; match and note reminders; skill-gap insights; tailored resume with diff; daily exchange rates with the rate date shown; support grants; monitoring (AI cost per user, job durations, admin alerts above a 5% error rate). Migration 0013.
+- Not built, with reasons (README "Known gaps"): /fr/ and /rw/ pages (need translated content); SMTP/IMAP (Edge Functions block SMTP ports).
+- Tests: 142 unit, DB suite, lint 0 errors; all 20 app screens render in Chrome against a mocked backend with no JS errors.
+
 ## Open decisions for the user
 1. Confirm the extra libraries and that AI crawlers are allowed (README "Decisions").
 2. Share images are SVG; social networks need PNG.

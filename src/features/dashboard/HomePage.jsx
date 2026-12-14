@@ -11,6 +11,7 @@ import { useUpdateUser } from '@/hooks/useProfile';
 import { OpportunityCard } from '@/components/OpportunityCard';
 import { CardSkeleton, EmptyState, ErrorState } from '@/components/ui';
 import { STATUS_LABEL, fmtDate } from '@/lib/format';
+import SkillGaps from '@/features/matches/SkillGaps';
 
 export const CATEGORY_PILLS = [
   ['', 'home.all', LayoutGrid], ['it-software', null, Code2, 'IT & Software'], ['data', null, BarChart3, 'Data'], ['design', null, Palette, 'Design'],
@@ -136,6 +137,7 @@ export default function HomePage() {
           </div>
         </section>
       )}
+      <div className="section"><SkillGaps compact /></div>
       <p className="small muted row"><Briefcase size={14} aria-hidden="true" /> Listings come from official job-board APIs and programme pages, re-checked daily.</p>
     </div>
   );

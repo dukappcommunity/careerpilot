@@ -108,8 +108,84 @@ export async function runHourly(admin, now = new Date()) {
     stats.expiring++;
   }
 
+  Object.assign(stats, await savedSearchAlerts(admin, users ?? [], prefsBy, now));
+  Object.assign(stats, await personalReminders(admin, prefsBy, now));
+  Object.assign(stats, await adminAlerts(admin, now));
   stats.emailed = await deliverEmails(admin, users ?? [], prefsBy, now);
   return stats;
+}
+
+/** Saved searches: new results since the last alert, hourly (instant), at the digest hour (daily) or Mondays (weekly). */
+export async function savedSearchAlerts(admin, users, prefsBy, now = new Date()) {
+  const { data: searches } = await admin.from('saved_searches').select('*').neq('alert', 'off');
+  let sent = 0;
+  for (const s of searches ?? []) {
+    const u = users.find((x) => x.id === s.user_id);
+    if (!u) continue;
+    const prefs = prefsBy.get(u.id) ?? {};
+    const h = localHour(u.time_zone, now);
+    const digestHour = prefs.notifications?.digest_hour ?? 8;
+    const due = s.alert === 'instant' || (s.alert === 'daily' && h === digestHour) || (s.alert === 'weekly' && h === digestHour && localDay(u.time_zone, now) === 'Mon');
+    if (!due) continue;
+    const since = s.last_alerted_at ?? s.created_at;
+    const { data: rows, error } = await admin.rpc('search_opportunities', { p: { ...(s.query ?? {}), type: s.type, first_seen_after: since, limit: 10, offset: 0 } });
+    await admin.from('saved_searches').update({ last_alerted_at: now.toISOString() }).eq('id', s.id);
+    if (error || !rows?.length) continue;
+    await queue(admin, u.id, prefs, {
+      type: 'saved_search', title: `${rows.length}${rows.length === 10 ? '+' : ''} new result${rows.length === 1 ? '' : 's'} for "${s.name}"`,
+      link: `/app/${s.type === 'job' ? 'jobs' : 'scholarships'}`, dedupe_key: `saved:${s.id}:${now.toISOString().slice(0, 13)}`,
+      payload: { items: rows.map((r) => ({ id: r.id, title: r.title, organization: r.organization, deadline: r.deadline, score: r.score ?? '–' })) },
+    });
+    sent++;
+  }
+  return { saved_search_alerts: sent };
+}
+
+/** "Remind me in 3 days" on matches; follow-up reminders and interviews (24 h ahead) from application notes. */
+export async function personalReminders(admin, prefsBy, now = new Date()) {
+  let n = 0;
+  const { data: due } = await admin.from('matches').select('id, user_id, remind_at, opportunity:opportunities(id, title, organization, status)')
+    .lte('remind_at', now.toISOString()).not('remind_at', 'is', null).limit(500);
+  for (const m of due ?? []) {
+    if (m.opportunity && ['open', 'closing_soon', 'unverified'].includes(m.opportunity.status)) {
+      await queue(admin, m.user_id, prefsBy.get(m.user_id), { type: 'reminder', title: `Reminder: ${m.opportunity.title} · ${m.opportunity.organization}`, body: 'You asked us to remind you about this opportunity.', link: `/app/opportunities/${m.opportunity.id}`, dedupe_key: `remind:${m.id}:${m.remind_at}` });
+      n++;
+    }
+    await admin.from('matches').update({ remind_at: null }).eq('id', m.id);
+  }
+  const soon = new Date(+now + 24 * 3600000).toISOString();
+  const { data: notes } = await admin.from('application_notes').select('id, user_id, application_id, kind, body, due_at')
+    .is('notified_at', null).not('due_at', 'is', null).lte('due_at', soon).limit(500);
+  for (const note of notes ?? []) {
+    const isInterview = note.kind === 'interview';
+    if (!isInterview && new Date(note.due_at) > now) continue; // follow-ups fire when due; interviews 24 h ahead
+    await queue(admin, note.user_id, prefsBy.get(note.user_id), {
+      type: 'reminder', title: isInterview ? 'Interview within 24 hours' : 'Follow-up due', body: note.body.slice(0, 300),
+      link: `/app/applications/${note.application_id}`, dedupe_key: `note:${note.id}`,
+    });
+    await admin.from('application_notes').update({ notified_at: now.toISOString() }).eq('id', note.id);
+    n++;
+  }
+  return { reminders: n };
+}
+
+/** Admin alerts: submission error rate above 5% (with at least 10 sends in 24 h) and scheduled jobs close to the time limit. */
+export async function adminAlerts(admin, now = new Date()) {
+  const { data: m } = await admin.rpc('monitoring_summary', { p_days: 1 });
+  if (!m) return { admin_alerts: 0 };
+  const problems = [];
+  const total = (m.submissions_ok ?? 0) + (m.submissions_failed ?? 0);
+  if (total >= 10 && m.submission_error_rate > 0.05) problems.push(`Submission error rate ${(m.submission_error_rate * 100).toFixed(1)}% over the last 24 hours (${m.submissions_failed} of ${total}).`);
+  for (const j of m.jobs ?? []) if (j.near_timeout > 0 || j.errors > 0) problems.push(`${j.fn}: ${j.near_timeout} run(s) near the time limit, ${j.errors} error(s), longest ${Math.round(j.max_ms / 1000)} s.`);
+  if (!problems.length) return { admin_alerts: 0 };
+  const { data: admins } = await admin.from('users').select('id').eq('role', 'admin');
+  const day = now.toISOString().slice(0, 10);
+  for (const a of admins ?? [])
+    await admin.from('notifications').upsert(
+      ['in_app', 'email'].map((channel) => ({ user_id: a.id, type: 'admin_alert', channel, title: 'CareerPilot needs attention', body: problems.join('\n'), link: '/app/admin', dedupe_key: `admin-alert:${day}`, ...(channel === 'in_app' ? { sent_at: now.toISOString() } : {}) })),
+      { onConflict: 'user_id,channel,dedupe_key', ignoreDuplicates: true },
+    );
+  return { admin_alerts: problems.length };
 }
 
 /** Send queued email-channel notifications (outside quiet hours). */
@@ -127,7 +203,7 @@ export async function deliverEmails(admin, users, prefsBy, now = new Date()) {
     const html = layout({
       title: p.title,
       intro: p.body,
-      bodyHtml: items ? listHtml(items.map((i) => ({ title: `${i.title} · ${i.organization}`, href: `${siteUrl()}/app/opportunities/${i.id}`, meta: i.deadline ? `Deadline ${fmtDate(i.deadline, u.time_zone, u.locale)}` : '', badge: `${i.score}%` }))) : '',
+      bodyHtml: items ? listHtml(items.map((i) => ({ title: `${i.title} · ${i.organization}`, href: `${siteUrl()}/app/opportunities/${i.id}`, meta: i.deadline ? `Deadline ${fmtDate(i.deadline, u.time_zone, u.locale)}` : '', badge: typeof i.score === 'number' ? `${i.score}%` : null }))) : '',
       cta: p.link ? { label: 'Open CareerPilot', href: `${siteUrl()}${p.link}` } : null,
       unsubscribeUrl,
     });

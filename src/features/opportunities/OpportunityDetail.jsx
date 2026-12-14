@@ -10,6 +10,7 @@ import { useApplicationFor, useStartApplication } from '@/hooks/useApplications'
 import KeyFacts from '@/components/KeyFacts';
 import { DeadlineChip, ErrorState, LineSkeleton, ScoreRing } from '@/components/ui';
 import { bestOverlap } from '@core/timezones.js';
+import { FX_ATTRIBUTION } from '@core/fx.js';
 import { CATEGORY_LABEL, STATUS_LABEL, fmtDate, payLabel } from '@/lib/format';
 
 const Markdown = lazy(() => import('@/components/Markdown'));
@@ -81,6 +82,12 @@ export default function OpportunityDetail() {
               <div className="row">
                 <DeadlineChip deadline={o.deadline} />
                 {pay && <span className="chip">{pay.base}{pay.converted ? ` (${pay.converted})` : ''}</span>}
+                {pay?.converted && fx?.asOf && (
+                  <span className="small">
+                    Converted with rates from {fmtDate(fx.asOf, 'UTC')}
+                    {fx.source === 'exchangerate-api' && <> · <a className="link" href={FX_ATTRIBUTION.url} target="_blank" rel="noopener noreferrer">{FX_ATTRIBUTION.label}</a></>}
+                  </span>
+                )}
                 {overlap != null && <span className="chip"><Clock size={14} /> {overlap}h overlap with your working day</span>}
               </div>
             </div>

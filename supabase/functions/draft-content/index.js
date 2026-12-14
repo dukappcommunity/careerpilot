@@ -65,6 +65,7 @@ serve(async (req) => {
         prompt: PROMPTS[kind],
         schema: draftSchema,
         effort: 'medium',
+        track: { admin, userId: user.id },
         content: [{
           type: 'text',
           text: [

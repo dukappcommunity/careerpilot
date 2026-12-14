@@ -74,6 +74,16 @@ select vault.create_secret('<same value as CRON_SECRET>', 'cron_secret');
 - SMTP: Resend (same provider as Basai) so confirmation and reset emails come from your domain.
 - Two-step email check: after a password sign-in, the session cannot read user data until the 6-digit code is verified (`session_ok()` in every RLS policy). OAuth and MFA sessions skip it.
 
+## Reminders, insights and monitoring
+
+- **Saved-search alerts**: instant (hourly), daily at the user's digest hour, or weekly on Mondays. They list only listings first seen since the last alert.
+- **Reminders**: "remind me in 3 days" on matches, follow-up notes when due, and interview notes 24 hours ahead.
+- **Skill-gap insights** (Home and Profile): the skills your matches ask for most that your profile lacks, each with a free learning resource.
+- **Tailored resume** (review and guided pages): your own profile reordered for the listing, with a diff and Print / save as PDF. Nothing is added or reworded; tests check this.
+- **Pay in your currency**: exchange rates update daily from ExchangeRate-API's open-access endpoint (attribution shown), and the rate date appears next to converted pay.
+- **Support access**: users grant time-limited access (1 hour to 3 days, revocable) in Privacy & data. Admins see documents only under an active grant; each viewing is logged in the user's activity log and the user is notified.
+- **Monitoring** (Admin → Health): AI cost (total, per active user, background jobs, top users) from recorded token counts only, never prompts or outputs. It also shows scheduled-job durations against the 150 s Edge Function limit, errors and the submission error rate. Admins are alerted when the submission error rate passes 5% (at least 10 sends in 24 hours) or a job nears the time limit.
+
 ## Data model: user and application records; listings are a cache
 
 The database is a **user and application management system**, not a repository of every job and scholarship. Migration `0012_listing_cache.sql`; tested in `tests/db/migrations.test.mjs`.
@@ -194,6 +204,8 @@ The commit identity (above) is separate from the account that authenticates the 
 - **Apply APIs** (Greenhouse/Lever POST) require each employer's own key; without employer authorisation those listings use the manual guided route. No browser automation is built.
 - **Per-listing share images** are generated as SVG (`/og/<slug>`); Facebook, X and LinkedIn require PNG/JPEG. Alternative: render PNG at the edge with `workers-og` (new dependency) or pre-render images in the ingestion job.
 - **Kinyarwanda** translation file is in place but empty (falls back to English) — needs a native translator. French is translated.
+- **`/fr/` and `/rw/` public pages with `hreflang`**: the spec adds these *once translated pages exist*. Public pages are English only; translating the privacy policy and terms needs a professional or legal review.
+- **SMTP/IMAP for other email providers** (optional in the spec): not built. Supabase Edge Functions block outbound SMTP ports 25 and 587. Users without Gmail or Outlook get the ready-to-send copy.
 - **LLM evaluation set:** runner and format are ready with 3 synthetic cases; the 50+ real, consented, anonymised resumes and listings must be collected.
 - **Edge Functions were not executed in this environment** (no Docker / Deno here): they pass a syntax check and share fully unit-tested core logic; run `supabase functions serve` and the e2e suite before release.
 - **Legal:** privacy policy and terms are plain-language drafts — have a lawyer review them and the automation model before public launch. Sign a DPA with Anthropic and Voyage.

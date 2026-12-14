@@ -5,6 +5,7 @@ import { adminClient, json, requireCron, serve } from '../_shared/http.js';
 import { processListing } from '../_shared/jobs/ingest.js';
 import { matchListing, matchUser, loadRates } from '../_shared/jobs/match.js';
 import { submitApplication } from '../_shared/jobs/applications.js';
+import { recordRun } from '../_shared/monitor.js';
 
 const BUDGET_MS = 45_000;
 
@@ -51,5 +52,6 @@ serve(async (req) => {
       await matchUser(admin, m.user_id, { rates });
     } else if (m.kind === 'listing') await matchListing(admin, m.opportunity_id, { rates, offset: m.offset ?? 0 });
   });
+  await recordRun(admin, 'process-queue', started, { items: stats.ingest + stats.match + stats.submit, error: stats.failed ? `${stats.failed} message(s) dropped after 5 attempts` : null });
   return json(req, { ...stats, ms: Date.now() - started });
 });
