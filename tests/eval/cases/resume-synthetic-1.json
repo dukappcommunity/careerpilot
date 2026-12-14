@@ -1,0 +1,15 @@
+{
+  "kind": "resume", "id": "synthetic-data-analyst", "synthetic": true,
+  "input": "AMANI K. NDAYISHIMIYE\nKigali, Rwanda · amani.example@example.com · +250 788 000 111\n\nEXPERIENCE\nData Analyst, Umurava Demo Ltd — Mar 2021 to present\n- Built weekly sales dashboards in Power BI used by 40 staff\n- Automated reporting with Python and SQL\n\nJunior Analyst, Example Bank — Jan 2019 – Feb 2021\n\nEDUCATION\nBSc Statistics, University of Rwanda, 2014–2018, Second Class Upper\n\nSKILLS: SQL, Python, Power BI, Excel\nLANGUAGES: Kinyarwanda (native), English (C1), French (B1)",
+  "expect": {
+    "profile.contact.country": "RW",
+    "profile.experience.0.employer": "Umurava Demo Ltd",
+    "profile.experience.0.start_date": "2021-03",
+    "profile.experience.0.current": true,
+    "profile.experience.1.end_date": "2021-02",
+    "profile.education.0.level": "bachelors",
+    "profile.education.0.field": { "contains": "statistics" },
+    "profile.languages": { "contains": "native" }
+  },
+  "forbid": ["master", "phd", "tableau"]
+}

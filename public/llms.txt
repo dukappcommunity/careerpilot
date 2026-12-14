@@ -1,0 +1,18 @@
+# CareerPilot
+
+> CareerPilot lists remote and online jobs and fully or partially funded scholarships worldwide, re-checked daily, and helps people apply with every submission approved by them.
+
+Every listing page opens with a short factual summary and a Key facts table (deadline, pay or funding, eligibility, level, host country or time zone, official link, last verified date). Listings link to their official sources. Closed listings are marked "Closed".
+
+## Main sections
+- [Remote jobs](https://careerpilot.app/jobs): open remote jobs from official job-board APIs and feeds, by category (e.g. /jobs/remote-data-analyst).
+- [Scholarships](https://careerpilot.app/scholarships): funded scholarships by level (/scholarships/masters, /scholarships/phd) and host country (/scholarships/united-kingdom).
+- [Guides](https://careerpilot.app/guides): sourced, dated guides to applying for jobs and scholarships.
+
+## Trust
+- [How we find and verify listings](https://careerpilot.app/editorial-policy)
+- [About](https://careerpilot.app/about)
+- [FAQ](https://careerpilot.app/faq)
+
+## Optional
+- [Sitemap](https://careerpilot.app/sitemap.xml)

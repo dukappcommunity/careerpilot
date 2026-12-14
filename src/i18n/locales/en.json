@@ -1,0 +1,105 @@
+{
+  "nav": {
+    "home": "Home",
+    "jobs": "Jobs",
+    "scholarships": "Scholarships",
+    "applications": "Applications",
+    "calendar": "Calendar",
+    "settings": "Settings",
+    "profile": "Profile",
+    "activity": "Activity log",
+    "admin": "Admin",
+    "skip": "Skip to content",
+    "search": "Search",
+    "openPanel": "Open profile panel"
+  },
+  "greeting": {
+    "morning": "Good morning, {{name}}.",
+    "afternoon": "Good afternoon, {{name}}.",
+    "evening": "Good evening, {{name}}.",
+    "matches_one": "{{count}} new match today",
+    "matches_other": "{{count}} new matches today",
+    "noMatches": "No new matches yet today"
+  },
+  "home": {
+    "topMatches": "Top matches",
+    "possible": "Possible matches",
+    "actionNeeded": "Action needed",
+    "all": "All",
+    "inProgress": "In progress",
+    "applications": "Applications",
+    "profileStrength": "Profile strength",
+    "automationPaused": "All automation is paused",
+    "rulesActive_one": "{{count}} standing rule active",
+    "rulesActive_other": "{{count}} standing rules active"
+  },
+  "tiles": {
+    "newMatches": "New matches",
+    "submitted": "Submitted this month",
+    "pending": "Pending approval",
+    "needsInfo": "Needs information",
+    "deadlines": "Deadlines in 7 days",
+    "interviews": "Interviews / shortlists"
+  },
+  "find": {
+    "recommendedJobs": "Recommended jobs",
+    "recommendedScholarships": "Recommended scholarships",
+    "keyword": "Keyword",
+    "timezone": "Time zone",
+    "experience": "Experience",
+    "payPeriod": "Pay period",
+    "salary": "Salary range",
+    "degree": "Degree level",
+    "hostCountry": "Host country",
+    "funding": "Funding",
+    "deadline": "Deadline before",
+    "sort": "Sort",
+    "grid": "Grid view",
+    "list": "List view",
+    "details": "Details",
+    "completeProfile": "Complete your profile to get better matches",
+    "noResults": "Nothing matches these filters. Try removing a filter or widening the salary range.",
+    "loadMore": "Load more"
+  },
+  "detail": {
+    "reviewApply": "Review and apply",
+    "reviewEmail": "Review email",
+    "guided": "Start guided application",
+    "reasons": "Why it matches",
+    "gaps": "Gaps",
+    "keyFacts": "Key facts",
+    "original": "View original listing",
+    "lastVerified": "Last verified {{date}}",
+    "unverified": "Some details of this listing could not be verified. Check the official page before applying.",
+    "closed": "This listing is closed."
+  },
+  "review": {
+    "title": "Review before sending",
+    "intro": "This is exactly what will be sent. Nothing leaves CareerPilot until you approve it.",
+    "approve": "Approve and send",
+    "save": "Save for later",
+    "reject": "Don't send",
+    "edit": "Edit",
+    "generated": "AI draft: check it",
+    "stale": "The application changed since you opened it. Review the updated version."
+  },
+  "status": {
+    "needs_information": "Incomplete: needs information",
+    "ready_for_review": "Pending your review",
+    "submitted": "Submitted",
+    "send_manually": "Send manually",
+    "needs_check": "Needs check"
+  },
+  "common": {
+    "save": "Save",
+    "saved": "Saved",
+    "cancel": "Cancel",
+    "continue": "Continue",
+    "back": "Back",
+    "delete": "Delete",
+    "loading": "Loading…",
+    "retry": "Try again",
+    "close": "Close",
+    "signOut": "Sign out"
+  }
+}

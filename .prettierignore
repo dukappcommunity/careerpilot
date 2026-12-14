@@ -1,0 +1,7 @@
+dist
+coverage
+functions/_lib/ssr
+functions/_lib/template.js
+node_modules
+tests/fixtures
+supabase/.temp

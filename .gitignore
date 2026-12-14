@@ -1,0 +1,14 @@
+node_modules/
+dist/
+functions/_lib/ssr/
+functions/_lib/template.js
+.env
+.env.*
+!.env.example
+supabase/functions/.env
+supabase/.temp/
+coverage/
+playwright-report/
+test-results/
+.wrangler/
+.DS_Store

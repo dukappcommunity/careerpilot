@@ -1,0 +1,105 @@
+{
+  "nav": {
+    "home": "Accueil",
+    "jobs": "Emplois",
+    "scholarships": "Bourses",
+    "applications": "Candidatures",
+    "calendar": "Calendrier",
+    "settings": "Paramètres",
+    "profile": "Profil",
+    "activity": "Journal d'activité",
+    "admin": "Administration",
+    "skip": "Aller au contenu",
+    "search": "Rechercher",
+    "openPanel": "Ouvrir le panneau du profil"
+  },
+  "greeting": {
+    "morning": "Bonjour, {{name}}.",
+    "afternoon": "Bon après-midi, {{name}}.",
+    "evening": "Bonsoir, {{name}}.",
+    "matches_one": "{{count}} nouvelle correspondance aujourd'hui",
+    "matches_other": "{{count}} nouvelles correspondances aujourd'hui",
+    "noMatches": "Pas encore de nouvelle correspondance aujourd'hui"
+  },
+  "home": {
+    "topMatches": "Meilleures correspondances",
+    "possible": "Correspondances possibles",
+    "actionNeeded": "Action requise",
+    "all": "Tout",
+    "inProgress": "En cours",
+    "applications": "Candidatures",
+    "profileStrength": "Force du profil",
+    "automationPaused": "Toute l'automatisation est en pause",
+    "rulesActive_one": "{{count}} règle permanente active",
+    "rulesActive_other": "{{count}} règles permanentes actives"
+  },
+  "tiles": {
+    "newMatches": "Nouvelles correspondances",
+    "submitted": "Envoyées ce mois-ci",
+    "pending": "En attente d'approbation",
+    "needsInfo": "Informations manquantes",
+    "deadlines": "Échéances sous 7 jours",
+    "interviews": "Entretiens / présélections"
+  },
+  "find": {
+    "recommendedJobs": "Emplois recommandés",
+    "recommendedScholarships": "Bourses recommandées",
+    "keyword": "Mot-clé",
+    "timezone": "Fuseau horaire",
+    "experience": "Expérience",
+    "payPeriod": "Période de paie",
+    "salary": "Fourchette de salaire",
+    "degree": "Niveau d'études",
+    "hostCountry": "Pays d'accueil",
+    "funding": "Financement",
+    "deadline": "Date limite avant",
+    "sort": "Trier",
+    "grid": "Vue grille",
+    "list": "Vue liste",
+    "details": "Détails",
+    "completeProfile": "Complétez votre profil pour de meilleures correspondances",
+    "noResults": "Aucun résultat pour ces filtres. Retirez un filtre ou élargissez la fourchette de salaire.",
+    "loadMore": "Voir plus"
+  },
+  "detail": {
+    "reviewApply": "Vérifier et postuler",
+    "reviewEmail": "Vérifier l'e-mail",
+    "guided": "Commencer la candidature guidée",
+    "reasons": "Pourquoi cela correspond",
+    "gaps": "Écarts",
+    "keyFacts": "Points clés",
+    "original": "Voir l'annonce d'origine",
+    "lastVerified": "Vérifié le {{date}}",
+    "unverified": "Certains détails de cette annonce n'ont pas pu être vérifiés. Consultez la page officielle avant de postuler.",
+    "closed": "Cette annonce est clôturée."
+  },
+  "review": {
+    "title": "Vérifier avant l'envoi",
+    "intro": "Voici exactement ce qui sera envoyé. Rien ne quitte CareerPilot sans votre accord.",
+    "approve": "Approuver et envoyer",
+    "save": "Enregistrer pour plus tard",
+    "reject": "Ne pas envoyer",
+    "edit": "Modifier",
+    "generated": "Brouillon IA : à vérifier",
+    "stale": "La candidature a changé depuis son ouverture. Vérifiez la nouvelle version."
+  },
+  "status": {
+    "needs_information": "Incomplète : informations manquantes",
+    "ready_for_review": "En attente de votre vérification",
+    "submitted": "Envoyée",
+    "send_manually": "À envoyer vous-même",
+    "needs_check": "À vérifier"
+  },
+  "common": {
+    "save": "Enregistrer",
+    "saved": "Enregistré",
+    "cancel": "Annuler",
+    "continue": "Continuer",
+    "back": "Retour",
+    "delete": "Supprimer",
+    "loading": "Chargement…",
+    "retry": "Réessayer",
+    "close": "Fermer",
+    "signOut": "Se déconnecter"
+  }
+}

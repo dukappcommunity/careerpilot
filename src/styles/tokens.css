@@ -1,0 +1,138 @@
+/* Design tokens (spec: Visual language). Light theme by default, dark theme follows the system unless overridden. */
+
+/* Self-hosted DM Sans, latin subset, 3 weights (~45 KB total, budget 60 KB). */
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/dm-sans-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/dm-sans-latin-500-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/dm-sans-latin-600-normal.woff2') format('woff2');
+}
+/* Size-matched fallback so text does not shift when DM Sans arrives. */
+@font-face {
+  font-family: 'DM Sans Fallback';
+  src: local('Arial');
+  size-adjust: 104%;
+  ascent-override: 94%;
+  descent-override: 29%;
+  line-gap-override: 0%;
+}
+
+:root {
+  color-scheme: light;
+  --bg: #f7f4f1;
+  --surface: #ffffff;
+  --rail: #efebe7;
+  --ink: #111111;
+  --ink-2: #6b6b6b;
+  --line: #e8e4e0;
+  --bar: #111214;
+  --bar-ink: #ffffff;
+  --accent: #7cc4f5;
+  --focus: #1d6fb8;
+  --peach: #f8d9bc;
+  --mint: #c7eddc;
+  --lavender: #d9d5fa;
+  --pink: #f4c6c6;
+  --sky: #dcebfa;
+  --slate: #e6e9f0;
+  --ok: #1e7b4f;
+  --warn: #9a5b00;
+  --danger: #b42318;
+  --danger-bg: #fde8e7;
+  --pastel-ink: #111111; /* text on pastels is always ink: contrast > 7:1 */
+
+  --r-card: 20px;
+  --r-panel: 28px;
+  --r-pill: 999px;
+  --r-input: 14px;
+
+  --font: 'DM Sans', 'DM Sans Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fs-headline: 56px;
+  --lh-headline: 64px;
+  --fs-title: 32px;
+  --fs-card: 22px;
+  --fs-body: 15px;
+  --fs-small: 12px;
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+  --s8: 32px;
+  --s10: 40px;
+  --gap-card: 16px;
+  --gap-section: 24px;
+
+  --rail-w: 72px;
+  --panel-w: 320px;
+  --filters-w: 240px;
+  --touch: 44px;
+  --t-fast: 150ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #121212;
+    --surface: #1c1c1e;
+    --rail: #18181a;
+    --ink: #f4f2ef;
+    --ink-2: #a7a7a7;
+    --line: #2e2e31;
+    --bar: #0a0a0b;
+    --focus: #7cc4f5;
+    --danger-bg: #3a1513;
+    --ok: #5cc99a;
+    --warn: #e5a54b;
+    --danger: #ff8a80;
+  }
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #121212;
+  --surface: #1c1c1e;
+  --rail: #18181a;
+  --ink: #f4f2ef;
+  --ink-2: #a7a7a7;
+  --line: #2e2e31;
+  --bar: #0a0a0b;
+  --focus: #7cc4f5;
+  --danger-bg: #3a1513;
+  --ok: #5cc99a;
+  --warn: #e5a54b;
+  --danger: #ff8a80;
+}
+
+/* Category colours: the same pastel everywhere. Pastels stay pastel in dark mode; their text stays --pastel-ink. */
+.cat-it-software { --cat: var(--pink); }
+.cat-business, .cat-sales, .cat-finance { --cat: var(--peach); }
+.cat-media, .cat-marketing { --cat: var(--lavender); }
+.cat-design, .cat-education, .cat-health { --cat: var(--mint); }
+.cat-data, .cat-support { --cat: var(--sky); }
+.cat-scholarships, .cat-other { --cat: var(--slate); }
+
+@media (max-width: 767px) {
+  :root {
+    --fs-headline: 34px;
+    --lh-headline: 40px;
+    --fs-title: 26px;
+    --fs-card: 19px;
+  }
+}

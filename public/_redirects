@@ -1,0 +1,6 @@
+# Signed-in SPA and auth screens are served by the SPA shell (200 = rewrite, URL unchanged).
+/app      /app.html  200
+/app/*    /app.html  200
+/login    /app.html  200
+/signup   /app.html  200
+/auth/*   /app.html  200

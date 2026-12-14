@@ -1,0 +1,107 @@
+// System-admin tools (MFA required): source registry, scholarship curation by URL, listing review, health stats.
+import { z } from 'zod';
+import { HttpError, audit, json, readJson, requireAdmin, serve } from '../_shared/http.js';
+import { htmlToMarkdown, listingSlug } from '../_shared/core/text.js';
+import { isAllowed, parseRobots } from '../_shared/core/robots.js';
+import { detectFlags } from '../_shared/core/scam.js';
+import { extractFields, mergeExtraction } from '../_shared/jobs/ingest.js';
+import { embed, listingText, toVector } from '../_shared/embeddings.js';
+import { runSource } from '../_shared/jobs/ingest.js';
+
+const UA = 'CareerPilotBot/1.0 (+https://careerpilot.app/editorial-policy)';
+
+const Body = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('stats') }),
+  z.object({ action: z.literal('update_source'), source_id: z.uuid(), patch: z.object({
+    enabled: z.boolean().optional(), tos_url: z.url().optional(), tos_reviewed_at: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), tos_notes: z.string().max(2000).optional(),
+    republish_allowed: z.boolean().optional(), allow_structured_data: z.boolean().optional(), attribution: z.string().max(300).nullable().optional(),
+    schedule_hour: z.number().int().min(0).max(23).optional(), schedule_minute: z.number().int().min(0).max(59).optional(), rate_limit_per_min: z.number().int().min(1).max(600).optional(),
+  }) }),
+  z.object({ action: z.literal('create_source'), source: z.object({
+    key: z.string().regex(/^[a-z0-9:_-]+$/), connector: z.enum(['greenhouse', 'lever', 'remotive', 'manual']), name: z.string().min(2).max(120),
+    type: z.enum(['job', 'scholarship', 'mixed']), access_method: z.enum(['official_api', 'feed', 'licensed_provider', 'permitted_crawl', 'manual_curation']),
+    config: z.record(z.string(), z.any()).default({}), tos_url: z.url().optional(), attribution: z.string().max(300).optional(),
+  }) }),
+  z.object({ action: z.literal('run_source'), source_id: z.uuid() }),
+  z.object({ action: z.literal('curate_url'), url: z.url({ protocol: /^https$/ }), type: z.enum(['job', 'scholarship']).default('scholarship'), organization: z.string().min(2).max(200), title: z.string().min(2).max(300) }),
+  z.object({ action: z.literal('review_listing'), opportunity_id: z.uuid(), decision: z.enum(['publish', 'reject', 'close']), patch: z.record(z.string(), z.any()).optional() }),
+]);
+
+const EDITABLE = ['title', 'organization', 'summary', 'deadline', 'deadline_tz', 'application_url', 'apply_email', 'category', 'degree_levels', 'fields_of_study', 'host_country',
+  'host_institution', 'funding_type', 'coverage', 'eligibility', 'required_documents', 'number_of_awards', 'ai_essay_policy', 'salary_min', 'salary_max', 'salary_currency', 'salary_period', 'remote_type', 'allowed_timezones', 'eligible_countries'];
+
+serve(async (req) => {
+  const { user, admin } = await requireAdmin(req);
+  const body = await readJson(req, Body);
+  const log = (action, target, details = {}) => audit(admin, { userId: user.id, actor: 'admin', action, target, details });
+
+  switch (body.action) {
+    case 'stats': {
+      const since = new Date(Date.now() - 7 * 86400000).toISOString();
+      const [{ data: runs }, { data: depths }, { count: pending }, { count: flagged }, { data: apps }, { data: failedMail }] = await Promise.all([
+        admin.from('ingestion_runs').select('*, source:sources(name)').gte('started_at', since).order('started_at', { ascending: false }).limit(100),
+        admin.rpc('queue_depths'),
+        admin.from('opportunities').select('*', { count: 'exact', head: true }).eq('status', 'pending_review'),
+        admin.from('opportunities').select('*', { count: 'exact', head: true }).eq('status', 'flagged'),
+        admin.from('applications').select('status, route').in('route', ['api', 'email']).gte('updated_at', since),
+        admin.from('email_messages').select('id').eq('status', 'failed').gte('created_at', since),
+      ]);
+      const { data: dbSize } = await admin.rpc('database_size_mb');
+      const submitted = (apps ?? []).filter((a) => a.status === 'submitted').length;
+      const failed = (apps ?? []).filter((a) => ['send_manually', 'needs_check'].includes(a.status)).length;
+      return json(req, { runs, queue_depths: depths ?? {}, pending_review: pending, flagged, submissions: { submitted, failed, error_rate: submitted + failed ? failed / (submitted + failed) : 0 }, email_failures: failedMail?.length ?? 0, database_mb: dbSize, database_limit_mb: Number(Deno.env.get('DB_LIMIT_MB') ?? 500) });
+    }
+    case 'update_source': {
+      const { error } = await admin.from('sources').update(body.patch).eq('id', body.source_id);
+      if (error) throw new HttpError(400, /reviewed_before_enable/.test(error.message) ? 'Record the terms URL and review date before enabling a source.' : error.message);
+      await log('source.updated', body.source_id, body.patch);
+      return json(req, { ok: true });
+    }
+    case 'create_source': {
+      const { data, error } = await admin.from('sources').insert({ ...body.source, enabled: false }).select('id').single();
+      if (error) throw new HttpError(400, error.message);
+      await log('source.created', data.id, body.source);
+      return json(req, { id: data.id });
+    }
+    case 'run_source':
+      return json(req, await runSource(admin, body.source_id));
+    case 'curate_url': {
+      // Fetch the official page once, only if robots.txt allows; a human approves before publication.
+      const u = new URL(body.url);
+      const robots = await fetch(`${u.origin}/robots.txt`, { headers: { 'User-Agent': UA } }).then((r) => (r.ok ? r.text() : '')).catch(() => '');
+      if (!isAllowed(parseRobots(robots), u.pathname, 'CareerPilotBot')) throw new HttpError(403, 'robots.txt does not allow automated access to this page. Enter the details by hand.');
+      const res = await fetch(body.url, { headers: { 'User-Agent': UA }, redirect: 'follow', signal: AbortSignal.timeout(15000) });
+      if (!res.ok) throw new HttpError(400, `The page returned ${res.status}`);
+      const md = htmlToMarkdown((await res.text()).slice(0, 2_000_000));
+      const n = { type: body.type, title: body.title, organization: body.organization, description_md: md, locations: [], skills: [], apply_email: null, deadline: null, allowed_timezones: [] };
+      const x = await extractFields(n);
+      const merged = mergeExtraction(n, x, md);
+      const { data: src } = await admin.from('sources').select('id').eq('connector', 'manual').limit(1).single();
+      const row = {
+        type: body.type, title: body.title, organization: body.organization, source_id: src?.id ?? null, source_url: body.url, application_url: body.url,
+        external_id: body.url, category: body.type === 'scholarship' ? 'scholarships' : merged.category ?? 'other', status: 'pending_review',
+        ...Object.fromEntries(Object.entries(merged).filter(([k, v]) => v !== undefined && k !== 'category')),
+        slug: listingSlug({ title: body.title, organization: body.organization, externalKey: body.url }), posted_at: new Date().toISOString(), last_verified: new Date().toISOString(),
+      };
+      row.flags = detectFlags({ ...row, description_md: md }); // the page text is used for checks, then discarded
+      row.apply_routes = row.apply_email ? ['email', 'link'] : ['link'];
+      const [vec] = await embed([listingText({ ...row, description_md: md })]);
+      row.embedding = toVector(vec);
+      const { data, error } = await admin.from('opportunities').insert(row).select('id').single();
+      if (error) throw new HttpError(400, error.message);
+      if (src) await admin.from('opportunity_sources').insert({ opportunity_id: data.id, source_id: src.id, external_id: body.url, source_url: body.url });
+      await log('listing.curated', data.id, { url: body.url });
+      return json(req, { id: data.id, extracted: !!x, flags: row.flags, unverifiable: x?.unverifiable ?? ['AI extraction unavailable: fill in every field'] });
+    }
+    case 'review_listing': {
+      const patch = Object.fromEntries(Object.entries(body.patch ?? {}).filter(([k]) => EDITABLE.includes(k)));
+      const status = body.decision === 'publish' ? 'open' : 'closed';
+      const update = { ...patch, status, last_verified: new Date().toISOString(), ...(status === 'closed' ? { closed_at: new Date().toISOString() } : { flags: [] }) };
+      const { error } = await admin.from('opportunities').update(update).eq('id', body.opportunity_id);
+      if (error) throw new HttpError(400, error.message);
+      if (status === 'open') await admin.rpc('enqueue', { p_queue: 'match', p_message: { kind: 'listing', opportunity_id: body.opportunity_id } });
+      await log(`listing.${body.decision}`, body.opportunity_id, { fields: Object.keys(patch) });
+      return json(req, { status });
+    }
+  }
+});

@@ -1,0 +1,178 @@
+// Prerendered static pages: landing, how it works, FAQ, about, editorial policy, privacy, terms, guides.
+import { BadgeCheck, Briefcase, GraduationCap, Mail, ShieldCheck, Sparkles } from 'lucide-react';
+import MiniMarkdown from '../MiniMarkdown';
+import PublicLayout from '../PublicLayout';
+import { PublicCard } from './ListingPages';
+import { fmtDate } from '@/lib/format';
+
+export const FAQ = [
+  ['Is CareerPilot free?', 'Yes. Creating a profile, getting matches and preparing applications is free.'],
+  ['Will CareerPilot apply to jobs without asking me?', 'No. By default every application and email waits for your approval, and you see exactly what will be sent first. You can optionally set narrow standing rules (for example, jobs scoring 85+ on certain boards, max 5 a day) and pause all automation with one switch.'],
+  ['Where do the listings come from?', 'From official job-board APIs (such as Greenhouse and Lever), public feeds such as Remotive, and official scholarship programme pages added by our editors. We do not scrape LinkedIn, Indeed or Glassdoor.'],
+  ['Does CareerPilot write my essays?', 'For scholarship essays we give an outline and feedback based on your real background, because many programmes forbid AI-written essays. Cover letters and emails are drafted only from facts in your profile, and you review them before sending.'],
+  ['How do I know a scholarship is real?', 'Every scholarship is approved by an editor and re-checked daily. We hide listings that ask for fees or bank details, and every page shows when it was last verified and links to the official source.'],
+  ['Can I delete my data?', 'Yes. You can export everything or delete your account at any time from Settings. Deleting removes your documents and revokes mailbox access.'],
+];
+
+export function LandingPage({ data }) {
+  return (
+    <PublicLayout>
+      <section className="stack" style={{ padding: '32px 0 40px', maxWidth: 860 }}>
+        <h1 className="headline">Remote jobs and funded scholarships, matched to you.</h1>
+        <p style={{ fontSize: 19 }} className="muted">CareerPilot finds new listings every day, explains why each one fits, and prepares your applications. Nothing is ever sent without your approval.</p>
+        <div className="row"><a className="btn btn-primary" href="/signup">Get started free</a><a className="btn" href="/jobs">Browse remote jobs</a><a className="btn" href="/scholarships">Browse scholarships</a></div>
+      </section>
+      <section className="grid-3" aria-label="What CareerPilot does">
+        {[
+          [Sparkles, 'Matches that explain themselves', 'Every match shows a score, the top reasons and any gaps, so you only spend time on real fits.', 'sky'],
+          [ShieldCheck, 'You approve everything', 'See the exact fields, files and text before anything is sent. Pause all automation with one switch.', 'mint'],
+          [Mail, 'Apply from your own email', 'Email applications go from your Gmail or Outlook after you approve them; other sites get a step-by-step guide.', 'lavender'],
+          [Briefcase, 'Remote jobs worldwide', 'From official job-board APIs and feeds, checked daily for expired and suspicious listings.', 'peach'],
+          [GraduationCap, 'Funded scholarships', "Bachelor's, master's and PhD funding, with eligibility, coverage and deadlines in plain language.", 'pink'],
+          [BadgeCheck, 'Accuracy over volume', 'Drafts only use facts from your profile. Unverified details are flagged, never guessed.', 'slate'],
+        ].map(([Icon, t, d, c]) => (
+          <div key={t} className="card stack-sm" style={{ background: `var(--${c})`, color: 'var(--pastel-ink)', border: 0 }}><Icon size={22} aria-hidden="true" /><h2 style={{ fontSize: 19 }}>{t}</h2><p>{d}</p></div>
+        ))}
+      </section>
+      {!!data?.latest?.length && (
+        <section style={{ marginTop: 40 }} aria-labelledby="latest-h">
+          <h2 id="latest-h" className="card-title" style={{ marginBottom: 16 }}>Recently added</h2>
+          <div className="grid-3">{data.latest.map((o) => <PublicCard key={o.id} o={o} />)}</div>
+        </section>
+      )}
+    </PublicLayout>
+  );
+}
+
+function Prose({ title, updated, children }) {
+  return (
+    <PublicLayout crumbs={[['Home', '/'], [title, '#']]}>
+      <article className="prose stack" style={{ maxWidth: 760 }}>
+        <h1 className="page-title">{title}</h1>
+        {updated && <p className="small muted">Last updated {updated}</p>}
+        {children}
+      </article>
+    </PublicLayout>
+  );
+}
+
+export const HowItWorksPage = () => (
+  <Prose title="How CareerPilot works" updated="14 December 2026">
+    <p>CareerPilot helps you find remote jobs and funded scholarships and apply to them, with you in control of every submission.</p>
+    <ol>
+      <li><strong>Build your profile.</strong> Upload your resume (PDF or DOCX); we read it and you confirm every section. Add portfolio links and preferences.</li>
+      <li><strong>We collect listings daily</strong> from approved sources only, remove duplicates and expired listings, and flag anything suspicious.</li>
+      <li><strong>We score every listing for you</strong> and explain the top reasons and any gaps.</li>
+      <li><strong>We pick the best way to apply:</strong> an approved apply API, an email from your own mailbox, or a step-by-step guide for the organisation's site.</li>
+      <li><strong>You review and approve</strong> the exact content before anything is sent. Every action is logged and exportable.</li>
+    </ol>
+  </Prose>
+);
+
+export const FaqPage = () => (
+  <Prose title="Frequently asked questions">
+    {FAQ.map(([q, a]) => <section key={q}><h2>{q}</h2><p>{a}</p></section>)}
+  </Prose>
+);
+
+export const AboutPage = () => (
+  <Prose title="About CareerPilot">
+    <p>CareerPilot is built for job seekers looking for remote work and for students and graduates looking for fully or partially funded scholarships, with a global audience in mind.</p>
+    <h2>Our editorial team</h2>
+    <p>Scholarship listings and guides are added and checked by the CareerPilot editorial team. Guides link to official programme pages as sources and show when they were last updated. Read our <a href="/editorial-policy">editorial policy</a>.</p>
+  </Prose>
+);
+
+export const EditorialPolicyPage = () => (
+  <Prose title="How we find and verify listings" updated="14 December 2026">
+    <h2>Sources</h2>
+    <p>We only use official APIs, public feeds, licensed providers, and pages whose terms and robots.txt allow automated access. Each source has a recorded terms review, renewed every 6 months. We do not scrape sites that forbid it, and we never bypass logins, CAPTCHAs or rate limits.</p>
+    <h2>Verification</h2>
+    <ul>
+      <li>Open listings are re-checked daily; listings that are removed at the source or pass their deadline are closed within 24 hours.</li>
+      <li>Application links are checked. Listings with missing deadlines or unverifiable details are marked "unverified".</li>
+      <li>Listings that ask applicants for fees or bank details, or whose application domain does not match the organisation, are hidden until an editor reviews them.</li>
+      <li>Every scholarship is approved by an editor before publication.</li>
+    </ul>
+    <h2>Summaries</h2>
+    <p>Summaries and key facts are written by CareerPilot from the listing and always link to the official page. Full descriptions are only republished where the source allows it.</p>
+  </Prose>
+);
+
+export const PrivacyPage = () => (
+  <Prose title="Privacy policy" updated="14 December 2026">
+    <p>This policy explains, in plain language, what CareerPilot does with your information. It is written to meet the GDPR (EU/UK), Rwanda's Law No. 058/2021 on the protection of personal data and privacy, Kenya's Data Protection Act, Nigeria's NDPA and the CCPA.</p>
+    <h2>What we collect and why</h2>
+    <ul>
+      <li><strong>Profile and resume</strong>: to match you with listings (your consent: matching).</li>
+      <li><strong>AI processing</strong>: your resume and profile are sent to our AI provider, Anthropic (Claude), to parse your resume and draft text, only if you allow it. The provider does not train on this data and processes it under a data processing agreement.</li>
+      <li><strong>Mailbox access</strong>: only if you connect Gmail or Outlook, to create and send the application emails you approve. Reply tracking is separate and optional and reads only the threads CareerPilot started.</li>
+      <li><strong>Sharing with employers</strong>: only the exact content you approve for each application.</li>
+    </ul>
+    <h2>Your rights</h2>
+    <p>You can see, export and delete your data at any time in Settings. Deleting your account removes your documents and revokes mailbox tokens immediately; backups expire within 30 days. We keep an audit log of automated actions as long as legally required.</p>
+    <h2>Security</h2>
+    <p>Documents are stored privately and only served through short-lived links. Mailbox tokens are encrypted. Every table is protected so that only you can reach your data.</p>
+  </Prose>
+);
+
+export const TermsPage = () => (
+  <Prose title="Terms of service" updated="14 December 2026">
+    <p>By using CareerPilot you agree to these terms.</p>
+    <ul>
+      <li>CareerPilot prepares applications; you decide what is sent. Applications are sent as you, from your identity, only with your approval.</li>
+      <li>Keep your profile truthful. Do not use CareerPilot to send content you have not reviewed.</li>
+      <li>Listings come from third parties. We check them, but always confirm details on the official page. We never ask you to pay to apply, and you should never pay a fee to apply for a job or scholarship.</li>
+      <li>We may suspend accounts that misuse the service, for example to send unsolicited applications at scale.</li>
+    </ul>
+  </Prose>
+);
+
+export function GuidesIndexPage({ data }) {
+  return (
+    <PublicLayout crumbs={[['Home', '/'], ['Guides', '/guides']]}>
+      <h1 className="page-title" style={{ marginBottom: 16 }}>Guides</h1>
+      <ul className="list-plain stack">
+        {(data.guides ?? []).map((g) => <li key={g.slug} className="card"><a className="card-title" style={{ textDecoration: 'none' }} href={`/guides/${g.slug}`}>{g.title}</a><p className="muted">{g.description}</p><p className="small muted">Last updated {fmtDate(g.updated_at, 'UTC')}</p></li>)}
+      </ul>
+    </PublicLayout>
+  );
+}
+
+export function GuidePage({ data }) {
+  const g = data.guide;
+  return (
+    <PublicLayout crumbs={[['Home', '/'], ['Guides', '/guides'], [g.title, `/guides/${g.slug}`]]}>
+      <article className="stack" style={{ maxWidth: 760 }}>
+        <h1 className="page-title">{g.title}</h1>
+        <p className="small muted">By {g.author} · Last updated {fmtDate(g.updated_at, 'UTC', 'd MMMM yyyy')}</p>
+        <p style={{ fontSize: 18 }}>{g.answer}</p>
+        <MiniMarkdown>{g.body_md}</MiniMarkdown>
+        {!!g.sources?.length && (
+          <section><h2 style={{ fontSize: 18 }}>Sources</h2><ul>{g.sources.map((s) => <li key={s.url}><a className="link" href={s.url} rel="noopener noreferrer" target="_blank">{s.label}</a></li>)}</ul></section>
+        )}
+      </article>
+    </PublicLayout>
+  );
+}
+
+export function NotFoundPage() {
+  return (
+    <PublicLayout>
+      <div className="empty"><h1 className="page-title">Page not found</h1><p className="muted">The listing may have closed or moved.</p><div className="row"><a className="btn btn-primary" href="/jobs">Remote jobs</a><a className="btn" href="/scholarships">Scholarships</a></div></div>
+    </PublicLayout>
+  );
+}
+
+export function GonePage({ data }) {
+  const base = data.type === 'job' ? '/jobs' : '/scholarships';
+  return (
+    <PublicLayout>
+      <div className="empty">
+        <h1 className="page-title">This listing has closed</h1>
+        <p className="muted">{data.title ? `"${data.title}" is` : 'This opportunity is'} no longer available on its original site, or its deadline has passed.</p>
+        <div className="row"><a className="btn btn-primary" href={base}>{data.type === 'job' ? 'Open remote jobs' : 'Open scholarships'}</a><a className="btn" href="/signup">Get matched to new listings</a></div>
+      </div>
+    </PublicLayout>
+  );
+}

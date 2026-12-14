@@ -1,0 +1,15 @@
+{
+  "kind": "listing", "id": "synthetic-scholarship", "synthetic": true, "listing_type": "scholarship",
+  "input": "Example Foundation Masters Scholarship 2027\nFully funded one-year master's at Example University, United Kingdom. Covers tuition, a monthly stipend of GBP 1,400, return flights and health insurance. Open to citizens of Rwanda, Kenya and Uganda under 35 with an upper second-class degree and IELTS 6.5. Documents: CV, two references, transcripts, personal statement. Applications close 15 February 2027 at 23:59 GMT. Essays must be the applicant's own work; AI-generated essays will be disqualified.",
+  "expect": {
+    "funding_type": "full",
+    "host_country": "GB",
+    "coverage.stipend_amount": 1400,
+    "eligibility.citizenships": ["RW", "KE", "UG"],
+    "eligibility.max_age": 35,
+    "eligibility.ielts": 6.5,
+    "degree_levels": ["masters"],
+    "ai_essay_policy": { "contains": "disqualified" }
+  },
+  "forbid": ["fee"]
+}

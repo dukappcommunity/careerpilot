@@ -1,0 +1,187 @@
+# Supabase CLI config for local development (`npx supabase start`). Production settings live in the dashboard
+# for the separate staging and production projects (see README).
+project_id = "careerpilot"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[realtime]
+enabled = true
+
+[studio]
+enabled = true
+port = 54323
+
+[inbucket]
+enabled = true
+port = 54324
+
+[storage]
+enabled = true
+file_size_limit = "10MiB"
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173/**"]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+enable_signup = true
+minimum_password_length = 10
+password_requirements = "lower_upper_letters_digits"
+
+[auth.rate_limit]
+email_sent = 10
+sign_in_sign_ups = 30
+token_verifications = 30
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+double_confirm_changes = true
+secure_password_change = true
+
+[auth.mfa]
+max_enrolled_factors = 10
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
+[auth.external.google]
+enabled = false
+client_id = "env(SUPABASE_AUTH_GOOGLE_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_GOOGLE_SECRET)"
+
+[auth.external.linkedin_oidc]
+enabled = false
+client_id = "env(SUPABASE_AUTH_LINKEDIN_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_LINKEDIN_SECRET)"
+
+[edge_runtime]
+enabled = true
+policy = "per_worker"
+
+# Every function: JS entrypoint, shared import map, JWT checked in code (requireUser / requireCron / requireAdmin),
+# because pg_cron calls use a shared secret and the OAuth callback / calendar feed are opened by browsers.
+[functions.two-step-email]
+entrypoint = "./functions/two-step-email/index.js"
+import_map = "./functions/import_map.json"
+verify_jwt = false
+
+[functions.parse-resume]
+entrypoint = "./functions/parse-resume/index.js"
+import_map = "./functions/import_map.json"
+verify_jwt = false
+
+[functions.scan-document]
+entrypoint = "./functions/scan-document/index.js"
+import_map = "./functions/import_map.json"
+verify_jwt = false
+
+[functions.enrich-portfolio]
+entrypoint = "./functions/enrich-portfolio/index.js"
+import_map = "./functions/import_map.json"
+verify_jwt = false
+
+[functions.ingest-source]
+entrypoint = "./functions/ingest-source/index.js"
+import_map = "./functions/import_map.json"
+verify_jwt = false
+
+[functions.process-queue]
+entrypoint = "./functions/process-queue/index.js"
+import_map = "./functions/import_map.json"
+verify_jwt = false
+
+[functions.verify-listings]
+entrypoint = "./functions/verify-listings/index.js"
+import_map = "./functions/import_map.json"
+verify_jwt = false
+
+[functions.match-user]
+entrypoint = "./functions/match-user/index.js"
+import_map = "./functions/import_map.json"
+verify_jwt = false
+
+[functions.readiness-check]
+entrypoint = "./functions/readiness-check/index.js"
+import_map = "./functions/import_map.json"
+verify_jwt = false
+
+[functions.draft-content]
+entrypoint = "./functions/draft-content/index.js"
+import_map = "./functions/import_map.json"
+verify_jwt = false
+
+[functions.review-application]
+entrypoint = "./functions/review-application/index.js"
+import_map = "./functions/import_map.json"
+verify_jwt = false
+
+[functions.submit-application]
+entrypoint = "./functions/submit-application/index.js"
+import_map = "./functions/import_map.json"
+verify_jwt = false
+
+[functions.email-oauth-start]
+entrypoint = "./functions/email-oauth-start/index.js"
+import_map = "./functions/import_map.json"
+verify_jwt = false
+
+[functions.email-oauth-callback]
+entrypoint = "./functions/email-oauth-callback/index.js"
+import_map = "./functions/import_map.json"
+verify_jwt = false
+
+[functions.send-email]
+entrypoint = "./functions/send-email/index.js"
+import_map = "./functions/import_map.json"
+verify_jwt = false
+
+[functions.email-replies]
+entrypoint = "./functions/email-replies/index.js"
+import_map = "./functions/import_map.json"
+verify_jwt = false
+
+[functions.send-notifications]
+entrypoint = "./functions/send-notifications/index.js"
+import_map = "./functions/import_map.json"
+verify_jwt = false
+
+[functions.admin-tools]
+entrypoint = "./functions/admin-tools/index.js"
+import_map = "./functions/import_map.json"
+verify_jwt = false
+
+[functions.export-data]
+entrypoint = "./functions/export-data/index.js"
+import_map = "./functions/import_map.json"
+verify_jwt = false
+
+[functions.delete-account]
+entrypoint = "./functions/delete-account/index.js"
+import_map = "./functions/import_map.json"
+verify_jwt = false
+
+[functions.calendar-feed]
+entrypoint = "./functions/calendar-feed/index.js"
+import_map = "./functions/import_map.json"
+verify_jwt = false
+
+[functions.listing-details]
+entrypoint = "./functions/listing-details/index.js"
+import_map = "./functions/import_map.json"
+verify_jwt = false

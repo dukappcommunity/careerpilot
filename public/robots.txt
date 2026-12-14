@@ -1,0 +1,33 @@
+# Public pages are open to search engines and AI assistants (GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot,
+# Google-Extended are allowed: see README "Decisions to confirm"). The app and APIs are not.
+User-agent: *
+Allow: /
+Disallow: /app
+Disallow: /app/
+Disallow: /auth/
+Disallow: /login
+Disallow: /signup
+Disallow: /public.html
+Disallow: /og/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /app/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /app/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /app/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /app/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /app/
+
+Sitemap: https://careerpilot.app/sitemap.xml
