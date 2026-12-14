@@ -33,12 +33,13 @@ test('email application: review, approve, fallback to send manually, confirm', a
   await page.goto('/app/jobs?q=Contoso');
   await page.getByRole('link', { name: 'Frontend Engineer (React)' }).first().click();
   await page.getByRole('button', { name: /Review email/ }).click();
-  await expect(page).toHaveURL(/\/applications\/.+/);
-  if (!/\/review$/.test(page.url())) await page.getByRole('link', { name: 'Review and approve' }).click().catch(() => {});
-  await page.goto(page.url().replace(/(\/applications\/[^/]+).*/, '$1/review'));
+  await expect(page).toHaveURL(/\/applications\/[0-9a-f-]{36}/);
+  // No email drafted yet, so the application is "Incomplete"; open the review page to draft it.
+  const appUrl = page.url().match(/(\/app\/applications\/[0-9a-f-]{36})/)[1];
+  await page.goto(`${appUrl}/review`);
   await page.getByRole('button', { name: /Draft the email|Redraft email/ }).click();
   await expect(page.getByText('Email that will be sent')).toBeVisible();
-  await expect(page.getByText('jobs@example.com')).toBeVisible();
+  await expect(page.getByText('jobs@example.com').first()).toBeVisible();
   await page.getByRole('button', { name: 'Approve and send' }).click();
   await page.getByRole('button', { name: 'Yes, send it' }).click();
   // No mailbox connected: the system must not send, and must hand over a ready-to-send copy.

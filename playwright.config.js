@@ -14,5 +14,6 @@ export default defineConfig({
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile', use: { ...devices['Pixel 7'] }, testMatch: /onboarding/ },
   ],
-  webServer: process.env.E2E_BASE_URL ? undefined : { command: 'npm run dev', port: 5173, reuseExistingServer: true },
+  // The production build (prerendered public pages + app shell), served by `vite preview` with the same rewrites as hosting.
+  webServer: process.env.E2E_BASE_URL ? undefined : { command: 'npm run build && npx vite preview --port 5173 --strictPort', port: 5173, reuseExistingServer: true, timeout: 180_000 },
 });

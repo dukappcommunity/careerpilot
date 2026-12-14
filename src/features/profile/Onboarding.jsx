@@ -99,7 +99,11 @@ export default function Onboarding() {
             <input type="radio" name="auto" onChange={() => updateUser.mutate({ automation_level: 'rules' })} />
             <span><strong>Let me set narrow standing rules later</strong><br /><span className="small muted">For example: "jobs scoring 85+ from Greenhouse boards, using Resume v3, max 5 a day". Rules are off until you create one, and one switch pauses everything.</span></span>
           </label>
-          <button className="btn btn-primary" style={{ alignSelf: 'flex-start' }} onClick={() => { go('done'); navigate('/app'); }}><Check size={16} /> Finish</button>
+          <button className="btn btn-primary" style={{ alignSelf: 'flex-start' }} disabled={updateUser.isPending} onClick={async () => {
+            // Wait until the account is marked as onboarded, or the route guard would send the user back here.
+            await updateUser.mutateAsync({ onboarding_step: 'done' });
+            navigate('/app');
+          }}><Check size={16} /> Finish</button>
         </section>
       )}
     </div>

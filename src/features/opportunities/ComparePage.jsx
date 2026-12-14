@@ -24,7 +24,13 @@ export default function ComparePage() {
       return ids.map((id) => opps.find((o) => o.id === id)).filter(Boolean).map((o) => ({ ...o, score: score[o.id] }));
     },
   });
-  if (!ids.length) return <EmptyState icon={Columns3} title="Nothing to compare yet">Open a listing and choose "Compare" to add it here (up to 3).</EmptyState>;
+  if (!ids.length)
+    return (
+      <div className="stack">
+        <h1 className="page-title">Compare</h1>
+        <EmptyState icon={Columns3} title="Nothing to compare yet">Open a listing and choose "Compare" to add it here (up to 3).</EmptyState>
+      </div>
+    );
   if (isLoading) return <LineSkeleton lines={6} />;
   const rows = [
     ['Match', (o) => <ScoreBadge score={o.score} />],

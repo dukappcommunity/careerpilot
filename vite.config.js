@@ -1,11 +1,39 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath, URL } from 'node:url';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 
 const r = (p) => fileURLToPath(new URL(p, import.meta.url));
 
+// The signed-in app is app.html (production rewrites live in vercel.json and public/_redirects). Mirror those
+// rewrites in `vite` (dev) and `vite preview`, so /app/*, /login, /signup and /auth/* work locally and in e2e tests.
+const APP_ROUTE = /^\/(app(\/.*)?|login|signup|auth\/.*)(\?.*)?$/;
+function appShellRewrite() {
+  const rewrite = (outDir) => (req, _res, next) => {
+    if (req.url && APP_ROUTE.test(req.url)) req.url = '/app.html';
+    else if (outDir && req.url) {
+      // Clean URLs like the hosts: /faq -> /faq/index.html when it was prerendered.
+      const [path, query = ''] = req.url.split('?');
+      if (!/\.[a-z0-9]+$/i.test(path) && path !== '/' && existsSync(join(outDir, path, 'index.html'))) req.url = `${path.replace(/\/$/, '')}/index.html${query ? `?${query}` : ''}`;
+    }
+    next();
+  };
+  return {
+    name: 'careerpilot-app-shell-rewrite',
+    configureServer(server) {
+      server.middlewares.use(rewrite(null));
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(rewrite(server.config.build.outDir));
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react()],
+  // Multi-page: prerendered public pages + the app shell (no blanket SPA fallback to index.html).
+  appType: 'mpa',
+  plugins: [react(), appShellRewrite()],
   resolve: {
     alias: {
       // Pure logic shared with the Edge Functions (same Zod schemas, scoring and readiness rules on both sides).
