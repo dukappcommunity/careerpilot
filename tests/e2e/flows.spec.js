@@ -13,6 +13,13 @@ test.beforeEach(async ({ page }, info) => {
   });
 });
 
+// After a failed test, report what the page showed and which API calls failed (shown as a CI annotation).
+test.afterEach(async ({ page }, info) => {
+  if (info.status === info.expectedStatus) return;
+  const text = (await page.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 500);
+  console.log(`::warning title=${info.title.slice(0, 60)}::${`URL ${page.url()} | Page: ${text} | Browser errors: ${info.diag.console.join(' | ') || 'none'} | Failed API calls: ${info.diag.failed.join(' | ') || 'none'}`.replace(/%/g, '%25').replace(/\r?\n/g, ' ')}`);
+});
+
 async function see(page, locator, what) {
   try {
     await locator.first().waitFor({ timeout: 20_000 });

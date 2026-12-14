@@ -52,7 +52,9 @@ jobs:
       - run: npm run test:e2e
       - name: Edge Function log (on failure)
         if: failure()
-        run: tail -n 100 functions.log || true
+        run: |
+          tail -n 100 functions.log || true
+          node -e "const l=require('fs').readFileSync('functions.log','utf8').split('\\n').filter(x=>/error|fail|exception|uncaught/i.test(x)).slice(-40).join('\\n');console.log('::warning title=functions.log::'+(l||'no errors').replace(/%/g,'%25').replace(/\\r/g,'').replace(/\\n/g,'%0A'))" || true
       - uses: actions/upload-artifact@v4
         if: failure()
         with: { name: playwright-report, path: playwright-report, retention-days: 7 }
