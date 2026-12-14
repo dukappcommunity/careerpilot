@@ -1,9 +1,10 @@
 import { createClient } from '@supabase/supabase-js';
 
 const url = import.meta.env.VITE_SUPABASE_URL;
-const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
+// Either name works: the legacy anon key or the newer publishable key (sb_publishable_…).
+const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-if (!url || !key) console.warn('Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY (see .env.example)');
+if (!url || !key) console.warn('Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY (or VITE_SUPABASE_ANON_KEY); see .env.example');
 
 /** Browser client: only the publishable/anon key. The database (RLS) decides what each person can read or change. */
 export const supabase = createClient(url ?? 'http://localhost:54321', key ?? 'missing-key', {

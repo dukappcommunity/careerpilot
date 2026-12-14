@@ -3,9 +3,9 @@
 import { renderToString } from 'react-dom/server';
 import PublicApp from './PublicApp';
 import { resolve, STATIC_PATHS } from './routes';
-import { createPublicDb } from './db';
+import { createPublicDb, keyHeaders } from './db';
 
-export { STATIC_PATHS, createPublicDb };
+export { STATIC_PATHS, createPublicDb, keyHeaders };
 
 /**
  * @param {string} url       pathname + search

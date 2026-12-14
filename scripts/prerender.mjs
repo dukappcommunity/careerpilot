@@ -11,7 +11,7 @@ const template = readFileSync(join(DIST, 'public.html'), 'utf8');
 // Public site address: VITE_SITE_URL, else Vercel's production URL, else the placeholder domain.
 const siteUrl = (process.env.VITE_SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'https://careerpilot.app')).replace(/\/+$/, '');
 const url = process.env.VITE_SUPABASE_URL;
-const anonKey = process.env.VITE_SUPABASE_ANON_KEY;
+const anonKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? process.env.VITE_SUPABASE_ANON_KEY;
 const db = url && anonKey ? ssr.createPublicDb({ url, anonKey }) : null;
 
 // The edge functions need the template at runtime: write it as a JS module next to the SSR bundle.

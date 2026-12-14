@@ -140,11 +140,11 @@ Set these in Vercel → Project → Settings → Environment Variables:
 | Variable | Value |
 |---|---|
 | `VITE_SUPABASE_URL` | `https://<project-ref>.supabase.co` |
-| `VITE_SUPABASE_ANON_KEY` | the project's anon/publishable key |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | the project's publishable key (`sb_publishable_…`); the legacy `VITE_SUPABASE_ANON_KEY` also works |
 | `VITE_SITE_URL` | `https://careerspilot.vercel.app` (or your custom domain) |
 | `VITE_SENTRY_DSN` | optional |
 
-The functions in `api/` read the same `VITE_SUPABASE_*` variables. In Supabase, set the Edge Function secrets `SITE_URL` and `ALLOWED_ORIGINS` to the same site address, and add `https://careerspilot.vercel.app/**` to Auth → URL Configuration → Redirect URLs.
+The functions in `api/` read the same `VITE_SUPABASE_*` variables (either key name). In Supabase, set the Edge Function secrets `SITE_URL` and `ALLOWED_ORIGINS` to the same site address, and add `https://careerspilot.vercel.app/**` to Auth → URL Configuration → Redirect URLs.
 
 **Cloudflare Pages (alternative, as in the original spec)**: build command `npm run build`, output `dist`, Functions directory `functions`. `public/_headers` and `public/_redirects` hold the same headers and routes. Both hosts share the same renderer and handlers (`functions/_lib/public-handlers.js`).
 

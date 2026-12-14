@@ -1,6 +1,6 @@
 // Platform-neutral handlers for the public site (shared by Cloudflare Pages Functions and Vercel Functions).
 // Each takes plain inputs and returns a standard Response. Data: only the public Supabase view, with the anon key.
-import { createPublicDb, render } from './ssr/entry-server.js';
+import { createPublicDb, keyHeaders, render } from './ssr/entry-server.js';
 import template from './template.js';
 
 export const CACHE = {
@@ -12,7 +12,7 @@ export const CACHE = {
 export function publicEnv(env = {}) {
   return {
     url: env.SUPABASE_URL ?? env.VITE_SUPABASE_URL,
-    anonKey: env.SUPABASE_ANON_KEY ?? env.VITE_SUPABASE_ANON_KEY,
+    anonKey: env.SUPABASE_PUBLISHABLE_KEY ?? env.VITE_SUPABASE_PUBLISHABLE_KEY ?? env.SUPABASE_ANON_KEY ?? env.VITE_SUPABASE_ANON_KEY,
     siteUrl: env.SITE_URL ?? env.VITE_SITE_URL ?? (env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}` : null),
   };
 }
@@ -20,7 +20,7 @@ export function publicEnv(env = {}) {
 /** Listing, category/country/level and guide pages. */
 export async function renderPage(pathAndQuery, env, origin) {
   const { url, anonKey, siteUrl } = publicEnv(env);
-  if (!url || !anonKey) return new Response('Public pages need SUPABASE_URL and SUPABASE_ANON_KEY.', { status: 503, headers: { 'Cache-Control': 'no-store' } });
+  if (!url || !anonKey) return new Response('Public pages need VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY (or VITE_SUPABASE_ANON_KEY).', { status: 503, headers: { 'Cache-Control': 'no-store' } });
   let out;
   try {
     out = await render(pathAndQuery, template, { db: createPublicDb({ url, anonKey }), siteUrl: siteUrl ?? origin });
@@ -50,7 +50,7 @@ export async function sitemap(name, env, base) {
   if (kind !== 'static') {
     const { url, anonKey } = publicEnv(env);
     const res = await fetch(`${url}/rest/v1/rpc/sitemap_entries`, {
-      method: 'POST', headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_kind: kind }),
+      method: 'POST', headers: { ...keyHeaders(anonKey), 'Content-Type': 'application/json' }, body: JSON.stringify({ p_kind: kind }),
     }).catch(() => null);
     if (!res?.ok) return new Response('Unavailable', { status: 503 });
     rows = await res.json();
@@ -69,7 +69,7 @@ export async function ogImage(slug, env) {
   const { url, anonKey } = publicEnv(env);
   const s = String(slug ?? '').replace(/\.svg$/, '');
   const res = await fetch(`${url}/rest/v1/public_opportunities?slug=eq.${encodeURIComponent(s)}&select=title,organization,category,type&limit=1`, {
-    headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
+    headers: keyHeaders(anonKey),
   }).catch(() => null);
   const [o] = res?.ok ? await res.json() : [];
   if (!o) return new Response('Not found', { status: 404 });

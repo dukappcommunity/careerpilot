@@ -1,8 +1,11 @@
 // Tiny read-only PostgREST client for public pages (edge + build). Uses only the anon key and only public views/RPCs:
 // open listings and published guides, never user data.
 
+/** Legacy anon keys are JWTs and may also go in Authorization; new publishable keys (sb_publishable_…) go only in apikey. */
+export const keyHeaders = (key) => ({ apikey: key, ...(String(key).startsWith('eyJ') ? { Authorization: `Bearer ${key}` } : {}) });
+
 export function createPublicDb({ url, anonKey, fetchFn = globalThis.fetch }) {
-  const headers = { apikey: anonKey, Authorization: `Bearer ${anonKey}`, Accept: 'application/json' };
+  const headers = { ...keyHeaders(anonKey), Accept: 'application/json' };
   const get = async (path) => {
     const res = await fetchFn(`${url}/rest/v1/${path}`, { headers });
     if (!res.ok) throw new Error(`DB ${res.status}`);

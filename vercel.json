@@ -7,24 +7,20 @@
   "trailingSlash": false,
   "rewrites": [
     {
-      "source": "/app",
-      "destination": "/app.html"
-    },
-    {
       "source": "/app/:path*",
-      "destination": "/app.html"
+      "destination": "/app"
     },
     {
       "source": "/login",
-      "destination": "/app.html"
+      "destination": "/app"
     },
     {
       "source": "/signup",
-      "destination": "/app.html"
+      "destination": "/app"
     },
     {
       "source": "/auth/:path*",
-      "destination": "/app.html"
+      "destination": "/app"
     },
     {
       "source": "/jobs",
