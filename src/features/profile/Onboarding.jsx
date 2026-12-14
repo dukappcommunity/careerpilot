@@ -1,5 +1,5 @@
 // Onboarding: consent -> upload resume -> review parsed profile -> portfolio links -> preferences -> notifications -> automation level.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Check } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
@@ -20,6 +20,10 @@ export default function Onboarding() {
   const { data: consents } = useConsents();
   const setConsent = useSetConsent();
   const [step, setStep] = useState(STEPS.includes(user?.onboarding_step) && user.onboarding_step !== 'done' ? user.onboarding_step : 'consent');
+  // Never skip the consent question: anyone at an early step who has not answered it starts there.
+  useEffect(() => {
+    if (consents && consents.matching === undefined && ['resume', 'review'].includes(step)) setStep('consent');
+  }, [consents, step]);
   const idx = STEPS.indexOf(step);
   const go = (next) => {
     setStep(next);

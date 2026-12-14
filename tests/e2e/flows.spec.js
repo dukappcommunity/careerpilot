@@ -2,6 +2,28 @@
 import { expect, test } from '@playwright/test';
 import { USERS } from './global-setup.js';
 
+// Diagnostics: when a step fails, the error message (visible in CI annotations) says what the page actually showed,
+// plus browser errors and failed API calls.
+test.beforeEach(async ({ page }, info) => {
+  info.diag = { console: [], failed: [] };
+  page.on('console', (m) => m.type() === 'error' && info.diag.console.push(m.text().slice(0, 300)));
+  page.on('pageerror', (e) => info.diag.console.push(`pageerror: ${e.message.slice(0, 300)}`));
+  page.on('response', async (r) => {
+    if (r.status() >= 400 && /\/(rest|auth|functions)\/v1\//.test(r.url())) info.diag.failed.push(`${r.status()} ${r.request().method()} ${r.url().replace(/^https?:\/\/[^/]+/, '')} ${(await r.text().catch(() => '')).slice(0, 200)}`);
+  });
+});
+
+async function see(page, locator, what) {
+  try {
+    await locator.first().waitFor({ timeout: 20_000 });
+  } catch {
+    const info = test.info();
+    const text = (await page.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 600);
+    throw new Error(`Expected to see ${what} at ${page.url()}\nPage shows: ${text}\nBrowser errors: ${info.diag.console.join(' | ') || 'none'}\nFailed API calls: ${info.diag.failed.join(' | ') || 'none'}`);
+  }
+  return locator.first();
+}
+
 async function signIn(page, user) {
   await page.goto('/login');
   await page.getByLabel('Email').fill(user.email);
@@ -12,7 +34,7 @@ async function signIn(page, user) {
 test('onboarding: consent, manual profile, preferences, finish', async ({ page }) => {
   await signIn(page, USERS.fresh);
   await expect(page).toHaveURL(/\/app\/welcome/);
-  await page.getByText('Match me with listings').click();
+  await (await see(page, page.getByText('Match me with listings'), 'the consent step')).click();
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('button', { name: "I'll fill in my profile manually" }).click();
   await page.getByLabel('Full name').fill(USERS.fresh.full_name);
@@ -31,7 +53,7 @@ test('onboarding: consent, manual profile, preferences, finish', async ({ page }
 test('email application: review, approve, fallback to send manually, confirm', async ({ page }) => {
   await signIn(page, USERS.ready);
   await page.goto('/app/jobs?q=Contoso');
-  await page.getByRole('link', { name: 'Frontend Engineer (React)' }).first().click();
+  await (await see(page, page.getByRole('link', { name: 'Frontend Engineer (React)' }), 'the Contoso demo job in search results')).click();
   await page.getByRole('button', { name: /Review email/ }).click();
   await expect(page).toHaveURL(/\/applications\/[0-9a-f-]{36}/);
   // No email drafted yet, so the application is "Incomplete"; open the review page to draft it.
@@ -54,7 +76,7 @@ test('email application: review, approve, fallback to send manually, confirm', a
 test('manual application: guided page, mark as submitted', async ({ page }) => {
   await signIn(page, USERS.ready);
   await page.goto('/app/jobs?q=Northwind');
-  await page.getByRole('link', { name: 'Senior Data Analyst' }).first().click();
+  await (await see(page, page.getByRole('link', { name: 'Senior Data Analyst' }), 'the Northwind demo job in search results')).click();
   await page.getByRole('button', { name: 'Start guided application' }).click();
   await expect(page).toHaveURL(/\/guided$/);
   await expect(page.getByRole('heading', { name: 'Before you start' })).toBeVisible();

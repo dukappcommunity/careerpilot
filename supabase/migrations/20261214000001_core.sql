@@ -27,7 +27,7 @@ create table if not exists public.users (
   currency text not null default 'USD',
   automation_level text not null default 'approve_each' check (automation_level in ('approve_each', 'rules')),
   automation_paused boolean not null default false,
-  onboarding_step text not null default 'resume',
+  onboarding_step text not null default 'consent',
   last_seen_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
