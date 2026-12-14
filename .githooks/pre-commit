@@ -1,0 +1,24 @@
+#!/bin/sh
+# Blocks commits made under an identity that is not one of this project's GitHub accounts.
+# The allowed emails live in the repo-local Git config (not in tracked files): see scripts/git-identity.sh.
+primary="$(git config --get careerpilot.primaryEmail)"
+secondary="$(git config --get careerpilot.secondaryEmail)"
+if [ -z "$primary" ]; then
+  echo "✗ GitHub identities are not configured for this clone."
+  echo "  Run: scripts/git-identity.sh setup <primary-email> <secondary-email>"
+  exit 1
+fi
+# The identity Git will actually record (respects GIT_AUTHOR_EMAIL overrides).
+author="$(git var GIT_AUTHOR_IDENT | sed -n 's/.*<\(.*\)>.*/\1/p')"
+committer="$(git var GIT_COMMITTER_IDENT | sed -n 's/.*<\(.*\)>.*/\1/p')"
+for who in "$author" "$committer"; do
+  if [ "$who" != "$primary" ] && [ "$who" != "$secondary" ]; then
+    echo "✗ Blocked: this commit would be recorded as <$who>, which is not a CareerPilot GitHub account."
+    echo "  Switch with: scripts/git-identity.sh primary   (or: secondary)"
+    exit 1
+  fi
+done
+if [ "$author" = "$secondary" ]; then
+  echo "ℹ Committing as the SECONDARY account <$secondary>. Use 'scripts/git-identity.sh primary' to switch back."
+fi
+exit 0

@@ -147,6 +147,23 @@ npm run build && npm run check:bundle   # bundle budgets (fails when exceeded)
 npm run eval            # LLM evaluation set — calls the Claude API (costs money)
 ```
 
+## GitHub accounts and commit identity
+
+Two GitHub accounts may commit to this project: the **primary** account (default for all commits and pushes) and a **secondary** account (for contributions when needed). The two addresses are stored in each clone's local Git config, not in tracked files.
+
+```bash
+scripts/git-identity.sh setup <primary-email> <secondary-email> ["Display Name"]   # once per clone
+scripts/git-identity.sh secondary    # commit as the secondary account
+scripts/git-identity.sh primary      # back to the default
+scripts/git-identity.sh status
+```
+
+`setup` makes the primary account the clone's default `user.email` and enables the versioned hooks in `.githooks/`:
+- **pre-commit** refuses a commit whose author or committer is not one of the two accounts, and says when the secondary account is being used.
+- **pre-push** refuses to push any new commit recorded under another identity. Commits already on GitHub are left as they are.
+
+The commit identity (above) is separate from the account that authenticates the push, which comes from your credential helper. To push with the primary account's credentials, put its username in the remote URL: `git remote set-url origin https://<primary-username>@github.com/zuzogaius1407/careerpilot.git`.
+
 ## Decisions made while building (please confirm)
 
 1. **Stack vs. Basai.** The spec describes Basai as plain JS + Cloudflare Pages without Tailwind; the actual Basai repo is a TypeScript Turbo monorepo on Vercel with Tailwind v4. CareerPilot follows the spec's explicit rules (plain JS, single Vite app, plain CSS, Cloudflare Pages) and reuses Basai's real patterns (numbered migrations, Resend, PGlite DB tests, lockout hook, MFA for admins).
