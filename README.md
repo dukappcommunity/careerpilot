@@ -149,7 +149,7 @@ npm run eval            # LLM evaluation set — calls the Claude API (costs mon
 
 ## GitHub accounts and commit identity
 
-Two GitHub accounts may commit to this project: the **primary** account (default for all commits and pushes) and a **secondary** account (for contributions when needed). The two addresses are stored in each clone's local Git config, not in tracked files.
+The repository is owned by the **`dukappcommunity`** GitHub account, and all commits are made under it. The tooling also supports an optional secondary account, but it is currently disabled: no secondary email is configured, so only the primary account can commit. Email addresses are stored in each clone's local Git config, not in tracked files.
 
 ```bash
 scripts/git-identity.sh setup <primary-email> <secondary-email> ["Display Name"]   # once per clone
@@ -162,7 +162,7 @@ scripts/git-identity.sh status
 - **pre-commit** refuses a commit whose author or committer is not one of the two accounts, and says when the secondary account is being used.
 - **pre-push** refuses to push any new commit recorded under another identity. Commits already on GitHub are left as they are.
 
-The commit identity (above) is separate from the account that authenticates the push, which comes from your credential helper. To push with the primary account's credentials, put its username in the remote URL: `git remote set-url origin https://<primary-username>@github.com/zuzogaius1407/careerpilot.git`.
+The commit identity (above) is separate from the account that authenticates the push, which comes from your credential helper. Set the remote with the account's username so pushes authenticate as `dukappcommunity`: `git remote set-url origin https://dukappcommunity@github.com/dukappcommunity/careerpilot.git`.
 
 ## Decisions made while building (please confirm)
 
