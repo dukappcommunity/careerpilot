@@ -8,7 +8,8 @@ import { pathToFileURL } from 'node:url';
 const DIST = 'dist';
 const ssr = await import(pathToFileURL(join(process.cwd(), 'functions/_lib/ssr/entry-server.js')).href);
 const template = readFileSync(join(DIST, 'public.html'), 'utf8');
-const siteUrl = process.env.VITE_SITE_URL ?? 'https://careerpilot.app';
+// Public site address: VITE_SITE_URL, else Vercel's production URL, else the placeholder domain.
+const siteUrl = (process.env.VITE_SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'https://careerpilot.app')).replace(/\/+$/, '');
 const url = process.env.VITE_SUPABASE_URL;
 const anonKey = process.env.VITE_SUPABASE_ANON_KEY;
 const db = url && anonKey ? ssr.createPublicDb({ url, anonKey }) : null;
@@ -24,6 +25,13 @@ for (const path of ssr.STATIC_PATHS) {
   writeFileSync(out, html);
   console.log(`✓ prerendered ${path}`);
 }
+// robots.txt and llms.txt name the real site address.
+for (const f of ['robots.txt', 'llms.txt']) {
+  const path = join(DIST, f);
+  writeFileSync(path, readFileSync(path, 'utf8').replaceAll('https://careerpilot.app', siteUrl));
+}
+console.log(`✓ site address: ${siteUrl}`);
+
 const nf = await ssr.render('/404', template, { db, siteUrl });
 writeFileSync(join(DIST, '404.html'), nf.html);
 console.log('✓ prerendered 404.html');

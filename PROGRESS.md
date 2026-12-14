@@ -26,6 +26,12 @@ All 5 phases have been built (2026-12-14). The README holds the setup steps, the
 - Hourly `maintain_listing_cache()`: past-deadline listings are hidden as `expired`; rows leave the cache when gone at the source, unseen for 3 days, or (curated) 30 days past deadline. Inactive listing URLs answer 410.
 - Tests: 114 unit, DB suite (cache + history), build, size budget 164.4 KB.
 
+## Hosting and CI (2026-12-14)
+- Repo: github.com/dukappcommunity/careerpilot. All commits are by dukappcommunity@gmail.com; the identity hooks block other emails.
+- Deployed on Vercel (careerspilot.vercel.app): vercel.json + api/ functions; the Cloudflare files are kept as an alternative.
+- CI fixes: branch coverage 78.9% (gate 70%); Lighthouse runs all categories, 100 on all four for the public pages.
+- Needs the user: push with a dukappcommunity token; Vercel env vars; a Supabase project. See README "Deployment".
+
 ## Open decisions for the user
 1. Confirm the extra libraries and that AI crawlers are allowed (README "Decisions").
 2. Share images are SVG; social networks need PNG.

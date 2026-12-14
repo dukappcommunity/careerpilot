@@ -10,7 +10,8 @@ src/                      React 19 SPA (plain JS) — signed-in app under /app, 
   schemas/                Zod schemas (re-exported from the shared core: the Edge Functions re-check the same rules)
   public/                 public website: same React components rendered at build time and at the edge
   styles/tokens.css       design tokens (light + dark)
-functions/                Cloudflare Pages Functions: edge-rendered /jobs, /scholarships, /guides, sitemaps, share images
+api/                      Vercel Functions: server-rendered /jobs, /scholarships, /guides, sitemaps, share images
+functions/                Cloudflare Pages Functions (same handlers, in functions/_lib/public-handlers.js)
 supabase/
   migrations/             every table, index, RLS policy, function, trigger, queue and cron job (numbered)
   seed.sql                local development seed (sources disabled until a terms review; demo listings)
@@ -122,7 +123,20 @@ npx supabase secrets set --env-file supabase/functions/.env   # production value
 npx supabase functions deploy
 ```
 
-**Cloudflare Pages** — build command `npm run build`, output `dist`, Functions directory `functions`. Environment variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_SITE_URL`, `VITE_SENTRY_DSN` (build) and `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SITE_URL` (Functions). `public/_headers` sets HSTS, CSP and caching; `public/_redirects` serves the SPA shell for `/app/*`. Put Cloudflare WAF/DDoS rules in front, enable Cloudflare Web Analytics, and add `public/<INDEXNOW_KEY>.txt` if you use IndexNow.
+**Vercel (current host: `careerspilot.vercel.app`)**: import the GitHub repo. `vercel.json` sets the build (`npm run build`, output `dist`), serves the app shell for `/app/*` and the auth screens, and routes `/jobs`, `/scholarships`, `/guides`, the sitemaps and `/og/*` share images to the functions in `api/`. Responses are cached on Vercel's CDN with `s-maxage` + `stale-while-revalidate`. It also sets HSTS, CSP and the other security headers.
+
+Set these in Vercel → Project → Settings → Environment Variables:
+
+| Variable | Value |
+|---|---|
+| `VITE_SUPABASE_URL` | `https://<project-ref>.supabase.co` |
+| `VITE_SUPABASE_ANON_KEY` | the project's anon/publishable key |
+| `VITE_SITE_URL` | `https://careerspilot.vercel.app` (or your custom domain) |
+| `VITE_SENTRY_DSN` | optional |
+
+The functions in `api/` read the same `VITE_SUPABASE_*` variables. In Supabase, set the Edge Function secrets `SITE_URL` and `ALLOWED_ORIGINS` to the same site address, and add `https://careerspilot.vercel.app/**` to Auth → URL Configuration → Redirect URLs.
+
+**Cloudflare Pages (alternative, as in the original spec)**: build command `npm run build`, output `dist`, Functions directory `functions`. `public/_headers` and `public/_redirects` hold the same headers and routes. Both hosts share the same renderer and handlers (`functions/_lib/public-handlers.js`).
 
 Build pipeline: `vite build` (app + public template) → `vite build --ssr src/public/entry-server.jsx` (shared renderer, into `functions/_lib/ssr`) → `scripts/prerender.mjs` (static pages to HTML).
 

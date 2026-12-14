@@ -27,7 +27,9 @@ export function convertPay(amount, { currency, period }, target, rates) {
 export function formatMoney(amount, currency = 'USD', locale = 'en') {
   if (amount == null) return null;
   try {
-    return new Intl.NumberFormat(locale, { style: 'currency', currency, maximumFractionDigits: amount >= 1000 ? 0 : 2, notation: amount >= 100000 ? 'compact' : 'standard' }).format(amount);
+    const compact = amount >= 100000;
+    // Compact keeps one decimal (1,234,567 -> $1.2M); standard drops cents on large amounts.
+    return new Intl.NumberFormat(locale, { style: 'currency', currency, notation: compact ? 'compact' : 'standard', maximumFractionDigits: compact ? 1 : amount >= 1000 ? 0 : 2 }).format(amount);
   } catch {
     return `${Math.round(amount)} ${currency}`;
   }

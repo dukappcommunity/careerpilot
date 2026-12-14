@@ -12,3 +12,4 @@ playwright-report/
 test-results/
 .wrangler/
 .DS_Store
+.lighthouseci/
