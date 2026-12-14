@@ -38,7 +38,7 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - uses: supabase/setup-cli@v1
-        with: { version: latest }
+        with: { version: 3.6.0 }
       - run: supabase start
       - name: Export local keys
         run: |
