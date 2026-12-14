@@ -29,6 +29,7 @@ async function signIn(page, user) {
   await page.getByLabel('Email').fill(user.email);
   await page.getByLabel('Password').fill(user.password);
   await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 20000 });
 }
 
 test('onboarding: consent, manual profile, preferences, finish', async ({ page }) => {
@@ -37,8 +38,8 @@ test('onboarding: consent, manual profile, preferences, finish', async ({ page }
   await (await see(page, page.getByText('Match me with listings'), 'the consent step')).click();
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('button', { name: "I'll fill in my profile manually" }).click();
-  await page.getByLabel('Full name').fill(USERS.fresh.full_name);
-  await page.getByLabel('Headline').fill('Data analyst');
+  await page.getByRole('textbox', { name: 'Full name' }).fill(USERS.fresh.full_name);
+  await page.getByRole('textbox', { name: 'Headline' }).fill('Data analyst');
   await page.locator('#skills-input').fill('SQL');
   await page.keyboard.press('Enter');
   await page.getByRole('button', { name: 'Save profile' }).click();
