@@ -115,6 +115,15 @@ describe('guest browsing (no account needed)', () => {
   });
 });
 
+describe('unverified listings', () => {
+  it('are listed publicly with a clear tag', async () => {
+    const r = await resolve('/jobs', { db: { ...fakeDb(), listings: async () => [{ ...job, status: 'unverified' }] }, siteUrl: '' });
+    const html = renderToString(<PublicApp page={r.page} data={r.data} />);
+    expect(html).toContain(job.title);
+    expect(html).toContain('Not yet verified');
+  });
+});
+
 describe('MiniMarkdown', () => {
   it('renders the ingestion subset and never raw HTML or javascript: links', () => {
     const html = renderToString(<MiniMarkdown>{job.description_md}</MiniMarkdown>);

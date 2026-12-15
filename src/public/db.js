@@ -22,7 +22,8 @@ export function createPublicDb({ url, anonKey, fetchFn = globalThis.fetch }) {
     listingBySlug: async (slug) => (await get(`public_opportunities?slug=eq.${enc(slug)}&select=*&limit=1`))[0] ?? null,
     similar: (id) => rpc('similar_open', { p_id: id, p_limit: 6 }),
     listings: ({ type, category, country, level, limit = 24, offset = 0, q }) => {
-      const f = [`type=eq.${type}`, 'status=in.(open,closing_soon)', `select=${CARD}`, 'order=posted_at.desc.nullslast', `limit=${limit}`, `offset=${offset}`];
+      // Every active listing, including ones whose details we could not fully verify yet (shown with a tag).
+      const f = [`type=eq.${type}`, 'status=in.(open,closing_soon,unverified)', `select=${CARD}`, 'order=posted_at.desc.nullslast', `limit=${limit}`, `offset=${offset}`];
       if (category) f.push(`category=eq.${enc(category)}`);
       if (country) f.push(`host_country=eq.${enc(country)}`);
       if (level) f.push(`degree_levels=cs.{${enc(level)}}`);

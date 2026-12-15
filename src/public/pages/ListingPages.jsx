@@ -17,7 +17,10 @@ export function PublicCard({ o }) {
           <div style={{ minWidth: 0 }}><div className="opp-card__org">{o.organization}</div><h3 className="opp-card__title"><a href={href}>{o.title}</a></h3></div>
           <div className="logo-circle" aria-hidden="true">{initials(o.organization)}</div>
         </div>
-        <div className="tags">{tags.filter(Boolean).slice(0, 3).map((t) => <span key={t} className="tag">{t}</span>)}</div>
+        <div className="tags">
+          {o.status === 'unverified' && <span className="tag tag--unverified">Not yet verified</span>}
+          {tags.filter(Boolean).slice(0, o.status === 'unverified' ? 2 : 3).map((t) => <span key={t} className="tag">{t}</span>)}
+        </div>
       </div>
       <div className="opp-card__bottom">
         <div><div style={{ fontWeight: 600 }}>{pay ?? (o.type === 'job' ? 'Pay not listed' : 'Funding: see details')}</div><div className="muted small">{o.type === 'job' ? (o.allowed_timezones?.length ? `${o.allowed_timezones[0]}–${o.allowed_timezones.at(-1)}` : o.locations?.[0] ?? 'Remote') : countryName(o.host_country) ?? ''}</div></div>

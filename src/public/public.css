@@ -214,3 +214,4 @@
 .ep-checks .pl-card { gap: 8px; }
 .hw-control svg.lucide-x { color: var(--pink); }
 @media (max-width: 680px) { .ep-checks { grid-template-columns: minmax(0, 1fr); } }
+.tag--unverified { border-style: dashed; }
