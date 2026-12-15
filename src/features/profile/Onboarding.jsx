@@ -115,7 +115,7 @@ export default function Onboarding() {
 
       {step === 'notifications' && (
         <Step title="How should we keep you posted?" intro="Choose when and where we tell you about new matches and deadlines.">
-          <NotificationSettings onSaved={next} />
+          <NotificationSettings onSaved={next} submitLabel="Save and continue" />
         </Step>
       )}
 

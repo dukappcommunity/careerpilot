@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { CATEGORIES, DEGREE_LEVELS, EMPLOYMENT_TYPES, SENIORITY, preferencesSchema } from '@core/schemas.js';
 import { usePreferences, useSavePreferences } from '@/hooks/useProfile';
 import { Field, LineSkeleton, TagInput } from '@/components/ui';
+import { Group, Toggle } from './FormParts';
 import { CATEGORY_LABEL, EMPLOYMENT_LABEL, LEVEL_LABEL } from '@/lib/format';
 
 const upper2 = (s) => s.toUpperCase().slice(0, 2);
@@ -31,29 +32,6 @@ function Checks({ control, name, options }) {
 
 function Tags({ control, name, ...rest }) {
   return <Controller control={control} name={name} render={({ field }) => <TagInput value={field.value ?? []} onChange={field.onChange} {...rest} />} />;
-}
-
-/** A titled group of preferences with an icon. */
-function Group({ icon: Icon, tone = 'sky', title, hint, children }) {
-  return (
-    <section className="pf-group">
-      <header className="pf-group__head">
-        <span className="pf-group__icon" style={{ background: `var(--${tone})` }} aria-hidden="true"><Icon size={18} /></span>
-        <div><h3 className="pf-group__title">{title}</h3>{hint && <p className="hint">{hint}</p>}</div>
-      </header>
-      <div className="stack">{children}</div>
-    </section>
-  );
-}
-
-/** On/off row styled as a switch (a real checkbox underneath). */
-function Toggle({ label, hint, ...input }) {
-  return (
-    <label className="pf-toggle">
-      <span><span className="pf-toggle__label">{label}</span>{hint && <span className="hint" style={{ display: 'block' }}>{hint}</span>}</span>
-      <input type="checkbox" role="switch" {...input} />
-    </label>
-  );
 }
 
 export default function PreferencesForm({ onSaved, submitLabel = 'Save preferences' }) {

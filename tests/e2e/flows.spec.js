@@ -52,7 +52,7 @@ test('onboarding: consent, manual profile, preferences, finish', async ({ page }
   await page.getByRole('button', { name: 'Save and continue' }).click();
   await page.getByRole('button', { name: 'Continue' }).click(); // links
   await page.getByRole('button', { name: 'Save and continue' }).click(); // preferences
-  await page.getByRole('button', { name: 'Save notification settings' }).click();
+  await page.getByRole('button', { name: 'Save and continue' }).click(); // notifications
   await expect(page.getByText('Ask me before every action (recommended)')).toBeVisible();
   await page.getByRole('button', { name: 'Finish' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Aline');
