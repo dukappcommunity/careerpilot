@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from '@/lib/toast';
-import { Check, Plus, Trash2 } from 'lucide-react';
+import { Award, BadgeCheck, Briefcase, Check, ChevronDown, GraduationCap, Languages, Plus, Sparkles, Trash2, UserRound } from 'lucide-react';
+import { useAuth } from '@/hooks/useAuth';
 import { CEFR, DEGREE_LEVELS, emptyProfileData, profileDataSchema } from '@core/schemas.js';
 import { useDocuments, useProfile, useSaveProfile } from '@/hooks/useProfile';
 import { signedUrl } from '@/lib/supabase';
@@ -12,21 +13,49 @@ import { Field, LineSkeleton, TagInput } from '@/components/ui';
 import { LEVEL_LABEL } from '@/lib/format';
 
 const SECTIONS = ['contact', 'experience', 'education', 'skills', 'languages', 'certifications', 'publications', 'awards', 'volunteer'];
+const META = {
+  contact: ['Contact and headline', UserRound],
+  experience: ['Work history', Briefcase],
+  education: ['Education', GraduationCap],
+  skills: ['Skills and interests', Sparkles],
+  languages: ['Languages', Languages],
+  certifications: ['Certifications', BadgeCheck],
+  awards: ['Awards', Award],
+};
+const plural = (n, one, many = `${one}s`) => (n ? `${n} ${n === 1 ? one : many}` : null);
 
-function Section({ id, title, confirmed, onConfirm, children }) {
+/** Collapsible section card: icon, one-line summary, status, and a "Looks right" confirmation toggle. */
+function Section({ id, summary, confirmed, onConfirm, open, onToggle, children }) {
+  const [title, Icon] = META[id];
   return (
-    <section id={id} className="card stack" aria-labelledby={`${id}-h`}>
-      <div className="spread">
-        <h2 id={`${id}-h`} style={{ fontSize: 18 }}>{title}</h2>
-        <button type="button" className="btn btn-sm" aria-pressed={confirmed} onClick={onConfirm}>{confirmed ? <><Check size={16} /> Confirmed</> : 'Confirm section'}</button>
+    <section id={id} className="pe-section" data-confirmed={confirmed} aria-labelledby={`${id}-h`}>
+      <div className="pe-section__head">
+        <button type="button" className="pe-section__toggle" aria-expanded={open} aria-controls={`${id}-body`} onClick={onToggle}>
+          <span className="pe-section__icon" aria-hidden="true"><Icon size={18} /></span>
+          <span className="pe-section__titles">
+            <h2 id={`${id}-h`} className="pe-section__title">{title}</h2>
+            <span className="pe-section__summary">{summary || 'Nothing added yet'}</span>
+          </span>
+          <ChevronDown size={18} className="pe-section__chev" aria-hidden="true" />
+        </button>
+        <button type="button" className="pe-confirm" aria-pressed={confirmed} onClick={onConfirm}>
+          <Check size={14} strokeWidth={3} aria-hidden="true" /> {confirmed ? 'Confirmed' : 'Looks right'}<span className="sr-only">: {title}</span>
+        </button>
       </div>
-      {children}
+      <div id={`${id}-body`} className="pe-section__body stack" hidden={!open}>{children}</div>
     </section>
   );
 }
 
-export default function ProfileEditor({ compact = false, onDone }) {
+/** Dashed call-to-action shown when a list is empty, or a plain add button after the first entry. */
+function AddButton({ empty, children, onClick }) {
+  return <button type="button" className={empty ? 'pe-empty' : 'btn btn-sm'} style={empty ? undefined : { alignSelf: 'flex-start' }} onClick={onClick}><Plus size={16} aria-hidden="true" /> {children}</button>;
+}
+
+export default function ProfileEditor({ compact = false, onDone, submitLabel = 'Save profile' }) {
+  const { user, session } = useAuth();
   const { data: profile, isLoading } = useProfile();
+  const [closed, setClosed] = useState([]);
   const { data: docs } = useDocuments();
   const save = useSaveProfile();
   const [preview, setPreview] = useState(null);
@@ -41,10 +70,13 @@ export default function ProfileEditor({ compact = false, onDone }) {
 
   useEffect(() => {
     if (profile) {
-      reset({ ...emptyProfileData(), ...(profile.data ?? {}) });
+      const data = { ...emptyProfileData(), ...(profile.data ?? {}) };
+      // Start from what the account already knows (never overwrites anything the user or the resume gave).
+      data.contact = { ...data.contact, name: data.contact?.name || user?.full_name || '', email: data.contact?.email || session?.user?.email || '' };
+      reset(data);
       setConfirmed(profile.confirmed_sections ?? []);
     }
-  }, [profile, reset]);
+  }, [profile, reset]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const resume = (docs ?? []).find((d) => d.type === 'resume' && d.is_default) ?? (docs ?? []).find((d) => d.type === 'resume');
   useEffect(() => {
@@ -54,7 +86,24 @@ export default function ProfileEditor({ compact = false, onDone }) {
   if (isLoading) return <LineSkeleton lines={10} />;
   const uncertain = new Set(profile?.uncertain ?? []);
   const unsure = (path) => (uncertain.has(path) ? 'uncertain' : undefined);
-  const toggle = (s) => setConfirmed((c) => (c.includes(s) ? c.filter((x) => x !== s) : [...c, s]));
+  const toggle = (s) => {
+    const now = !confirmed.includes(s);
+    setConfirmed((c) => (now ? [...c, s] : c.filter((x) => x !== s)));
+    if (now) setClosed((c) => [...new Set([...c, s])]); // confirmed sections fold away to keep the page short
+  };
+  const sectionProps = (id) => ({ id, confirmed: confirmed.includes(id), onConfirm: () => toggle(id), open: !closed.includes(id), onToggle: () => setClosed((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id])) });
+  const v = watch();
+  const shown = SECTIONS.filter((x) => META[x] && (!compact || !['certifications', 'awards'].includes(x)));
+  const done = shown.filter((x) => confirmed.includes(x)).length;
+  const summaries = {
+    contact: [v.contact?.name, v.headline].filter(Boolean).join(' · '),
+    experience: v.experience?.length ? [plural(v.experience.length, 'job'), v.experience[0]?.title].filter(Boolean).join(' · latest: ') : null,
+    education: v.education?.length ? [plural(v.education.length, 'entry', 'entries'), v.education[0]?.institution].filter(Boolean).join(' · ') : null,
+    skills: [plural(v.skills?.length, 'skill'), plural(v.interests?.length, 'interest')].filter(Boolean).join(' · '),
+    languages: (v.languages ?? []).map((l) => [l.name, l.cefr].filter(Boolean).join(' ')).filter(Boolean).join(', '),
+    certifications: plural(v.certifications?.length, 'certification'),
+    awards: plural(v.awards?.length, 'award'),
+  };
 
   const onSubmit = async (data) => {
     await save.mutateAsync({ data, headline: data.headline, summary: data.summary, confirmed_sections: confirmed, uncertain: [...uncertain].filter((p) => !confirmed.includes(p.split('.')[0])) });
@@ -64,10 +113,17 @@ export default function ProfileEditor({ compact = false, onDone }) {
   const ym = { placeholder: 'YYYY-MM', pattern: '\\d{4}(-\\d{2})?', inputMode: 'numeric' };
 
   const editor = (
-    <form className="stack" onSubmit={handleSubmit(onSubmit, () => toast.error('Some fields need a fix.'))} noValidate>
+    <form className="stack pe" onSubmit={handleSubmit(onSubmit, () => toast.error('Some fields need a fix.'))} noValidate>
+      <nav className="pe-map" aria-label="Profile sections">
+        {shown.map((id) => (
+          <a key={id} href={`#${id}`} className="pe-map__chip" data-confirmed={confirmed.includes(id)} onClick={() => setClosed((c) => c.filter((x) => x !== id))}>
+            {confirmed.includes(id) && <Check size={12} strokeWidth={3} aria-hidden="true" />}{META[id][0].split(' and ')[0]}<span className="sr-only">{confirmed.includes(id) ? ' (confirmed)' : ''}</span>
+          </a>
+        ))}
+      </nav>
       {uncertain.size > 0 && <div className="notice notice-warn small">Fields outlined in orange were hard to read from your resume. Check them, then confirm each section.</div>}
 
-      <Section id="contact" title="Contact and headline" confirmed={confirmed.includes('contact')} onConfirm={() => toggle('contact')}>
+      <Section {...sectionProps('contact')} summary={summaries.contact}>
         <div className="form-grid">
           <Field label="Full name" htmlFor="c-name"><input id="c-name" className={`input ${unsure('contact.name') ?? ''}`} {...register('contact.name')} /></Field>
           <Field label="Email" htmlFor="c-email"><input id="c-email" type="email" className={`input ${unsure('contact.email') ?? ''}`} {...register('contact.email')} /></Field>
@@ -79,9 +135,9 @@ export default function ProfileEditor({ compact = false, onDone }) {
         <Field label="Summary" htmlFor="c-sum"><textarea id="c-sum" className="textarea" {...register('summary')} /></Field>
       </Section>
 
-      <Section id="experience" title="Work history" confirmed={confirmed.includes('experience')} onConfirm={() => toggle('experience')}>
+      <Section {...sectionProps('experience')} summary={summaries.experience}>
         {exp.fields.map((f, i) => (
-          <fieldset key={f.id} className="card stack-sm" style={{ background: 'var(--bg)' }}>
+          <fieldset key={f.id} className="pe-entry stack-sm">
             <legend className="sr-only">Job {i + 1}</legend>
             <div className="form-grid">
               <Field label="Title" error={errors.experience?.[i]?.title?.message}><input className={`input ${unsure(`experience.${i}.title`) ?? ''}`} {...register(`experience.${i}.title`)} /></Field>
@@ -97,12 +153,12 @@ export default function ProfileEditor({ compact = false, onDone }) {
             <button type="button" className="btn btn-ghost btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => exp.remove(i)}><Trash2 size={16} /> Remove</button>
           </fieldset>
         ))}
-        <button type="button" className="btn btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => exp.append({ employer: '', title: '', start_date: null, end_date: null, current: false, location: null, achievements: [] })}><Plus size={16} /> Add a job</button>
+        <AddButton empty={!exp.fields.length} onClick={() => exp.append({ employer: '', title: '', start_date: null, end_date: null, current: false, location: null, achievements: [] })}>{exp.fields.length ? 'Add another job' : 'Add your first job'}</AddButton>
       </Section>
 
-      <Section id="education" title="Education" confirmed={confirmed.includes('education')} onConfirm={() => toggle('education')}>
+      <Section {...sectionProps('education')} summary={summaries.education}>
         {edu.fields.map((f, i) => (
-          <fieldset key={f.id} className="card form-grid" style={{ background: 'var(--bg)' }}>
+          <fieldset key={f.id} className="pe-entry form-grid">
             <legend className="sr-only">Education {i + 1}</legend>
             <Field label="Institution" error={errors.education?.[i]?.institution?.message}><input className={`input ${unsure(`education.${i}.institution`) ?? ''}`} {...register(`education.${i}.institution`)} /></Field>
             <Field label="Level"><select className={`select ${unsure(`education.${i}.level`) ?? ''}`} {...register(`education.${i}.level`, { setValueAs: (v) => v || null })}><option value="">Choose</option>{DEGREE_LEVELS.map((l) => <option key={l} value={l}>{LEVEL_LABEL[l]}</option>)}</select></Field>
@@ -115,15 +171,15 @@ export default function ProfileEditor({ compact = false, onDone }) {
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => edu.remove(i)}><Trash2 size={16} /> Remove</button>
           </fieldset>
         ))}
-        <button type="button" className="btn btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => edu.append({ institution: '', degree: null, level: null, field: null, start_date: null, end_date: null, grade: null, honours: null })}><Plus size={16} /> Add education</button>
+        <AddButton empty={!edu.fields.length} onClick={() => edu.append({ institution: '', degree: null, level: null, field: null, start_date: null, end_date: null, grade: null, honours: null })}>{edu.fields.length ? 'Add more education' : 'Add your education'}</AddButton>
       </Section>
 
-      <Section id="skills" title="Skills" confirmed={confirmed.includes('skills')} onConfirm={() => toggle('skills')}>
+      <Section {...sectionProps('skills')} summary={summaries.skills}>
         <TagInput id="skills-input" placeholder="Type a skill and press Enter" value={(watch('skills') ?? []).map((s) => s.name)} onChange={(names) => setValue('skills', names.map((n) => (watch('skills') ?? []).find((s) => s.name === n) ?? { name: n, level: null }), { shouldDirty: true })} />
         <Field label="Interests (used for matching)"><TagInput value={watch('interests') ?? []} onChange={(v) => setValue('interests', v, { shouldDirty: true })} placeholder="e.g. climate, fintech, public health" /></Field>
       </Section>
 
-      <Section id="languages" title="Languages" confirmed={confirmed.includes('languages')} onConfirm={() => toggle('languages')}>
+      <Section {...sectionProps('languages')} summary={summaries.languages}>
         {langs.fields.map((f, i) => (
           <div key={f.id} className="row">
             <input className="input" style={{ maxWidth: 220 }} aria-label="Language" {...register(`languages.${i}.name`)} />
@@ -131,12 +187,12 @@ export default function ProfileEditor({ compact = false, onDone }) {
             <button type="button" className="btn btn-ghost icon-btn" aria-label="Remove language" onClick={() => langs.remove(i)}><Trash2 size={16} /></button>
           </div>
         ))}
-        <button type="button" className="btn btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => langs.append({ name: '', cefr: null })}><Plus size={16} /> Add language</button>
+        <AddButton empty={!langs.fields.length} onClick={() => langs.append({ name: '', cefr: null })}>{langs.fields.length ? 'Add another language' : 'Add a language you speak'}</AddButton>
       </Section>
 
       {!compact && (
         <>
-          <Section id="certifications" title="Certifications" confirmed={confirmed.includes('certifications')} onConfirm={() => toggle('certifications')}>
+          <Section {...sectionProps('certifications')} summary={summaries.certifications}>
             {certs.fields.map((f, i) => (
               <div key={f.id} className="form-grid">
                 <input className="input" aria-label="Certification" placeholder="Name" {...register(`certifications.${i}.name`)} />
@@ -145,9 +201,9 @@ export default function ProfileEditor({ compact = false, onDone }) {
                 <button type="button" className="btn btn-ghost btn-sm" onClick={() => certs.remove(i)}>Remove</button>
               </div>
             ))}
-            <button type="button" className="btn btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => certs.append({ name: '', issuer: null, date: null, expires: null })}><Plus size={16} /> Add certification</button>
+            <AddButton empty={!certs.fields.length} onClick={() => certs.append({ name: '', issuer: null, date: null, expires: null })}>Add a certification</AddButton>
           </Section>
-          <Section id="awards" title="Awards" confirmed={confirmed.includes('awards')} onConfirm={() => toggle('awards')}>
+          <Section {...sectionProps('awards')} summary={summaries.awards}>
             {awards.fields.map((f, i) => (
               <div key={f.id} className="form-grid">
                 <input className="input" aria-label="Award" placeholder="Award" {...register(`awards.${i}.title`)} />
@@ -155,14 +211,17 @@ export default function ProfileEditor({ compact = false, onDone }) {
                 <button type="button" className="btn btn-ghost btn-sm" onClick={() => awards.remove(i)}>Remove</button>
               </div>
             ))}
-            <button type="button" className="btn btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => awards.append({ title: '', issuer: null, year: null })}><Plus size={16} /> Add award</button>
+            <AddButton empty={!awards.fields.length} onClick={() => awards.append({ title: '', issuer: null, year: null })}>Add an award</AddButton>
           </Section>
         </>
       )}
 
-      <div className="row" style={{ position: 'sticky', bottom: 12, background: 'var(--bg)', padding: 8, borderRadius: 999 }}>
-        <button className="btn btn-primary" disabled={save.isPending}>{save.isPending ? 'Saving…' : 'Save profile'}</button>
-        <span className="small muted">{confirmed.length} of {SECTIONS.length} sections confirmed{isDirty ? ' · unsaved changes' : ''}</span>
+      <div className="pe-bar">
+        <div className="pe-bar__progress">
+          <span className="small"><strong>{done} of {shown.length}</strong> sections confirmed{isDirty ? ' · unsaved changes' : ''}</span>
+          <span className="pe-meter" role="progressbar" aria-label="Sections confirmed" aria-valuemin={0} aria-valuemax={shown.length} aria-valuenow={done}><span style={{ width: `${(done / shown.length) * 100}%` }} /></span>
+        </div>
+        <button className="btn btn-primary" disabled={save.isPending}>{save.isPending ? 'Saving…' : submitLabel}</button>
       </div>
     </form>
   );

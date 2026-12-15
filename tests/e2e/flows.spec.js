@@ -49,7 +49,7 @@ test('onboarding: consent, manual profile, preferences, finish', async ({ page }
   await page.getByRole('textbox', { name: 'Headline' }).fill('Data analyst');
   await page.locator('#skills-input').fill('SQL');
   await page.keyboard.press('Enter');
-  await page.getByRole('button', { name: 'Save profile' }).click();
+  await page.getByRole('button', { name: 'Save and continue' }).click();
   await page.getByRole('button', { name: 'Continue' }).click(); // links
   await page.getByRole('button', { name: 'Save preferences' }).click();
   await page.getByRole('button', { name: 'Save notification settings' }).click();
