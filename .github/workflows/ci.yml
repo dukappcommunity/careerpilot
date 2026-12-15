@@ -13,6 +13,7 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run lint
+      - run: node scripts/sync-deno-json.mjs --check
       - run: npx vitest run --coverage
       - run: npm run test:db
       - name: Dependency scan

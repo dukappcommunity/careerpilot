@@ -1,0 +1,8 @@
+{
+  "imports": {
+    "zod": "npm:zod@4.1.12",
+    "@anthropic-ai/sdk": "npm:@anthropic-ai/sdk@1.20.0",
+    "@supabase/supabase-js": "npm:@supabase/supabase-js@2.47.10",
+    "fflate": "npm:fflate@0.8.2"
+  }
+}

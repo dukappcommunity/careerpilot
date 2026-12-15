@@ -23,7 +23,8 @@
     "db:push": "npx supabase db push",
     "functions:serve": "npx supabase functions serve",
     "functions:deploy": "npx supabase functions deploy",
-    "eval": "node tests/eval/run-eval.mjs"
+    "eval": "node tests/eval/run-eval.mjs",
+    "sync:deno": "node scripts/sync-deno-json.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.0",
