@@ -132,6 +132,81 @@ function Curation() {
   );
 }
 
+// Readable "extracted facts" for the review dialog (raw JSON stays available underneath).
+const fmtFact = (v) => {
+  if (v == null || v === '' || (Array.isArray(v) && !v.length)) return null;
+  if (Array.isArray(v)) return v.map((x) => (typeof x === 'object' ? JSON.stringify(x) : String(x).replace(/_/g, ' '))).join(', ');
+  if (typeof v === 'object') return Object.entries(v).filter(([, x]) => x != null && x !== '' && !(Array.isArray(x) && !x.length)).map(([k, x]) => `${k.replace(/_/g, ' ')}: ${Array.isArray(x) ? x.join(', ') : typeof x === 'object' ? JSON.stringify(x) : x}`).join(' · ') || null;
+  return String(v).replace(/_/g, ' ');
+};
+
+const DECISIONS = [
+  ['publish', 'Publish', 'btn-primary', 'Goes live, flags are cleared, and it is matched to users.'],
+  ['reject', 'Reject', 'btn-danger-outline', 'Hidden from everyone; logged as rejected.'],
+  ['close', 'Close', '', 'Hidden; logged as closed (a real listing that is no longer open).'],
+];
+
+function ReviewForm({ o, pending, onDecide }) {
+  const [summary, setSummary] = useState(o.summary ?? '');
+  const facts = [
+    ['Deadline', o.deadline ? fmtDate(o.deadline, 'UTC', 'd MMM yyyy, HH:mm') + ' UTC' : null],
+    ['Funding', fmtFact(o.funding_type)],
+    ['Coverage', fmtFact(o.coverage)],
+    ['Eligibility', fmtFact(o.eligibility)],
+    ['Degree levels', fmtFact(o.degree_levels)],
+    ['Documents', fmtFact(o.required_documents)],
+    ['AI essay policy', fmtFact(o.ai_essay_policy)],
+  ];
+  const missing = facts.filter(([, v]) => !v).map(([k]) => k);
+  return (
+    <form className="rq" onSubmit={(e) => {
+      e.preventDefault();
+      const f = new FormData(e.currentTarget);
+      onDecide(e.nativeEvent.submitter.value, { summary: f.get('summary'), deadline: f.get('deadline') ? new Date(f.get('deadline')).toISOString() : null, application_url: f.get('application_url') || null });
+    }}>
+      <div className="row" style={{ gap: 6 }}>
+        <span className="app-chip">{o.organization}</span>
+        <span className="app-chip">{o.type === 'scholarship' ? 'Scholarship' : `Job · ${CATEGORY_LABEL[o.category]}`}</span>
+        <span className={`link-status link-status--${o.status === 'flagged' ? 'bad' : 'unknown'}`}>{o.status === 'flagged' ? 'Flagged' : 'Pending review'}</span>
+      </div>
+      {o.flags?.length > 0 && (
+        <div className="rq-flags" role="alert">
+          <ShieldAlert size={20} aria-hidden="true" />
+          <div><strong>Scam or quality flags: {o.flags.map((f) => f.replace(/_/g, ' ')).join(', ')}</strong><p className="small">Only publish if you have checked the official source yourself.</p></div>
+        </div>
+      )}
+      <div className="rq-cols">
+        <div className="stack">
+          <Field label="Summary (2–3 factual sentences)" hint={`${summary.length} characters`}><textarea name="summary" className="textarea" rows={5} value={summary} onChange={(e) => setSummary(e.target.value)} /></Field>
+          <div className="form-grid">
+            <Field label="Deadline"><input name="deadline" className="input" type="datetime-local" defaultValue={o.deadline ? o.deadline.slice(0, 16) : ''} /></Field>
+            <Field label="Application URL"><input name="application_url" className="input" type="url" defaultValue={o.application_url ?? ''} /></Field>
+          </div>
+        </div>
+        <aside className="stack-sm">
+          <div className="rq-source">
+            <span className="hint">Check every fact against the official page. The page text is not stored.</span>
+            {o.source_url && <a className="btn btn-sm" href={o.source_url} target="_blank" rel="noopener noreferrer nofollow">Open the source page</a>}
+          </div>
+          <dl className="ad-facts rq-facts">
+            {facts.filter(([, v]) => v).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+          </dl>
+          {missing.length > 0 && <p className="hint">Not found: {missing.join(', ')}.</p>}
+          <details className="rv-about"><summary>Raw extracted data</summary><pre className="small" style={{ whiteSpace: 'pre-wrap', margin: '8px 0 0' }}>{JSON.stringify({ deadline: o.deadline, funding_type: o.funding_type, coverage: o.coverage, eligibility: o.eligibility, degree_levels: o.degree_levels, required_documents: o.required_documents, ai_essay_policy: o.ai_essay_policy }, null, 2)}</pre></details>
+        </aside>
+      </div>
+      <div className="rq-decide">
+        {DECISIONS.map(([value, label, cls, hint]) => (
+          <div key={value} className="rq-decide__opt">
+            <button className={`btn ${cls}`} value={value} disabled={pending}>{label}</button>
+            <span className="hint">{hint}</span>
+          </div>
+        ))}
+      </div>
+    </form>
+  );
+}
+
 function ReviewQueue() {
   const qc = useQueryClient();
   const { data, isLoading } = useQuery({ queryKey: ['admin', 'queue'], queryFn: async () => unwrap(await supabase.from('opportunities').select('*').in('status', ['pending_review', 'flagged']).order('created_at', { ascending: false }).limit(50)) });
@@ -159,24 +234,7 @@ function ReviewQueue() {
         ))}
       </ul>
       <Dialog open={!!open} onClose={() => setOpen(null)} title={open?.title} wide>
-        {open && (
-          <form className="stack" onSubmit={(e) => {
-            e.preventDefault();
-            const f = new FormData(e.currentTarget);
-            review.mutate({ opportunity_id: open.id, decision: e.nativeEvent.submitter.value, patch: { summary: f.get('summary'), deadline: f.get('deadline') ? new Date(f.get('deadline')).toISOString() : null, application_url: f.get('application_url') || null } });
-          }}>
-            {open.flags?.length > 0 && <div className="notice notice-danger"><ShieldAlert size={18} /> Scam/quality flags: {open.flags.join(', ')}. Only publish if you verified the official source.</div>}
-            <Field label="Summary (2–3 factual sentences)"><textarea name="summary" className="textarea" defaultValue={open.summary ?? ''} /></Field>
-            <div className="form-grid">
-              <Field label="Deadline"><input name="deadline" className="input" type="datetime-local" defaultValue={open.deadline ? open.deadline.slice(0, 16) : ''} /></Field>
-              <Field label="Application URL"><input name="application_url" className="input" type="url" defaultValue={open.application_url ?? ''} /></Field>
-            </div>
-            <a className="link small" href={open.source_url} target="_blank" rel="noopener noreferrer nofollow">Open the source page</a>
-            <p className="small muted">The page text is not stored. Check the extracted facts against the source page above before publishing.</p>
-            <details><summary>Extracted facts</summary><pre className="small" style={{ whiteSpace: 'pre-wrap' }}>{JSON.stringify({ deadline: open.deadline, funding_type: open.funding_type, coverage: open.coverage, eligibility: open.eligibility, degree_levels: open.degree_levels, required_documents: open.required_documents, ai_essay_policy: open.ai_essay_policy }, null, 2)}</pre></details>
-            <div className="row"><button className="btn btn-primary" value="publish">Publish</button><button className="btn" value="reject">Reject</button><button className="btn" value="close">Close</button></div>
-          </form>
-        )}
+        {open && <ReviewForm o={open} pending={review.isPending} onDecide={(decision, patch) => review.mutate({ opportunity_id: open.id, decision, patch })} />}
       </Dialog>
     </>
   );

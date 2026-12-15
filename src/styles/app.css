@@ -826,3 +826,25 @@
 .consent-later li { display: flex; gap: var(--s3); align-items: flex-start; }
 .consent-privacy { display: flex; align-items: center; gap: 6px; }
 @media (max-width: 640px) { .consent-later ul { grid-template-columns: minmax(0, 1fr); } .consent-card { padding: var(--s4); gap: var(--s3); } }
+
+/* Admin review dialog */
+.rq { display: flex; flex-direction: column; gap: var(--s4); }
+.rq-flags { display: flex; gap: var(--s3); align-items: flex-start; padding: var(--s4); border-radius: 14px; background: var(--danger-bg); color: var(--danger); }
+.rq-flags svg { flex: none; margin-top: 2px; }
+.rq-flags p { color: var(--ink); margin-top: 2px; }
+.rq-cols { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--s5); align-items: start; }
+.rq-source { display: flex; flex-direction: column; gap: 8px; padding: var(--s3) var(--s4); border-radius: 14px; background: color-mix(in srgb, var(--sky) 50%, var(--surface)); }
+.rq-source .btn { align-self: flex-start; }
+.rq-facts { padding: var(--s3) var(--s4); border-radius: 14px; background: var(--bg); gap: 8px; }
+.rq-facts > div { align-items: flex-start; }
+.rq-facts dd { font-size: 13px; overflow-wrap: anywhere; }
+.rq-decide { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); padding-top: var(--s4); border-top: 1px solid var(--line); }
+.rq-decide__opt { display: flex; flex-direction: column; gap: 6px; }
+.rq-decide__opt .btn { width: 100%; }
+.btn-danger-outline { background: var(--surface); color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); }
+.btn-danger-outline:hover { background: var(--danger-bg); }
+@media (max-width: 720px) { .rq-cols, .rq-decide { grid-template-columns: minmax(0, 1fr); } }
+.rq .rv-about { margin: 0; }
+.rq-facts dd { text-align: left; }
+.rq-facts > div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px; }
+.rq-decide { position: sticky; bottom: calc(-1 * var(--s6)); margin: 0 calc(-1 * var(--s6)) calc(-1 * var(--s6)); padding: var(--s4) var(--s6) var(--s5); background: var(--surface); }
