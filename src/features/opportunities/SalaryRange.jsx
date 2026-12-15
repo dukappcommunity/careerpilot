@@ -13,7 +13,7 @@ export default function SalaryRange({ min = 0, max = 300000, step = 5000, value,
         <input type="range" min={min} max={max} step={step} value={hi} aria-label="Maximum salary" aria-valuetext={`${fmt(hi)} ${currency}`}
           onChange={(e) => onChange([lo, Math.max(Number(e.target.value), lo + step)])} />
       </div>
-      <div className="small" style={{ color: 'rgba(255,255,255,0.8)' }} aria-hidden="true">{fmt(lo)} – {fmt(hi)} {currency}</div>
+      <div className="small range__value" aria-hidden="true">{fmt(lo)} – {fmt(hi)} {currency}</div>
     </div>
   );
 }

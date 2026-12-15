@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
-import { BellPlus, LayoutGrid, List, SearchX } from 'lucide-react';
+import { BellPlus, Check, LayoutGrid, List, Search, SearchX, SlidersHorizontal, X } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useOpportunitySearch, usePrefetchOpportunity, useRates } from '@/hooks/useOpportunities';
 import { useSetMatchState } from '@/hooks/useMatches';
@@ -32,21 +32,32 @@ function useUrlFilters() {
   return { params, get, set };
 }
 
-function CheckGroup({ title, name, options, selected, onChange, open = true }) {
+/** Multi-select chips for one filter. */
+function Chips({ options, selected, onChange, single = false }) {
   return (
-    <details open={open}>
-      <summary>{title}<span className="muted small">{selected.length || ''}</span></summary>
-      <div className="stack-sm" style={{ paddingTop: 4 }}>
-        {options.map(([value, label]) => (
-          <label key={value} className="checkbox">
-            <input type="checkbox" name={name} checked={selected.includes(value)} onChange={(e) => onChange(e.target.checked ? [...selected, value] : selected.filter((x) => x !== value))} />
-            {label}
-          </label>
-        ))}
-      </div>
-    </details>
+    <div className="choice-chips">
+      {options.map(([value, label]) => {
+        const on = single ? selected === value : selected.includes(value);
+        return (
+          <button key={value || 'any'} type="button" className="choice-chip" aria-pressed={on}
+            onClick={() => onChange(single ? value : on ? selected.filter((x) => x !== value) : [...selected, value])}>
+            {on && value !== '' && <Check size={14} strokeWidth={3} aria-hidden="true" />}{label}
+          </button>
+        );
+      })}
+    </div>
   );
 }
+
+function FilterRow({ label, children }) {
+  return <div className="find-filter"><span className="find-filter__label">{label}</span><div style={{ minWidth: 0 }}>{children}</div></div>;
+}
+
+const LEVELS = ['intern', 'junior', 'mid', 'senior', 'lead', 'executive'];
+const POSTED = [['', 'Any time'], ['1', '24 hours'], ['7', '7 days'], ['30', '30 days']];
+const SCORES = [['', 'Any'], ['50', '50+'], ['70', '70+'], ['85', '85+']];
+const DEGREES = ['bachelors', 'masters', 'phd', 'postdoc'];
+const FILTER_KEYS = ['emp', 'remote', 'level', 'cat', 'period', 'tz', 'smin', 'smax', 'posted', 'degree', 'country', 'funding', 'before', 'min_score'];
 
 export default function FindPage({ type }) {
   const { t } = useTranslation();
@@ -98,128 +109,119 @@ export default function FindPage({ type }) {
 
   const card = (r) => <OpportunityCard key={r.id} o={r} score={r.score} reasons={r.reasons} matchState={r.match_state} onPrefetch={prefetch} rates={fx?.rates} currency={user?.currency} variant={view} {...(r.match_id ? matchAction(r) : {})} />;
 
+  const [showFilters, setShowFilters] = useState(false);
+  const fmtK = (v) => new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 0 }).format(v);
+  // Active filters as removable chips: [key(s) to clear, label].
+  const active = [
+    ...list(get('level')).map((v) => [{ level: list(get('level')).filter((x) => x !== v) }, v[0].toUpperCase() + v.slice(1)]),
+    ...list(get('emp')).map((v) => [{ emp: list(get('emp')).filter((x) => x !== v) }, EMPLOYMENT_LABEL[v]]),
+    ...list(get('remote')).map((v) => [{ remote: list(get('remote')).filter((x) => x !== v) }, REMOTE_LABEL[v]]),
+    ...list(get('cat')).map((v) => [{ cat: list(get('cat')).filter((x) => x !== v) }, CATEGORY_LABEL[v]]),
+    ...list(get('degree')).map((v) => [{ degree: list(get('degree')).filter((x) => x !== v) }, LEVEL_LABEL[v]]),
+    ...(get('tz') ? [[{ tz: '' }, get('tz')]] : []),
+    ...(get('period') ? [[{ period: '' }, `Paid per ${get('period')}`]] : []),
+    ...(get('smin') || get('smax') ? [[{ smin: '', smax: '' }, `${fmtK(salary[0])}–${fmtK(salary[1])}${salary[1] >= SALARY_MAX ? '+' : ''} USD`]] : []),
+    ...(get('posted') ? [[{ posted: '' }, `Posted in ${POSTED.find(([v]) => v === get('posted'))?.[1] ?? get('posted')}`]] : []),
+    ...(get('country') ? [[{ country: '' }, `In ${get('country')}`]] : []),
+    ...(get('funding') ? [[{ funding: '' }, get('funding') === 'full' ? 'Fully funded' : 'Partially funded']] : []),
+    ...(get('before') ? [[{ before: '' }, `Deadline before ${get('before')}`]] : []),
+    ...(get('min_score') ? [[{ min_score: '' }, `Score ${get('min_score')}+`]] : []),
+  ];
+  const clearAll = () => set(Object.fromEntries(FILTER_KEYS.map((k) => [k, ''])));
+
   return (
-    <div>
-      <form className="filterbar" role="search" aria-label={isJob ? 'Search jobs' : 'Search scholarships'} onSubmit={(e) => e.preventDefault()}>
-        <div className="seg">
-          <label htmlFor="kw">{t('find.keyword')}</label>
-          <input id="kw" data-search defaultValue={get('q')} placeholder={isJob ? 'Title, skill or company' : 'Programme, field or university'} onKeyDown={(e) => e.key === 'Enter' && set({ q: e.currentTarget.value })} onBlur={(e) => e.currentTarget.value !== get('q') && set({ q: e.currentTarget.value })} />
+    <div className="find">
+      <header className="find-head">
+        <div>
+          <h1 id="results-h" className="page-title">{isJob ? t('find.recommendedJobs') : t('find.recommendedScholarships')}</h1>
+          <p className="muted">{search.isLoading ? 'Finding the best fits…' : `${total} ${total === 1 ? 'result' : 'results'}, ranked by how well each one fits your profile.`}</p>
         </div>
+      </header>
+
+      <form className="find-search" role="search" aria-label={isJob ? 'Search jobs' : 'Search scholarships'} onSubmit={(e) => { e.preventDefault(); set({ q: new FormData(e.currentTarget).get('q') }); }}>
+        <label className="find-search__field">
+          <Search size={18} aria-hidden="true" />
+          <span className="sr-only">{t('find.keyword')}</span>
+          <input id="kw" name="q" type="search" data-search defaultValue={get('q')} placeholder={isJob ? 'Search by title, skill or company' : 'Search by programme, field or university'} onBlur={(e) => e.currentTarget.value !== get('q') && set({ q: e.currentTarget.value })} />
+        </label>
+        <button type="button" className="btn find-search__filters" aria-expanded={showFilters} aria-controls="find-filters" onClick={() => setShowFilters((v) => !v)}>
+          <SlidersHorizontal size={16} aria-hidden="true" /> Filters{active.length > 0 && <span className="app-count">{active.length}</span>}
+        </button>
+        <button className="btn btn-primary">Search</button>
+      </form>
+
+      <div id="find-filters" className="pf-card find-panel" hidden={!showFilters}>
         {isJob ? (
           <>
-            <div className="seg">
-              <label htmlFor="tz">{t('find.timezone')}</label>
-              <select id="tz" value={get('tz')} onChange={(e) => set({ tz: e.target.value })}>
+            <FilterRow label="Experience"><Chips options={LEVELS.map((l) => [l, l[0].toUpperCase() + l.slice(1)])} selected={list(get('level'))} onChange={(v) => set({ level: v })} /></FilterRow>
+            <FilterRow label="Employment"><Chips options={Object.entries(EMPLOYMENT_LABEL)} selected={list(get('emp'))} onChange={(v) => set({ emp: v })} /></FilterRow>
+            <FilterRow label="Remote"><Chips options={Object.entries(REMOTE_LABEL).filter(([k]) => k !== 'onsite')} selected={list(get('remote'))} onChange={(v) => set({ remote: v })} /></FilterRow>
+            <FilterRow label="Field"><Chips options={Object.entries(CATEGORY_LABEL).filter(([k]) => k !== 'scholarships')} selected={list(get('cat'))} onChange={(v) => set({ cat: v })} /></FilterRow>
+            <FilterRow label="Pay">
+              <div className="find-pay">
+                <label className="sr-only" htmlFor="per">{t('find.payPeriod')}</label>
+                <select id="per" className="select" value={get('period')} onChange={(e) => set({ period: e.target.value })}>
+                  <option value="">Any period</option><option value="hour">Per hour</option><option value="month">Per month</option><option value="year">Per year</option>
+                </select>
+                <div style={{ flex: 1, minWidth: 200 }}><SalaryRange value={salary} max={SALARY_MAX} currency="USD" onChange={([a, b]) => set({ smin: a || '', smax: b >= SALARY_MAX ? '' : b })} /></div>
+              </div>
+            </FilterRow>
+            <FilterRow label={t('find.timezone')}>
+              <select id="tz" className="select" style={{ maxWidth: 220 }} value={get('tz')} onChange={(e) => set({ tz: e.target.value })}>
                 <option value="">Any time zone</option>
                 {Array.from({ length: 27 }, (_, i) => i - 12).map((h) => <option key={h} value={`UTC${h >= 0 ? '+' : '-'}${Math.abs(h)}`}>UTC{h >= 0 ? '+' : '−'}{Math.abs(h)}</option>)}
               </select>
-            </div>
-            <div className="seg">
-              <label htmlFor="lvl">{t('find.experience')}</label>
-              <select id="lvl" value={list(get('level'))[0] ?? ''} onChange={(e) => set({ level: e.target.value })}>
-                <option value="">Any level</option>
-                {['intern', 'junior', 'mid', 'senior', 'lead', 'executive'].map((s) => <option key={s} value={s}>{s[0].toUpperCase() + s.slice(1)}</option>)}
-              </select>
-            </div>
-            <div className="seg">
-              <label htmlFor="per">{t('find.payPeriod')}</label>
-              <select id="per" value={get('period')} onChange={(e) => set({ period: e.target.value })}>
-                <option value="">Any</option><option value="hour">Per hour</option><option value="month">Per month</option><option value="year">Per year</option>
-              </select>
-            </div>
-            <div className="seg">
-              <span className="label" style={{ fontSize: 11, color: 'rgba(255,255,255,.6)' }}>{t('find.salary')}</span>
-              <SalaryRange value={salary} max={SALARY_MAX} currency="USD" onChange={([a, b]) => set({ smin: a || '', smax: b >= SALARY_MAX ? '' : b })} />
-            </div>
+            </FilterRow>
+            <FilterRow label="Posted"><Chips single options={POSTED} selected={get('posted')} onChange={(v) => set({ posted: v })} /></FilterRow>
           </>
         ) : (
           <>
-            <div className="seg">
-              <label htmlFor="deg">{t('find.degree')}</label>
-              <select id="deg" value={list(get('degree'))[0] ?? ''} onChange={(e) => set({ degree: e.target.value })}>
-                <option value="">Any level</option>
-                {['bachelors', 'masters', 'phd', 'postdoc'].map((l) => <option key={l} value={l}>{LEVEL_LABEL[l]}</option>)}
-              </select>
-            </div>
-            <div className="seg">
-              <label htmlFor="ctry">{t('find.hostCountry')}</label>
-              <input id="ctry" maxLength={2} placeholder="e.g. GB" defaultValue={get('country')} onBlur={(e) => set({ country: e.target.value.toUpperCase() })} />
-            </div>
-            <div className="seg">
-              <label htmlFor="fund">{t('find.funding')}</label>
-              <select id="fund" value={get('funding')} onChange={(e) => set({ funding: e.target.value })}>
-                <option value="">Any</option><option value="full">Fully funded</option><option value="partial">Partially funded</option>
-              </select>
-            </div>
-            <div className="seg">
-              <label htmlFor="before">{t('find.deadline')}</label>
-              <input id="before" type="date" value={get('before')} onChange={(e) => set({ before: e.target.value })} />
-            </div>
+            <FilterRow label={t('find.degree')}><Chips options={DEGREES.map((l) => [l, LEVEL_LABEL[l]])} selected={list(get('degree'))} onChange={(v) => set({ degree: v })} /></FilterRow>
+            <FilterRow label={t('find.funding')}><Chips single options={[['', 'Any'], ['full', 'Fully funded'], ['partial', 'Partially funded']]} selected={get('funding')} onChange={(v) => set({ funding: v })} /></FilterRow>
+            <FilterRow label={t('find.hostCountry')}><input id="ctry" className="input" style={{ maxWidth: 120 }} maxLength={2} placeholder="e.g. GB" defaultValue={get('country')} onBlur={(e) => set({ country: e.target.value.toUpperCase() })} /></FilterRow>
+            <FilterRow label={t('find.deadline')}><input id="before" className="input" style={{ maxWidth: 200 }} type="date" value={get('before')} onChange={(e) => set({ before: e.target.value })} /></FilterRow>
           </>
         )}
-      </form>
+        <FilterRow label="Match score"><Chips single options={SCORES} selected={get('min_score')} onChange={(v) => set({ min_score: v })} /></FilterRow>
+        <div className="find-panel__foot">
+          <button type="button" className="btn btn-ghost btn-sm" onClick={clearAll} disabled={!active.length}>Clear all</button>
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => setShowFilters(false)}>Show {total} results</button>
+        </div>
+      </div>
 
-      <div className="find-layout">
-        <aside className="filters" aria-label="Filters">
-          {isJob ? (
-            <>
-              <CheckGroup title="Employment type" name="emp" options={Object.entries(EMPLOYMENT_LABEL)} selected={list(get('emp'))} onChange={(v) => set({ emp: v })} />
-              <CheckGroup title="Remote type" name="remote" options={Object.entries(REMOTE_LABEL).filter(([k]) => k !== 'onsite')} selected={list(get('remote'))} onChange={(v) => set({ remote: v })} />
-              <CheckGroup title="Category" name="cat" open={false} options={Object.entries(CATEGORY_LABEL).filter(([k]) => k !== 'scholarships')} selected={list(get('cat'))} onChange={(v) => set({ cat: v })} />
-              <details open>
-                <summary>Posted within</summary>
-                <div className="stack-sm">
-                  {[['', 'Any time'], ['1', '24 hours'], ['7', '7 days'], ['30', '30 days']].map(([v, l]) => (
-                    <label key={v} className="checkbox"><input type="radio" name="posted" checked={get('posted') === v} onChange={() => set({ posted: v })} /> {l}</label>
-                  ))}
-                </div>
-              </details>
-            </>
-          ) : (
-            <CheckGroup title="Degree level" name="degree" options={['bachelors', 'masters', 'phd', 'postdoc'].map((l) => [l, LEVEL_LABEL[l]])} selected={list(get('degree'))} onChange={(v) => set({ degree: v })} />
-          )}
-          <details open>
-            <summary>Match score</summary>
-            <div className="stack-sm">
-              {[['', 'Any'], ['50', '50+ (possible)'], ['70', '70+ (matches)'], ['85', '85+']].map(([v, l]) => (
-                <label key={v} className="checkbox"><input type="radio" name="minscore" checked={get('min_score') === v} onChange={() => set({ min_score: v })} /> {l}</label>
-              ))}
-            </div>
-          </details>
-          <div className="promo">
-            <strong>{t('find.completeProfile')}</strong>
-            <span className="small" style={{ opacity: 0.8 }}>Skills, experience and preferences drive your scores.</span>
-            <Link className="btn btn-sm" to="/app/profile">Update profile</Link>
-          </div>
-        </aside>
+      {active.length > 0 && (
+        <div className="find-active" aria-label="Active filters">
+          {active.map(([patch, label]) => (
+            <button key={label} type="button" className="find-active__chip" onClick={() => set(patch)}>{label} <X size={13} aria-hidden="true" /><span className="sr-only"> (remove filter)</span></button>
+          ))}
+          <button type="button" className="link small" onClick={clearAll}>Clear all</button>
+        </div>
+      )}
 
-        <section aria-labelledby="results-h">
-          <div className="spread" style={{ marginBottom: 16 }}>
-            <div className="row">
-              <h1 id="results-h" className="card-title">{isJob ? t('find.recommendedJobs') : t('find.recommendedScholarships')}</h1>
-              <span className="badge-count" aria-label={`${total} results`}>{total}</span>
+      <div>
+        <section aria-label="Results" className="stack">
+          <div className="find-tools">
+            <label className="sr-only" htmlFor="sort">{t('find.sort')}</label>
+            <select id="sort" className="select find-sort" value={get('sort') || 'score'} onChange={(e) => set({ sort: e.target.value })}>
+              <option value="score">Sort: best match</option><option value="deadline">Sort: deadline soonest</option><option value="newest">Sort: newest</option>{isJob && <option value="salary">Sort: highest pay</option>}
+            </select>
+            <div className="segmented" role="group" aria-label="Layout">
+              <button type="button" aria-pressed={view === 'grid'} aria-label={t('find.grid')} onClick={() => set({ view: '' })}><LayoutGrid size={16} aria-hidden="true" /> <span className="hide-sm">{t('find.grid')}</span></button>
+              <button type="button" aria-pressed={view === 'list'} aria-label={t('find.list')} onClick={() => set({ view: 'list' })}><List size={16} aria-hidden="true" /> <span className="hide-sm">{t('find.list')}</span></button>
             </div>
-            <div className="row">
-              <label className="sr-only" htmlFor="sort">{t('find.sort')}</label>
-              <select id="sort" className="select" style={{ width: 'auto', borderRadius: 999 }} value={get('sort') || 'score'} onChange={(e) => set({ sort: e.target.value })}>
-                <option value="score">Best match</option><option value="deadline">Deadline soonest</option><option value="newest">Newest</option>{isJob && <option value="salary">Highest pay</option>}
-              </select>
-              <button className="btn icon-btn" aria-pressed={view === 'grid'} aria-label={t('find.grid')} onClick={() => set({ view: '' })}><LayoutGrid size={18} /></button>
-              <button className="btn icon-btn" aria-pressed={view === 'list'} aria-label={t('find.list')} onClick={() => set({ view: 'list' })}><List size={18} /></button>
-              <button className="btn btn-sm" onClick={() => saveSearch.mutate({ name: get('q') || (isJob ? 'Job search' : 'Scholarship search'), type, query, alert: 'daily' })}><BellPlus size={16} aria-hidden="true" /> Save search</button>
-            </div>
+            <button type="button" className="btn btn-sm" style={{ marginLeft: 'auto' }} onClick={() => saveSearch.mutate({ name: get('q') || (isJob ? 'Job search' : 'Scholarship search'), type, query, alert: 'daily' })}><BellPlus size={16} aria-hidden="true" /> Save search &amp; get alerts</button>
           </div>
 
           {search.isError && <ErrorState error={search.error} onRetry={search.refetch} />}
-          {search.isLoading && <div className="grid-3"><CardSkeleton count={6} /></div>}
+          {search.isLoading && <div className="grid-2"><CardSkeleton count={4} /></div>}
           {!search.isLoading && !rows.length && !search.isError && (
-            <EmptyState icon={SearchX} title="No results" action={<button className="btn" onClick={() => set({ q: '', emp: '', remote: '', level: '', cat: '', period: '', tz: '', smin: '', smax: '', posted: '', degree: '', country: '', funding: '', before: '', min_score: '' })}>Clear all filters</button>}>
+            <EmptyState icon={SearchX} title="No results" action={<button className="btn" onClick={() => { const f = document.getElementById('kw'); if (f) f.value = ''; set({ q: '', ...Object.fromEntries(FILTER_KEYS.map((k) => [k, ''])) }); }}>Clear search and filters</button>}>
               {t('find.noResults')}
             </EmptyState>
           )}
 
           {view === 'grid' ? (
-            <div className="grid-3">{rows.map(card)}</div>
+            <div className="grid-2">{rows.map(card)}</div>
           ) : (
             <div ref={listRef} style={{ height: virtualizer.getTotalSize(), position: 'relative' }}>
               {virtualizer.getVirtualItems().map((v) => (

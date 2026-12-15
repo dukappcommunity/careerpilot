@@ -426,9 +426,9 @@
 @media (max-width: 560px) { .dash-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dash-card { padding: var(--s4); } .dash-action { flex-wrap: wrap; } .dash-action .btn { margin-left: 52px; } }
 
 /* Applications */
-.seg { display: inline-flex; padding: 3px; border-radius: var(--r-pill); background: var(--rail); }
-.seg button { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--ink-2); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
-.seg button[aria-pressed='true'] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / 0.08); }
+.segmented { display: inline-flex; padding: 3px; border-radius: var(--r-pill); background: var(--rail); }
+.segmented button { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--ink-2); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+.segmented button[aria-pressed='true'] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / 0.08); }
 .app-toolbar { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); flex-wrap: wrap; }
 .app-toolbar .pill-row { flex: 1; min-width: 0; }
 .app-toolbar .choice-chip { flex: none; }
@@ -456,3 +456,40 @@
 @media (max-width: 640px) { .app-search { min-width: 0; width: 100%; } }
 .app-toolbar .pill-row { flex-wrap: wrap; overflow: visible; padding-bottom: 0; }
 @media (min-width: 641px) { .app-search { min-width: 220px; margin-left: auto; } }
+
+/* Find jobs / scholarships */
+.find { display: flex; flex-direction: column; gap: var(--s4); }
+.find-search { display: flex; gap: var(--s2); padding: 6px; border-radius: var(--r-pill); background: var(--surface); border: 1px solid var(--line); box-shadow: 0 4px 16px rgb(0 0 0 / 0.04); }
+.find-search:focus-within { border-color: var(--ink); }
+.find-search__field { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 0 12px; color: var(--ink-2); }
+.find-search__field input { flex: 1; min-width: 0; height: 44px; border: 0; outline: 0; background: transparent; font: inherit; font-size: 16px; color: var(--ink); }
+.find-search .btn { border-radius: var(--r-pill); }
+.find-search__filters { gap: 8px; }
+.find-panel { gap: var(--s4); }
+.find-filter { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: var(--s3); align-items: start; padding-bottom: var(--s4); border-bottom: 1px solid var(--line); }
+.find-filter__label { font-size: 14px; font-weight: 600; padding-top: 9px; }
+.find-pay { display: flex; align-items: center; gap: var(--s4); flex-wrap: wrap; }
+.find-pay .select { width: auto; min-width: 150px; }
+.find-panel__foot { display: flex; justify-content: flex-end; gap: var(--s2); }
+.find-active { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.find-active__chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: var(--r-pill); border: 0; background: var(--ink); color: var(--bg); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+.find-active__chip:hover { opacity: 0.85; }
+.find-active .link { background: none; border: 0; cursor: pointer; padding: 0 6px; font: inherit; font-size: 13px; }
+.find-tools { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+.find-sort { width: auto; border-radius: var(--r-pill); min-height: 40px; }
+.range__value { color: var(--ink-2); }
+.range__track { background: var(--line); }
+.range__fill { background: var(--ink); }
+.range input[type='range']::-webkit-slider-thumb { border-color: var(--ink); }
+.range input[type='range']::-moz-range-thumb { border-color: var(--ink); }
+.filterbar .range__value { color: rgba(255, 255, 255, 0.8); }
+.filterbar .range__track { background: rgba(255, 255, 255, 0.2); }
+@media (max-width: 640px) {
+  .find-search { flex-wrap: wrap; border-radius: var(--r-card); }
+  .find-search__field { flex-basis: 100%; }
+  .find-search .btn { flex: 1; }
+  .find-filter { grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
+  .find-filter__label { padding-top: 0; }
+  .find-tools .btn { margin-left: 0 !important; }
+}
+@media (max-width: 640px) { .hide-sm { display: none; } .find-sort { flex: 1; } }

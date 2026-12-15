@@ -132,7 +132,7 @@ export default function ApplicationsPage() {
           <p className="muted">{data ? `${data.length} in total · ${counts.needs_you ?? 0} need you` : 'Everything you have saved, prepared and sent.'}</p>
         </div>
         <div className="row">
-          <div className="seg" role="group" aria-label="View">
+          <div className="segmented" role="group" aria-label="View">
             <button type="button" aria-pressed={view === 'board'} onClick={() => setParam({ view: '' })}><KanbanSquare size={16} aria-hidden="true" /> Board</button>
             <button type="button" aria-pressed={view === 'table'} onClick={() => setParam({ view: 'table' })}><Rows3 size={16} aria-hidden="true" /> List</button>
           </div>
