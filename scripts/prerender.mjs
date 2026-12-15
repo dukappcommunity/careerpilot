@@ -18,6 +18,9 @@ const db = url && anonKey ? ssr.createPublicDb({ url, anonKey }) : null;
 writeFileSync('functions/_lib/template.js', `export default ${JSON.stringify(template)};\n`);
 
 for (const path of ssr.STATIC_PATHS) {
+  // The home page lists open jobs, so hosts render it live (vercel.json rewrite, functions/index.js). A static
+  // file would take precedence over the rewrite on Vercel, so it is only written for local preview and Lighthouse.
+  if (path === '/' && process.env.VERCEL) continue;
   const { html, status } = await ssr.render(path, template, { db, siteUrl });
   if (status !== 200) throw new Error(`Prerender ${path} returned ${status}`);
   const out = path === '/' ? join(DIST, 'index.html') : join(DIST, path, 'index.html');

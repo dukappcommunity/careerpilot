@@ -7,6 +7,10 @@
   "trailingSlash": false,
   "rewrites": [
     {
+      "source": "/",
+      "destination": "/api/public?__path=/"
+    },
+    {
       "source": "/app/:path*",
       "destination": "/app"
     },

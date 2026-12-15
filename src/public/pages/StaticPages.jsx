@@ -1,8 +1,9 @@
-// Prerendered static pages: landing, how it works, FAQ, about, editorial policy, privacy, terms, guides.
+// Public pages: the home page (live list of open jobs, edge-rendered) and the prerendered how it works, FAQ, about,
+// editorial policy, privacy, terms and guides pages.
 import { BadgeCheck, Briefcase, GraduationCap, Mail, ShieldCheck, Sparkles } from 'lucide-react';
 import MiniMarkdown from '../MiniMarkdown';
 import PublicLayout from '../PublicLayout';
-import { PublicCard } from './ListingPages';
+import { Pager, PublicCard } from './ListingPages';
 import { fmtDate } from '@/lib/format';
 
 export const FAQ = [
@@ -14,13 +15,32 @@ export const FAQ = [
   ['Can I delete my data?', 'Yes. You can export everything or delete your account at any time from Settings. Deleting removes your documents and revokes mailbox access.'],
 ];
 
-export function LandingPage({ data }) {
+export function LandingPage({ data = {} }) {
+  const { items = [], page = 1, hasNext = false, q } = data;
   return (
     <PublicLayout>
-      <section className="stack" style={{ padding: '32px 0 40px', maxWidth: 860 }}>
-        <h1 className="headline">Remote jobs and funded scholarships, matched to you.</h1>
-        <p style={{ fontSize: 19 }} className="muted">CareerPilot finds new listings every day, explains why each one fits, and prepares your applications. Nothing is ever sent without your approval.</p>
-        <div className="row"><a className="btn btn-primary" href="/signup">Get started free</a><a className="btn" href="/jobs">Browse remote jobs</a><a className="btn" href="/scholarships">Browse scholarships</a></div>
+      <section className="stack" style={{ padding: '24px 0 24px', maxWidth: 860 }}>
+        <h1 className="headline" style={{ fontSize: 'clamp(32px, 5vw, 52px)', lineHeight: 1.1 }}>Remote jobs and funded scholarships, matched to you.</h1>
+        <p style={{ fontSize: 18 }} className="muted">Browse every open listing below, no account needed. Create a free profile when you want matches explained and applications prepared. Nothing is ever sent without your approval.</p>
+        <form action="/" method="get" role="search" className="row">
+          <label className="sr-only" htmlFor="home-q">Search jobs</label>
+          <input id="home-q" name="q" className="input" style={{ maxWidth: 420 }} defaultValue={q ?? ''} placeholder="Title, skill or company" />
+          <button className="btn btn-primary">Search</button>
+          <a className="btn" href="/scholarships">Browse scholarships</a>
+        </form>
+      </section>
+      <section aria-labelledby="jobs-h">
+        <div className="spread" style={{ marginBottom: 16 }}>
+          <h2 id="jobs-h" className="card-title">{q ? `Open remote jobs matching “${q}”` : 'Open remote jobs'}</h2>
+          <a className="link" href="/jobs">Filter by field</a>
+        </div>
+        {items.length ? <div className="grid-3">{items.map((o) => <PublicCard key={o.id} o={o} />)}</div> : <p className="muted">{q ? 'No open jobs match that search. Try another word.' : 'No open jobs right now. New listings arrive daily.'}</p>}
+        <Pager base="/" page={page} hasNext={hasNext} q={q} />
+      </section>
+      <section className="panel stack-sm" style={{ margin: '40px 0 24px' }}>
+        <h2 style={{ fontSize: 20 }}>Want to know which ones fit you?</h2>
+        <p>A free profile lets CareerPilot score every new listing against your skills and eligibility, explain each match, and prepare applications you approve.</p>
+        <a className="btn btn-primary" style={{ alignSelf: 'flex-start' }} href="/signup">Create your free profile</a>
       </section>
       <section className="grid-3" aria-label="What CareerPilot does">
         {[
@@ -34,12 +54,6 @@ export function LandingPage({ data }) {
           <div key={t} className="card stack-sm" style={{ background: `var(--${c})`, color: 'var(--pastel-ink)', border: 0 }}><Icon size={22} aria-hidden="true" /><h2 style={{ fontSize: 19 }}>{t}</h2><p>{d}</p></div>
         ))}
       </section>
-      {!!data?.latest?.length && (
-        <section style={{ marginTop: 40 }} aria-labelledby="latest-h">
-          <h2 id="latest-h" className="card-title" style={{ marginBottom: 16 }}>Recently added</h2>
-          <div className="grid-3">{data.latest.map((o) => <PublicCard key={o.id} o={o} />)}</div>
-        </section>
-      )}
     </PublicLayout>
   );
 }

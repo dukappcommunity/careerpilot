@@ -78,6 +78,42 @@ describe('public routing', () => {
   });
 });
 
+describe('guest browsing (no account needed)', () => {
+  // 30 open jobs: page 1 shows 24 with a link to page 2, which shows the remaining 6.
+  const many = Array.from({ length: 30 }, (_, i) => ({ ...job, id: `id-${i}`, slug: `job-${i}-abcde`, title: `Job ${i}` }));
+  const pagedDb = { ...fakeDb(), listings: async ({ limit, offset = 0, q }) => many.filter((o) => !q || o.title.includes(q)).slice(offset, offset + limit) };
+
+  it('the home page lists open jobs with paging and search', async () => {
+    const r = await resolve('/', { db: pagedDb, siteUrl: '' });
+    expect(r.status).toBe(200);
+    expect(r.cache).toBe('edge');
+    expect(r.data.items).toHaveLength(24);
+    expect(r.data.hasNext).toBe(true);
+    const html = renderToString(<PublicApp page={r.page} data={r.data} />);
+    expect(html).toContain('Open remote jobs');
+    expect(html).toContain('href="/?page=2"');
+    expect(html).not.toContain('rel="prev"');
+    const p2 = await resolve('/', { db: pagedDb, siteUrl: '', search: '?page=2' });
+    expect(p2.data.items).toHaveLength(6);
+    expect(p2.data.hasNext).toBe(false);
+    expect(p2.head).toContain('noindex');
+    const found = await resolve('/', { db: pagedDb, siteUrl: '', search: '?q=Job 2' });
+    expect(renderToString(<PublicApp page={found.page} data={found.data} />)).toContain('matching');
+  });
+  it('the home page still renders when the database is unavailable', async () => {
+    const r = await resolve('/', { db: { ...fakeDb(), listings: async () => { throw new Error('DB 503'); } }, siteUrl: '' });
+    expect(r.status).toBe(200);
+    expect(renderToString(<PublicApp page={r.page} data={r.data} />)).toContain('No open jobs right now');
+  });
+  it('/jobs pages through every open listing and keeps the search in the links', async () => {
+    const r = await resolve('/jobs', { db: pagedDb, siteUrl: '', search: '?q=Job&page=1' });
+    const html = renderToString(<PublicApp page={r.page} data={r.data} />);
+    expect(html).toContain('href="/jobs?q=Job&amp;page=2"');
+    const bad = await resolve('/jobs', { db: pagedDb, siteUrl: '', search: '?page=-4' });
+    expect(bad.data.page).toBe(1);
+  });
+});
+
 describe('MiniMarkdown', () => {
   it('renders the ingestion subset and never raw HTML or javascript: links', () => {
     const html = renderToString(<MiniMarkdown>{job.description_md}</MiniMarkdown>);

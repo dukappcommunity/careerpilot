@@ -26,8 +26,27 @@ export function PublicCard({ o }) {
   );
 }
 
+/** Previous / next links for paged listing lists (plain links: works without JavaScript and for crawlers). */
+export function Pager({ base, page = 1, hasNext, q }) {
+  if (page <= 1 && !hasNext) return null;
+  const href = (n) => {
+    const p = new URLSearchParams();
+    if (q) p.set('q', q);
+    if (n > 1) p.set('page', String(n));
+    const qs = p.toString();
+    return qs ? `${base}?${qs}` : base;
+  };
+  return (
+    <nav aria-label="Pages" className="row" style={{ marginTop: 24, justifyContent: 'center', alignItems: 'center' }}>
+      {page > 1 && <a className="btn" rel="prev" href={href(page - 1)}>← Newer</a>}
+      <span className="muted small">Page {page}</span>
+      {hasNext && <a className="btn" rel="next" href={href(page + 1)}>Older →</a>}
+    </nav>
+  );
+}
+
 export function IndexPage({ data }) {
-  const { kind, title, intro, items, filters, crumbs, q } = data;
+  const { kind, title, intro, items, filters, crumbs, q, page, hasNext } = data;
   const base = kind === 'job' ? '/jobs' : '/scholarships';
   return (
     <PublicLayout crumbs={crumbs}>
@@ -44,6 +63,7 @@ export function IndexPage({ data }) {
         </nav>
       </section>
       {items.length ? <div className="grid-3">{items.map((o) => <PublicCard key={o.id} o={o} />)}</div> : <p className="muted">No open listings here right now. New listings arrive daily: <a className="link" href="/signup">get matched by email</a>.</p>}
+      <Pager base={data.base ?? base} page={page} hasNext={hasNext} q={q} />
       <section className="panel stack-sm" style={{ marginTop: 32 }}>
         <h2 style={{ fontSize: 20 }}>Get matched, not spammed</h2>
         <p>Create a free profile and CareerPilot scores every new {kind === 'job' ? 'remote job' : 'scholarship'} against your skills and eligibility, explains each match, and prepares applications that you approve before anything is sent.</p>

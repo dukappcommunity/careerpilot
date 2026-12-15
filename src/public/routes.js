@@ -15,19 +15,29 @@ const STATIC_META = {
   '/terms': ['Terms of service', 'The rules for using CareerPilot, in plain language.'],
 };
 const DAY = 86400000;
+export const PAGE_SIZE = 24;
+
+/** One page of open listings (newest first). Fetches one extra row to know whether a next page exists. */
+async function listingPage(db, filter, page) {
+  const rows = await db.listings({ ...filter, limit: PAGE_SIZE + 1, offset: (page - 1) * PAGE_SIZE });
+  return { items: rows.slice(0, PAGE_SIZE), page, hasNext: rows.length > PAGE_SIZE };
+}
 
 /**
  * @returns {{ page: string, status: number, data: object, head: string, cache: string }}
  */
 export async function resolve(pathname, { db, siteUrl, search = '' }) {
   const path = pathname.replace(/\/+$/, '') || '/';
-  const q = new URLSearchParams(search).get('q')?.slice(0, 80) ?? undefined;
+  const params = new URLSearchParams(search);
+  const q = params.get('q')?.slice(0, 80) || undefined;
+  const page = Math.min(Math.max(Number.parseInt(params.get('page') ?? '1', 10) || 1, 1), 500);
   const seg = path.split('/').filter(Boolean);
   const base = { db, siteUrl };
 
+  // Home: every open job, newest first, browsable as a guest (no account needed). Rendered live at the edge.
   if (path === '/') {
-    const latest = db ? await db.listings({ type: 'job', limit: 6 }).catch(() => []) : [];
-    return { page: 'landing', status: 200, data: { latest }, head: head({ title: 'CareerPilot: remote jobs and funded scholarships matched to you', description: 'Find remote jobs and funded scholarships, see why each one fits, and apply with every submission under your control.', path: '/', siteUrl, jsonLd: [organizationLd(siteUrl), websiteLd(siteUrl)] }), cache: 'static' };
+    const jobs = db ? await listingPage(db, { type: 'job', q }, page).catch(() => ({ items: [], page, hasNext: false })) : { items: [], page: 1, hasNext: false };
+    return { page: 'landing', status: 200, data: { ...jobs, q }, head: head({ title: 'CareerPilot: remote jobs and funded scholarships matched to you', description: 'Browse open remote jobs and funded scholarships, no sign-up needed. Create a free profile to see why each one fits and apply under your control.', path: '/', siteUrl, noindex: !!q || page > 1, jsonLd: [organizationLd(siteUrl), websiteLd(siteUrl)] }), cache: 'edge' };
   }
   if (STATIC_META[path]) {
     const [t, d] = STATIC_META[path];
@@ -40,11 +50,11 @@ export async function resolve(pathname, { db, siteUrl, search = '' }) {
     const root = `/${seg[0]}`;
     const rootName = type === 'job' ? 'Remote jobs' : 'Scholarships';
     if (seg.length === 1) {
-      const items = await db.listings({ type, limit: 24, q });
+      const { items, hasNext } = await listingPage(db, { type, q }, page);
       return {
         page: 'index', status: 200, cache: 'edge',
-        data: { kind: type, q, items, filters: filtersFor(type), crumbs: [['Home', '/'], [rootName, root]], title: type === 'job' ? 'Remote jobs, checked daily' : 'Funded scholarships worldwide', intro: type === 'job' ? 'Remote and online jobs from official job boards, with pay, time zones and deadlines in one place.' : "Fully and partially funded bachelor's, master's and PhD scholarships, with eligibility and deadlines in plain language." },
-        head: head({ title: type === 'job' ? 'Remote jobs worldwide' : 'Funded scholarships worldwide', description: type === 'job' ? 'Browse remote jobs from official job boards, checked daily, with pay and time zones.' : 'Browse fully and partially funded scholarships with eligibility, coverage and deadlines.', path: root, siteUrl, noindex: !!q, jsonLd: [breadcrumbLd([['Home', '/'], [rootName, root]], siteUrl)] }),
+        data: { kind: type, q, items, page, hasNext, base: root, filters: filtersFor(type), crumbs: [['Home', '/'], [rootName, root]], title: type === 'job' ? 'Remote jobs, checked daily' : 'Funded scholarships worldwide', intro: type === 'job' ? 'Remote and online jobs from official job boards, with pay, time zones and deadlines in one place.' : "Fully and partially funded bachelor's, master's and PhD scholarships, with eligibility and deadlines in plain language." },
+        head: head({ title: type === 'job' ? 'Remote jobs worldwide' : 'Funded scholarships worldwide', description: type === 'job' ? 'Browse remote jobs from official job boards, checked daily, with pay and time zones.' : 'Browse fully and partially funded scholarships with eligibility, coverage and deadlines.', path: root, siteUrl, noindex: !!q || page > 1, jsonLd: [breadcrumbLd([['Home', '/'], [rootName, root]], siteUrl)] }),
       };
     }
     if (seg.length !== 2) return notFound(base);
@@ -55,12 +65,12 @@ export async function resolve(pathname, { db, siteUrl, search = '' }) {
     const country = type === 'scholarship' ? COUNTRY_SLUGS[key] : null;
     if (category || level || country) {
       const label = category ? `Remote ${CATEGORY_LABEL[category].toLowerCase()} jobs` : level ? `Funded ${LEVEL_LABEL[level]} scholarships` : `Scholarships in ${countryName(country)}`;
-      const items = await db.listings({ type, category, level, country, limit: 24 });
+      const { items, hasNext } = await listingPage(db, { type, category, level, country }, page);
       const crumbs = [['Home', '/'], [rootName, root], [label, path]];
       return {
         page: 'index', status: 200, cache: 'edge',
-        data: { kind: type, items, crumbs, title: label, intro: `${items.length ? `${items.length} open listing${items.length === 1 ? '' : 's'}` : 'No open listings right now'}, re-checked daily. Each one links to its official source.`, filters: filtersFor(type, category ?? level ?? country) },
-        head: head({ title: label, description: `${label}: open listings with deadlines, eligibility and official links, verified daily.`, path, siteUrl, noindex: items.length < 3, jsonLd: [breadcrumbLd(crumbs, siteUrl)] }),
+        data: { kind: type, items, page, hasNext, base: path, crumbs, title: label, intro: `${items.length ? `${hasNext || page > 1 ? 'Open listings' : `${items.length} open listing${items.length === 1 ? '' : 's'}`}` : 'No open listings right now'}, re-checked daily. Each one links to its official source.`, filters: filtersFor(type, category ?? level ?? country) },
+        head: head({ title: label, description: `${label}: open listings with deadlines, eligibility and official links, verified daily.`, path, siteUrl, noindex: items.length < 3 || page > 1, jsonLd: [breadcrumbLd(crumbs, siteUrl)] }),
       };
     }
     // One page per listing.

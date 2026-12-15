@@ -1,7 +1,8 @@
 // Main entry and router for the signed-in app (/app/*) and auth screens. Public pages are served as static/edge HTML.
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
 import { useAuth } from '@/hooks/useAuth';
+import { supabase } from '@/lib/supabase';
 import AppShell from '@/components/AppShell';
 import { LineSkeleton } from '@/components/ui';
 import { withI18n } from '@/i18n/lazy';
@@ -39,12 +40,48 @@ const AdminPage = lazy(withI18n(() => import('@/features/admin/AdminPage')));
 
 const Page = ({ children }) => <Suspense fallback={<div role="status"><span className="sr-only">Loading</span><LineSkeleton lines={6} /></div>}>{children}</Suspense>;
 
+/**
+ * Browsing needs no account: a signed-out visitor on an app listing page is sent to the public version
+ * (/app/jobs -> /jobs, /app/opportunities/:id -> /jobs/<slug>). Returns null for pages that do need an account.
+ */
+export function guestPath(pathname, search = '') {
+  const q = new URLSearchParams(search).get('q');
+  const qs = q ? `?${new URLSearchParams({ q })}` : '';
+  if (/^\/app\/jobs\/?$/.test(pathname)) return `/jobs${qs}`;
+  if (/^\/app\/scholarships\/?$/.test(pathname)) return `/scholarships${qs}`;
+  const m = pathname.match(/^\/app\/opportunities\/([0-9a-f-]{36})\/?$/i);
+  if (m) return { id: m[1] };
+  return null;
+}
+
+/** Full page load (public pages are server-rendered, outside this app). */
+function GoPublic({ to }) {
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      let href = to;
+      if (typeof to === 'object') {
+        // Look the listing up in the public view (open listings only); fall back to the job list.
+        const { data } = await supabase.from('public_opportunities').select('type, slug').eq('id', to.id).maybeSingle();
+        href = data ? `/${data.type === 'job' ? 'jobs' : 'scholarships'}/${data.slug}` : '/jobs';
+      }
+      if (!cancelled) window.location.replace(href);
+    })();
+    return () => { cancelled = true; };
+  }, [to]);
+  return <div className="auth-wrap" role="status"><LineSkeleton /></div>;
+}
+
 /** Signed in + two-step passed. New users go to onboarding first. */
 function RequireUser() {
   const { status, user } = useAuth();
   const location = useLocation();
   if (status === 'loading') return <div className="auth-wrap" role="status"><LineSkeleton /></div>;
-  if (status === 'signed_out') return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
+  if (status === 'signed_out') {
+    const pub = guestPath(location.pathname, location.search);
+    if (pub) return <GoPublic to={pub} />;
+    return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
+  }
   if (status === 'two_step') return <Navigate to="/auth/code" replace />;
   if (user && user.onboarding_step !== 'done' && !location.pathname.startsWith('/app/welcome') && !location.pathname.startsWith('/app/settings')) return <Navigate to="/app/welcome" replace />;
   return <Outlet />;
