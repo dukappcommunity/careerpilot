@@ -7,6 +7,8 @@ import { Field, LineSkeleton, TagInput } from '@/components/ui';
 import { CATEGORY_LABEL, EMPLOYMENT_LABEL, LEVEL_LABEL } from '@/lib/format';
 
 const upper2 = (s) => s.toUpperCase().slice(0, 2);
+// Empty number inputs mean "not given". Stored values arrive as null, and Number(null) would be 0.
+const num = (v) => (v === '' || v == null ? null : Number(v));
 const MUST = [['remote_only', 'Remote only'], ['min_salary', 'Minimum pay'], ['employment_type', 'Employment type'], ['excluded_companies', 'Excluded companies'], ['timezone', 'Time zones']];
 
 function Checks({ control, name, options }) {
@@ -53,9 +55,9 @@ export default function PreferencesForm({ onSaved }) {
           <Field label="Fields"><Checks control={control} name="job.categories" options={CATEGORIES.filter((c) => c !== 'scholarships').map((c) => [c, CATEGORY_LABEL[c]])} /></Field>
           <label className="checkbox"><input type="checkbox" {...register('job.remote_only')} /> Remote only</label>
           <div className="form-grid">
-            <Field label="Minimum pay" error={errors.job?.min_salary?.message}><input className="input" type="number" min="0" {...register('job.min_salary', { setValueAs: (v) => (v === '' ? null : Number(v)) })} /></Field>
+            <Field label="Minimum pay" error={errors.job?.min_salary?.message}><input className="input" type="number" min="0" {...register('job.min_salary', { setValueAs: num })} /></Field>
             <div className="row">
-              <Field label="Currency"><input className="input" maxLength={3} style={{ width: 90 }} {...register('job.salary_currency', { setValueAs: (v) => v.toUpperCase() })} /></Field>
+              <Field label="Currency"><input className="input" maxLength={3} style={{ width: 90 }} {...register('job.salary_currency', { setValueAs: (v) => (v ?? '').toUpperCase() })} /></Field>
               <Field label="Per"><select className="select" {...register('job.salary_period')}><option value="hour">hour</option><option value="month">month</option><option value="year">year</option></select></Field>
             </div>
           </div>
@@ -74,11 +76,11 @@ export default function PreferencesForm({ onSaved }) {
           <Field label="Your citizenship(s) (ISO codes)"><Tags control={control} name="scholarship.citizenships" placeholder="RW" transform={upper2} /></Field>
           <div className="form-grid">
             <Field label="Country of residence"><input className="input" maxLength={2} {...register('scholarship.residence_country', { setValueAs: (v) => (v ? v.toUpperCase() : null) })} /></Field>
-            <Field label="Birth year (for age limits)"><input className="input" type="number" {...register('scholarship.birth_year', { setValueAs: (v) => (v === '' ? null : Number(v)) })} /></Field>
+            <Field label="Birth year (for age limits)"><input className="input" type="number" {...register('scholarship.birth_year', { setValueAs: num })} /></Field>
             <Field label="Start term"><input className="input" placeholder="e.g. Sept 2027" {...register('scholarship.start_term', { setValueAs: (v) => v || null })} /></Field>
-            <Field label="GPA / grade (0–5)"><input className="input" type="number" step="0.01" {...register('scholarship.gpa', { setValueAs: (v) => (v === '' ? null : Number(v)) })} /></Field>
+            <Field label="GPA / grade (0–5)"><input className="input" type="number" step="0.01" {...register('scholarship.gpa', { setValueAs: num })} /></Field>
             {['ielts', 'toefl', 'gre', 'gmat'].map((t) => (
-              <Field key={t} label={t.toUpperCase()} error={errors.scholarship?.test_scores?.[t]?.message}><input className="input" type="number" step="0.5" {...register(`scholarship.test_scores.${t}`, { setValueAs: (v) => (v === '' ? null : Number(v)) })} /></Field>
+              <Field key={t} label={t.toUpperCase()} error={errors.scholarship?.test_scores?.[t]?.message}><input className="input" type="number" step="0.5" {...register(`scholarship.test_scores.${t}`, { setValueAs: num })} /></Field>
             ))}
           </div>
           <label className="checkbox"><input type="checkbox" {...register('scholarship.fully_funded_only')} /> Fully funded only</label>
@@ -93,6 +95,7 @@ export default function PreferencesForm({ onSaved }) {
 
       <Field label="Interests"><Tags control={control} name="interests" placeholder="e.g. climate, fintech" /></Field>
       <Field label={`Notify me about matches scoring at least ${watch('match_threshold') ?? 70}`}><input type="range" min="50" max="95" step="5" {...register('match_threshold', { valueAsNumber: true })} aria-valuetext={`${watch('match_threshold')} points`} /></Field>
+      {Object.keys(errors).length > 0 && <p role="alert" className="error-text">Some answers need fixing. Check the fields marked above.</p>}
       <button className="btn btn-primary" style={{ alignSelf: 'flex-start' }} disabled={save.isPending}>{save.isPending ? 'Saving…' : 'Save preferences'}</button>
     </form>
   );

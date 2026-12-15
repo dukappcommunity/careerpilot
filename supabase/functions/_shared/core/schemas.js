@@ -82,6 +82,9 @@ export const emptyProfileData = () => ({
 
 // ----------------------------------------------------------------------------- preferences
 
+// Optional number from a form field: '', null, undefined and NaN mean "not given" (never coerced to 0).
+const optNum = (num) => z.preprocess((v) => (v === '' || v == null || (typeof v === 'number' && Number.isNaN(v)) ? null : v), z.coerce.number().pipe(num).nullable()).default(null);
+
 const countryList = z.array(z.string().length(2).toUpperCase());
 
 export const jobPrefsSchema = z.object({
@@ -91,7 +94,7 @@ export const jobPrefsSchema = z.object({
   remote_only: z.boolean().default(true),
   acceptable_timezones: z.array(z.string()).default([]),
   work_countries: countryList.default([]),
-  min_salary: z.coerce.number().min(0).nullable().default(null),
+  min_salary: optNum(z.number().min(0)),
   salary_currency: z.string().length(3).default('USD'),
   salary_period: z.enum(PERIODS).default('year'),
   industries: z.array(z.string()).default([]),
@@ -109,16 +112,16 @@ export const scholarshipPrefsSchema = z.object({
   fully_funded_only: z.boolean().default(false),
   citizenships: countryList.default([]),
   residence_country: z.string().length(2).toUpperCase().nullable().default(null),
-  birth_year: z.coerce.number().int().min(1900).max(2030).nullable().default(null),
+  birth_year: optNum(z.number().int().min(1900).max(2030)),
   test_scores: z
     .object({
-      ielts: z.coerce.number().min(0).max(9).nullable().default(null),
-      toefl: z.coerce.number().min(0).max(120).nullable().default(null),
-      gre: z.coerce.number().min(260).max(340).nullable().default(null),
-      gmat: z.coerce.number().min(200).max(805).nullable().default(null),
+      ielts: optNum(z.number().min(0).max(9)),
+      toefl: optNum(z.number().min(0).max(120)),
+      gre: optNum(z.number().min(260).max(340)),
+      gmat: optNum(z.number().min(200).max(805)),
     })
     .default({ ielts: null, toefl: null, gre: null, gmat: null }),
-  gpa: z.coerce.number().min(0).max(5).nullable().default(null),
+  gpa: optNum(z.number().min(0).max(5)),
 });
 
 export const workAuthSchema = z.object({
