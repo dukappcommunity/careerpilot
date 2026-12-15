@@ -25,8 +25,11 @@ export async function renderPage(pathAndQuery, env, origin) {
   try {
     out = await render(pathAndQuery, template, { db: createPublicDb({ url, anonKey }), siteUrl: siteUrl ?? origin });
   } catch (e) {
-    console.error('[ssr]', e.message);
-    return new Response('Temporarily unavailable', { status: 503, headers: { 'Retry-After': '60', 'Cache-Control': 'no-store' } });
+    // Safe diagnostics only (no key values): what failed, which Supabase host, which key format.
+    const keyKind = anonKey.startsWith('sb_publishable_') ? 'publishable' : anonKey.startsWith('eyJ') ? 'legacy-jwt' : 'unknown';
+    const reason = `${String(e.message).slice(0, 80)}; host=${URL.canParse(url) ? new URL(url).host : 'invalid-url'}; key=${keyKind}`;
+    console.error('[ssr]', reason);
+    return new Response('Temporarily unavailable', { status: 503, headers: { 'Retry-After': '60', 'Cache-Control': 'no-store', 'X-Error-Reason': reason } });
   }
   const headers = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': out.status === 200 ? CACHE[out.cache] ?? CACHE.none : 'public, max-age=0, s-maxage=3600' };
   if (out.status !== 200) headers['X-Robots-Tag'] = 'noindex';
