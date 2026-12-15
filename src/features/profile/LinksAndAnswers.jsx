@@ -2,11 +2,10 @@ import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from '@/lib/toast';
-import { CircleAlert, CircleCheck, CircleHelp, Dribbble, ExternalLink, Fingerprint, Github, Globe, GraduationCap, Link2, Linkedin, Lock, Palette, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { Check, CircleAlert, CircleCheck, CircleHelp, Dribbble, ExternalLink, Fingerprint, Github, Globe, GraduationCap, Link2, Linkedin, Lock, Palette, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { ANSWER_KEYS, SENSITIVE_KEYS, portfolioLinkSchema } from '@core/schemas.js';
 import { canonicalSkills } from '@core/skills.js';
 import { useAddLink, useAnswers, useDeleteAnswer, useDeleteLink, useLinks, useProfile, useSaveAnswer, useSaveProfile } from '@/hooks/useProfile';
-import { Field } from '@/components/ui';
 import { ago } from '@/lib/format';
 
 // Platforms: [type, label, icon, tone, example address, hosts that identify it].
@@ -140,9 +139,59 @@ export function PortfolioLinks() {
 
 const ANSWER_LABEL = {
   phone: 'Phone', address: 'Address', notice_period: 'Notice period', salary_expectation: 'Salary expectation', start_date: 'Earliest start date', relocate: 'Willing to relocate?',
-  references: 'References', cover_letter_template: 'Cover letter template (use {role} and {organization})', motivation_statement: 'Motivation statement', research_proposal: 'Research proposal summary',
+  references: 'References', cover_letter_template: 'Cover letter template', motivation_statement: 'Motivation statement', research_proposal: 'Research proposal summary',
   why_remote: 'Why remote work?', linkedin_url: 'LinkedIn URL', portfolio_url: 'Portfolio URL', github_url: 'GitHub URL',
 };
+
+const ANSWER_GROUPS = [
+  ['Contact and logistics', 'Short facts application forms ask for again and again.', ['phone', 'address', 'start_date', 'notice_period', 'relocate', 'salary_expectation']],
+  ['Links', 'Pasted into "LinkedIn" or "Portfolio" fields.', ['linkedin_url', 'portfolio_url', 'github_url']],
+  ['Longer answers', 'Reusable starting points. You still review them on every application.', ['cover_letter_template', 'motivation_statement', 'why_remote', 'research_proposal', 'references']],
+];
+const LONG = /template|statement|proposal|references|why/;
+const PLACEHOLDER = { phone: '+250788123456', address: 'Street, city, country', start_date: 'e.g. 1 March 2027 or "2 weeks after an offer"', notice_period: 'e.g. 1 month', relocate: 'e.g. No, remote only', salary_expectation: 'e.g. 60,000 USD a year', linkedin_url: 'https://www.linkedin.com/in/…', portfolio_url: 'https://…', github_url: 'https://github.com/…' };
+const words = (t) => (t.trim() ? t.trim().split(/\s+/).length : 0);
+
+/** One saved answer: edits locally, shows Save only when changed, and says when it was last saved. */
+function AnswerField({ k, label, saved, onSave, onDelete, custom }) {
+  const [value, setValue] = useState(saved?.answer ?? '');
+  const [prev, setPrev] = useState(saved?.answer ?? '');
+  if ((saved?.answer ?? '') !== prev) { setPrev(saved?.answer ?? ''); setValue(saved?.answer ?? ''); } // refreshed from the server
+  const ref = useRef(null);
+  const long = LONG.test(k) || custom;
+  const dirty = value !== (saved?.answer ?? '');
+  const insert = (token) => {
+    const el = ref.current;
+    const at = el?.selectionStart ?? value.length;
+    setValue(value.slice(0, at) + token + value.slice(el?.selectionEnd ?? at));
+    requestAnimationFrame(() => { el?.focus(); el?.setSelectionRange(at + token.length, at + token.length); });
+  };
+  const status = dirty ? ['warn', 'Unsaved changes'] : saved?.answer ? ['ok', `Saved ${ago(saved.updated_at)}`] : ['muted', 'Not answered'];
+  return (
+    <form className="ab-item" data-long={long} onSubmit={(e) => { e.preventDefault(); onSave(value); }}>
+      <div className="ab-item__head">
+        <label htmlFor={`ans-${k}`} className="ab-item__label">{label}</label>
+        <span className={`ab-status ab-status--${status[0]}`}>{status[0] === 'ok' && <Check size={12} strokeWidth={3} aria-hidden="true" />}{status[1]}</span>
+      </div>
+      {long
+        ? <textarea id={`ans-${k}`} ref={ref} name="answer" className="textarea" rows={value ? 5 : 2} value={value} onChange={(e) => setValue(e.target.value)} />
+        : <input id={`ans-${k}`} ref={ref} name="answer" className="input" placeholder={PLACEHOLDER[k]} value={value} onChange={(e) => setValue(e.target.value)} />}
+      {(long || dirty || custom) && (
+        <div className="ab-item__foot">
+          <div className="row" style={{ gap: 6 }}>
+            {k === 'cover_letter_template' && <><span className="hint">Insert:</span>{['{role}', '{organization}'].map((t) => <button key={t} type="button" className="ab-token" onClick={() => insert(t)}>{t}</button>)}</>}
+            {long && <span className="hint">{words(value)} words</span>}
+          </div>
+          <div className="row" style={{ gap: 6 }}>
+            {custom && <button type="button" className="btn btn-ghost btn-sm" onClick={onDelete}><Trash2 size={14} aria-hidden="true" /> Remove question</button>}
+            {dirty && <button type="button" className="btn btn-ghost btn-sm" onClick={() => setValue(saved?.answer ?? '')}>Undo</button>}
+            {dirty && <button className="btn btn-primary btn-sm">Save</button>}
+          </div>
+        </div>
+      )}
+    </form>
+  );
+}
 
 export function AnswerBank() {
   const { data: answers } = useAnswers();
@@ -150,29 +199,57 @@ export function AnswerBank() {
   const del = useDeleteAnswer();
   const [custom, setCustom] = useState('');
   const byKey = Object.fromEntries((answers ?? []).map((a) => [a.question_key, a]));
-  const keys = [...new Set([...ANSWER_KEYS, ...(answers ?? []).map((a) => a.question_key)])].filter((k) => !SENSITIVE_KEYS.includes(k));
+  const builtIn = ANSWER_KEYS.filter((k) => !SENSITIVE_KEYS.includes(k));
+  const customKeys = (answers ?? []).map((a) => a.question_key).filter((k) => !ANSWER_KEYS.includes(k) && !SENSITIVE_KEYS.includes(k));
+  const all = [...builtIn, ...customKeys];
+  const done = all.filter((k) => byKey[k]?.answer?.trim()).length;
+  const grouped = new Set(ANSWER_GROUPS.flatMap(([, , keys]) => keys));
+  const groups = [
+    ...ANSWER_GROUPS.map(([t, h, keys]) => [t, h, keys.filter((k) => builtIn.includes(k))]),
+    ...(builtIn.some((k) => !grouped.has(k)) ? [['More', null, builtIn.filter((k) => !grouped.has(k))]] : []),
+  ];
+  const saveOne = (k, label) => (answer) => save.mutate({ question_key: k, label, answer }, { onSuccess: () => toast.success('Saved') });
+  const addCustom = (e) => {
+    e.preventDefault();
+    const key = custom.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 64);
+    if (!key) return;
+    if (SENSITIVE_KEYS.includes(key)) return toast.error('Sensitive answers are not stored. You answer those on each application.');
+    if (byKey[key] || ANSWER_KEYS.includes(key)) return toast.info('That question is already in your answer bank.');
+    save.mutate({ question_key: key, label: custom.trim(), answer: '' });
+    setCustom('');
+  };
   return (
     <div className="stack">
-      <p className="small muted row"><Lock size={14} /> Sensitive questions (demographics, disability, criminal record, visa status) are never saved here or filled in automatically. You answer them on each application.</p>
-      {keys.map((k) => {
-        const a = byKey[k];
-        const long = /template|statement|proposal|references|why/.test(k);
-        return (
-          <form key={k} className="field" onSubmit={(e) => { e.preventDefault(); save.mutate({ question_key: k, label: ANSWER_LABEL[k] ?? k, answer: new FormData(e.currentTarget).get('answer') }, { onSuccess: () => toast.success('Saved') }); }}>
-            <label htmlFor={`ans-${k}`}>{ANSWER_LABEL[k] ?? a?.label ?? k.replace(/_/g, ' ')}</label>
-            <div className="row" style={{ alignItems: 'flex-start', flexWrap: 'nowrap' }}>
-              {long ? <textarea id={`ans-${k}`} name="answer" className="textarea" defaultValue={a?.answer ?? ''} /> : <input id={`ans-${k}`} name="answer" className="input" defaultValue={a?.answer ?? ''} />}
-              <button className="btn btn-sm">Save</button>
-              {a && !ANSWER_KEYS.includes(k) && <button type="button" className="btn btn-ghost icon-btn" aria-label="Delete answer" onClick={() => del.mutate(a.id)}><Trash2 size={16} /></button>}
-            </div>
-            {a && <span className="hint">Last updated {ago(a.updated_at)}</span>}
-          </form>
-        );
-      })}
-      <form className="row" onSubmit={(e) => { e.preventDefault(); const key = custom.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_'); if (!key) return; if (SENSITIVE_KEYS.includes(key)) return toast.error('Sensitive answers are not stored.'); save.mutate({ question_key: key, label: custom.trim(), answer: '' }); setCustom(''); }}>
-        <Field label="Add your own question"><input className="input" value={custom} onChange={(e) => setCustom(e.target.value)} placeholder="e.g. Why do you want to work here?" /></Field>
-        <button className="btn btn-sm" style={{ alignSelf: 'flex-end' }}><Plus size={16} /> Add</button>
-      </form>
+      <div className="pf-card ab-summary">
+        <div className="pe-bar__progress">
+          <span className="small"><strong>{done} of {all.length}</strong> answers ready to reuse</span>
+          <span className="pe-meter" role="progressbar" aria-label="Answers saved" aria-valuemin={0} aria-valuemax={all.length} aria-valuenow={done}><span style={{ width: `${all.length ? (done / all.length) * 100 : 0}%` }} /></span>
+        </div>
+        <p className="hint ab-private"><Lock size={14} aria-hidden="true" /> Never stored here: demographics, disability, criminal record or visa status. You answer those yourself on each application.</p>
+      </div>
+
+      {groups.map(([title, hint, keys]) => keys.length > 0 && (
+        <section key={title} className="stack-sm" aria-label={title}>
+          <div><h3 className="pf-card__title">{title}</h3>{hint && <p className="hint">{hint}</p>}</div>
+          <div className="ab-grid">
+            {keys.map((k) => <AnswerField key={k} k={k} label={ANSWER_LABEL[k] ?? k.replace(/_/g, ' ')} saved={byKey[k]} onSave={saveOne(k, ANSWER_LABEL[k] ?? k)} />)}
+          </div>
+        </section>
+      ))}
+
+      <section className="stack-sm" aria-label="Your own questions">
+        <div><h3 className="pf-card__title">Your own questions</h3><p className="hint">Add questions you keep seeing, like "Why do you want to work here?"</p></div>
+        {customKeys.length > 0 && (
+          <div className="ab-grid">
+            {customKeys.map((k) => <AnswerField key={k} k={k} custom label={byKey[k]?.label ?? k.replace(/_/g, ' ')} saved={byKey[k]} onSave={saveOne(k, byKey[k]?.label ?? k)} onDelete={() => del.mutate(byKey[k].id)} />)}
+          </div>
+        )}
+        <form className="link-add" onSubmit={addCustom}>
+          <label className="sr-only" htmlFor="ab-new">New question</label>
+          <div className="link-add__field"><Plus size={18} aria-hidden="true" /><input id="ab-new" className="link-add__input" value={custom} onChange={(e) => setCustom(e.target.value)} placeholder="Type a question, e.g. What's your biggest achievement?" /></div>
+          <button className="btn" disabled={!custom.trim()}>Add question</button>
+        </form>
+      </section>
     </div>
   );
 }
