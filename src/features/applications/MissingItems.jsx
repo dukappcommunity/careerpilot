@@ -56,12 +56,12 @@ export default function MissingItems({ application }) {
   const items = application.missing_items ?? [];
   if (!items.length) return null;
   return (
-    <section className="notice notice-warn" aria-labelledby="missing-h" style={{ flexDirection: 'column' }}>
-      <h2 id="missing-h" className="row" style={{ fontSize: 17 }}><AlertCircle size={18} aria-hidden="true" /> Missing before this can go out ({items.length})</h2>
+    <section className="dash-card ad-callout ad-callout--warn" aria-labelledby="missing-h">
+      <h2 id="missing-h" className="ad-callout__title"><AlertCircle size={18} aria-hidden="true" /> Missing before this can go out <span className="doc-count">{items.length}</span></h2>
       <ul className="list-plain stack-sm">
         {items.map((m) => (
-          <li key={m.key} className="spread" style={{ borderTop: '1px solid #f1d39b', paddingTop: 8 }}>
-            <div><strong>{m.label}</strong><div className="small">{m.reason}</div></div>
+          <li key={m.key} className="ad-missing">
+            <div style={{ minWidth: 0 }}><strong>{m.label}</strong><div className="hint">{m.reason}</div></div>
             <Fix item={m} application={application} />
           </li>
         ))}
