@@ -208,3 +208,9 @@
 .lg-toc a { color: var(--ink); text-decoration: none; font-size: 14px; }
 .lg-toc a:hover { text-decoration: underline; }
 .lg-body p { color: var(--ink); }
+
+/* Editorial policy */
+.ep-checks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.ep-checks .pl-card { gap: 8px; }
+.hw-control svg.lucide-x { color: var(--pink); }
+@media (max-width: 680px) { .ep-checks { grid-template-columns: minmax(0, 1fr); } }

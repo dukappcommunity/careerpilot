@@ -1,6 +1,6 @@
 // Public pages: the home page (live list of open jobs, edge-rendered) and the prerendered how it works, FAQ, about,
 // editorial policy, privacy, terms and guides pages.
-import { ArrowRight, BadgeCheck, BookOpen, Briefcase, CalendarCheck, CalendarX, Check, ChevronDown, ExternalLink, Eye, FileText, GraduationCap, Home, Lock, Mail, Route, Scale, ScrollText, Search, Send, ShieldCheck, Sparkles } from 'lucide-react';
+import { X, ArrowRight, BadgeCheck, BookOpen, Briefcase, CalendarCheck, CalendarX, Check, ChevronDown, ExternalLink, Eye, FileText, GraduationCap, Home, Lock, Mail, Route, Scale, ScrollText, Search, Send, ShieldCheck, Sparkles } from 'lucide-react';
 import MiniMarkdown from '../MiniMarkdown';
 import PublicLayout from '../PublicLayout';
 import { Pager, PublicCard } from './ListingPages';
@@ -268,20 +268,67 @@ export const AboutPage = () => (
   </PublicLayout>
 );
 
+const CHECKS = [
+  [CalendarCheck, 'Re-checked daily', 'Open listings are re-checked daily; listings that are removed at the source or pass their deadline are closed within 24 hours.'],
+  [ExternalLink, 'Links checked', 'Application links are checked. Listings with missing deadlines or unverifiable details are marked "unverified".'],
+  [ShieldCheck, 'Suspicious listings hidden', 'Listings that ask applicants for fees or bank details, or whose application domain does not match the organisation, are hidden until an editor reviews them.'],
+  [BadgeCheck, 'Scholarships approved by an editor', 'Every scholarship is approved by an editor before publication.'],
+];
+const NEVER = [
+  'Scrape sites that forbid it',
+  'Bypass logins, CAPTCHAs or rate limits',
+  'Republish full descriptions unless the source allows it',
+  'Ask you to pay to apply',
+];
+
 export const EditorialPolicyPage = () => (
-  <Prose title="How we find and verify listings" updated="14 December 2026">
-    <h2>Sources</h2>
-    <p>We only use official APIs, public feeds, licensed providers, and pages whose terms and robots.txt allow automated access. Each source has a recorded terms review, renewed every 6 months. We do not scrape sites that forbid it, and we never bypass logins, CAPTCHAs or rate limits.</p>
-    <h2>Verification</h2>
-    <ul>
-      <li>Open listings are re-checked daily; listings that are removed at the source or pass their deadline are closed within 24 hours.</li>
-      <li>Application links are checked. Listings with missing deadlines or unverifiable details are marked "unverified".</li>
-      <li>Listings that ask applicants for fees or bank details, or whose application domain does not match the organisation, are hidden until an editor reviews them.</li>
-      <li>Every scholarship is approved by an editor before publication.</li>
-    </ul>
-    <h2>Summaries</h2>
-    <p>Summaries and key facts are written by CareerPilot from the listing and always link to the official page. Full descriptions are only republished where the source allows it.</p>
-  </Prose>
+  <PublicLayout crumbs={[['Home', '/'], ['How we find and verify listings', '/editorial-policy']]}>
+    <section className="pub-hero">
+      <p className="pub-eyebrow">Editorial policy · Last updated 14 December 2026</p>
+      <h1 className="pub-title pub-title--xl">How we find and verify listings</h1>
+      <p className="pub-lead">Every listing on CareerPilot comes from a source we have reviewed, is checked daily, and links to its official page.</p>
+    </section>
+
+    <section aria-labelledby="src-h" className="hw-section">
+      <div className="hw-control">
+        <div>
+          <h2 id="src-h" className="pub-cta__h">Sources</h2>
+          <p>We only use official APIs, public feeds, licensed providers, and pages whose terms and robots.txt allow automated access. Each source has a recorded terms review, renewed every 6 months.</p>
+        </div>
+        <div>
+          <p className="pub-eyebrow" style={{ color: 'inherit', opacity: 0.7 }}>We never</p>
+          <ul>{NEVER.map((n) => <li key={n}><X size={16} aria-hidden="true" /> {n}</li>)}</ul>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="ver-h" className="hw-section">
+      <h2 id="ver-h" className="pub-h2">Verification</h2>
+      <ul className="ep-checks">
+        {CHECKS.map(([Icon, t, d]) => (
+          <li key={t} className="pl-card"><span className="hw-step__icon" aria-hidden="true"><Icon size={18} /></span><h3 className="hw-step__title">{t}</h3><p>{d}</p></li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="sum-h" className="hw-section hw-two">
+      <div className="pl-card">
+        <h2 id="sum-h" className="hw-step__title">Summaries</h2>
+        <p>Summaries and key facts are written by CareerPilot from the listing and always link to the official page. Full descriptions are only republished where the source allows it.</p>
+      </div>
+      <div className="pl-card">
+        <h2 className="hw-step__title">Spotted a problem?</h2>
+        <p>Every listing shows when it was last verified. If something looks wrong, check the official page first: it always has the final word.</p>
+        <a className="link" href="/faq">Read the FAQ</a>
+      </div>
+    </section>
+
+    <section className="pub-cta">
+      <h2 className="pub-cta__h">Browse verified listings</h2>
+      <p>Open remote jobs and funded scholarships from reviewed sources, checked every day.</p>
+      <div className="row"><a className="btn pub-cta__btn" href="/jobs">Remote jobs</a><a className="btn pub-cta__btn" href="/scholarships">Scholarships</a></div>
+    </section>
+  </PublicLayout>
 );
 
 /** Long-form legal page: plain-language summary, numbered sections and an "On this page" index (anchor links, no JS). */
