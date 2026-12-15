@@ -12,9 +12,9 @@ export default function TailoredResume({ listing }) {
   const r = useMemo(() => (profile?.data ? tailoredResume(profile.data, listing ?? {}) : null), [profile, listing]);
   if (!r || !r.base.length) return null;
   return (
-    <section className="card stack-sm" aria-labelledby="tailor-h">
+    <section className="dash-card" aria-labelledby="tailor-h">
       <div className="spread">
-        <h2 id="tailor-h" className="row" style={{ fontSize: 17 }}><FileText size={18} aria-hidden="true" /> Tailored resume (optional)</h2>
+        <h2 id="tailor-h" className="row" style={{ fontSize: 16, gap: 8 }}><FileText size={18} aria-hidden="true" /> Tailored resume (optional)</h2>
         <button className="btn btn-sm" aria-expanded={open} onClick={() => setOpen((v) => !v)}>{open ? 'Hide' : 'Show'}</button>
       </div>
       <p className="small muted">Your own profile, reordered so what this listing asks for comes first. Nothing is added or reworded.</p>
@@ -22,8 +22,8 @@ export default function TailoredResume({ listing }) {
         <>
           {!r.changed && <p className="small">Your resume already leads with what this listing asks for.</p>}
           <div className="row" role="tablist">
-            <button className="pill" role="tab" aria-selected={view === 'diff'} onClick={() => setView('diff')}>Changes</button>
-            <button className="pill" role="tab" aria-selected={view === 'tailored'} onClick={() => setView('tailored')}>Tailored version</button>
+            <button className="choice-chip" role="tab" aria-selected={view === 'diff'} onClick={() => setView('diff')}>Changes</button>
+            <button className="choice-chip" role="tab" aria-selected={view === 'tailored'} onClick={() => setView('tailored')}>Tailored version</button>
             <button className="btn btn-sm" onClick={() => { setView('tailored'); setTimeout(() => window.print(), 50); }}><Printer size={16} aria-hidden="true" /> Print / save as PDF</button>
           </div>
           {view === 'diff' ? (
