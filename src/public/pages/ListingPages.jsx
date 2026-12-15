@@ -1,4 +1,5 @@
 // Public listing pages (edge-rendered): index, category / country / level pages and one page per listing.
+import { CalendarClock, Check, ExternalLink, Search, Globe2, ShieldCheck, Sparkles, Wallet } from 'lucide-react';
 import KeyFacts, { eligibilityText } from '@/components/KeyFacts';
 import { CATEGORY_LABEL, EMPLOYMENT_LABEL, LEVEL_LABEL, REMOTE_LABEL, countryName, deadlineLabel, fmtDate, initials, payLabel } from '@/lib/format';
 import PublicLayout from '../PublicLayout';
@@ -50,12 +51,13 @@ export function IndexPage({ data }) {
   const base = kind === 'job' ? '/jobs' : '/scholarships';
   return (
     <PublicLayout crumbs={crumbs}>
-      <section className="stack" style={{ marginBottom: 24 }}>
-        <h1 className="headline" style={{ fontSize: 'clamp(32px, 5vw, 48px)', lineHeight: 1.1 }}>{title}</h1>
-        <p className="muted" style={{ maxWidth: 720 }}>{intro}</p>
-        <form action={base} method="get" role="search" className="row">
+      <section className="pub-hero pub-hero--sm">
+        <h1 className="pub-title">{title}</h1>
+        <p className="pub-lead">{intro}</p>
+        <form action={base} method="get" role="search" className="pub-search">
           <label className="sr-only" htmlFor="pub-q">Search</label>
-          <input id="pub-q" name="q" className="input" style={{ maxWidth: 420 }} defaultValue={q ?? ''} placeholder={kind === 'job' ? 'Title, skill or company' : 'Programme, field or university'} />
+          <Search size={18} aria-hidden="true" />
+          <input id="pub-q" name="q" defaultValue={q ?? ''} placeholder={kind === 'job' ? 'Title, skill or company' : 'Programme, field or university'} />
           <button className="btn btn-primary">Search</button>
         </form>
         <nav aria-label="Browse" className="pill-row">
@@ -64,10 +66,10 @@ export function IndexPage({ data }) {
       </section>
       {items.length ? <div className="grid-3">{items.map((o) => <PublicCard key={o.id} o={o} />)}</div> : <p className="muted">No open listings here right now. New listings arrive daily: <a className="link" href="/signup">get matched by email</a>.</p>}
       <Pager base={data.base ?? base} page={page} hasNext={hasNext} q={q} />
-      <section className="panel stack-sm" style={{ marginTop: 32 }}>
-        <h2 style={{ fontSize: 20 }}>Get matched, not spammed</h2>
+      <section className="pub-cta">
+        <h2 className="pub-cta__h">Get matched, not spammed</h2>
         <p>Create a free profile and CareerPilot scores every new {kind === 'job' ? 'remote job' : 'scholarship'} against your skills and eligibility, explains each match, and prepares applications that you approve before anything is sent.</p>
-        <a className="btn btn-primary" style={{ alignSelf: 'flex-start' }} href="/signup">Create your profile</a>
+        <a className="btn pub-cta__btn" href="/signup">Create your profile</a>
       </section>
     </PublicLayout>
   );
@@ -92,36 +94,68 @@ export function answerFor(o) {
 
 export function ListingPage({ data }) {
   const { o, similar, crumbs, closed } = data;
+  const dl = deadlineLabel(o.deadline);
+  const pay = o.type === 'job' ? payLabel(o)?.base : o.funding_type === 'full' ? 'Fully funded' : o.funding_type === 'partial' ? 'Partially funded' : null;
+  const where = o.type === 'job' ? REMOTE_LABEL[o.remote_type] : countryName(o.host_country);
+  const apply = o.application_url || o.source_url;
   return (
     <PublicLayout crumbs={crumbs}>
-      <article className="stack" style={{ maxWidth: 860 }}>
-        {closed && (
-          <div className="notice notice-danger" role="status"><strong>Closed.</strong>&nbsp;This listing no longer accepts applications. Similar open listings are below.</div>
-        )}
-        <header className={`panel cat-${o.category}`} style={{ background: 'var(--cat)', color: 'var(--pastel-ink)', border: 0 }}>
-          <div className="stack-sm">
-            <span className="chip" style={{ alignSelf: 'flex-start' }}>{o.type === 'job' ? 'Remote job' : 'Scholarship'} · {CATEGORY_LABEL[o.category]}</span>
-            <h1 className="page-title">{o.title}</h1>
-            <p style={{ fontWeight: 500 }}>{o.organization}</p>
-          </div>
-        </header>
-        <p style={{ fontSize: 18, lineHeight: 1.6 }}>{answerFor(o)}</p>
-        <section aria-labelledby="kf"><h2 id="kf" style={{ fontSize: 20, marginBottom: 8 }}>Key facts</h2><KeyFacts o={o} timeZone="UTC" /></section>
-        {!!(o.requirements ?? []).length && <section><h2 style={{ fontSize: 20 }}>Requirements</h2><ul>{o.requirements.map((r) => <li key={r}>{r}</li>)}</ul></section>}
-        {!!(o.skills ?? []).length && <section><h2 style={{ fontSize: 20 }}>Skills</h2><p>{o.skills.join(', ')}</p></section>}
-        {!!(o.required_documents ?? []).length && <section><h2 style={{ fontSize: 20 }}>Documents you need</h2><ul>{o.required_documents.map((d) => <li key={d}>{d.replace(/_/g, ' ')}</li>)}</ul></section>}
-        <div className="row">
-          {!closed && <a className="btn btn-primary" href={o.application_url || o.source_url} rel="noopener noreferrer nofollow" target="_blank">Apply on the official site</a>}
-          <a className="btn" href="/signup">See how well you match</a>
+      {closed && (
+        <div className="notice notice-danger" role="status" style={{ marginBottom: 16 }}><strong>Closed.</strong>&nbsp;This listing no longer accepts applications. Similar open listings are below.</div>
+      )}
+      <header className={`pl-hero cat-${o.category}`}>
+        <span className="pl-hero__logo" aria-hidden="true">{initials(o.organization)}</span>
+        <div style={{ minWidth: 0 }}>
+          <span className="chip">{o.type === 'job' ? 'Remote job' : 'Scholarship'} · {CATEGORY_LABEL[o.category]}</span>
+          <h1 className="pl-hero__title">{o.title}</h1>
+          <p className="pl-hero__org">{o.organization}</p>
+          <ul className="pl-hero__meta">
+            <li><CalendarClock size={14} aria-hidden="true" /> {dl.text}</li>
+            {pay && <li><Wallet size={14} aria-hidden="true" /> {pay}</li>}
+            {where && <li><Globe2 size={14} aria-hidden="true" /> {where}</li>}
+            {o.type === 'job' && o.employment_type && <li>{EMPLOYMENT_LABEL[o.employment_type]}</li>}
+          </ul>
         </div>
-        <p className="small muted">
-          Source: <a className="link" href={o.source_url} rel="noopener noreferrer nofollow" target="_blank">{o.source_name ?? 'official page'}</a>
-          {o.source_attribution ? ` · ${o.source_attribution}` : ''} · Last verified {o.last_verified ? fmtDate(o.last_verified, 'UTC') : 'not yet'}. Summary written by CareerPilot from the listing; check the official page before applying. CareerPilot never asks for fees.
-        </p>
-      </article>
+      </header>
+
+      <div className="pl-layout">
+        <article className="pl-main">
+          <p className="pl-answer">{answerFor(o)}</p>
+          <section className="pl-card" aria-labelledby="kf"><h2 id="kf" className="pl-card__h">Key facts</h2><KeyFacts o={o} timeZone="UTC" /></section>
+          {!!(o.requirements ?? []).length && (
+            <section className="pl-card"><h2 className="pl-card__h">Requirements</h2><ul className="pl-checks">{o.requirements.map((r) => <li key={r}><Check size={15} aria-hidden="true" />{r}</li>)}</ul></section>
+          )}
+          {!!(o.skills ?? []).length && (
+            <section className="pl-card"><h2 className="pl-card__h">Skills</h2><ul className="pl-chips">{o.skills.map((k) => <li key={k}>{k}</li>)}</ul></section>
+          )}
+          {!!(o.required_documents ?? []).length && (
+            <section className="pl-card"><h2 className="pl-card__h">Documents you need</h2><ul className="pl-checks">{o.required_documents.map((d) => <li key={d}><Check size={15} aria-hidden="true" />{d.replace(/_/g, ' ')}</li>)}</ul></section>
+          )}
+          <p className="small muted">
+            Source: <a className="link" href={o.source_url} rel="noopener noreferrer nofollow" target="_blank">{o.source_name ?? 'official page'}</a>
+            {o.source_attribution ? ` · ${o.source_attribution}` : ''} · Last verified {o.last_verified ? fmtDate(o.last_verified, 'UTC') : 'not yet'}. Summary written by CareerPilot from the listing; check the official page before applying. CareerPilot never asks for fees.
+          </p>
+        </article>
+
+        <aside className="pl-side" aria-label="Apply">
+          <div className="pl-card pl-apply">
+            <div className="pl-apply__row"><span className="muted small">Deadline</span><strong>{o.deadline ? fmtDate(o.deadline, 'UTC', 'd MMM yyyy') : 'Not stated'}</strong></div>
+            {pay && <div className="pl-apply__row"><span className="muted small">{o.type === 'job' ? 'Pay' : 'Funding'}</span><strong>{pay}</strong></div>}
+            {!closed && apply && <a className="btn btn-primary pl-apply__btn" href={apply} rel="noopener noreferrer nofollow" target="_blank">Apply on the official site <ExternalLink size={15} aria-hidden="true" /></a>}
+            <a className="btn pl-apply__btn" href="/signup">See how well you match</a>
+            <p className="pl-apply__note"><ShieldCheck size={14} aria-hidden="true" /> Free. We never apply or email for you without your approval.</p>
+          </div>
+          <div className="pl-card pl-promo">
+            <Sparkles size={18} aria-hidden="true" />
+            <strong>Get a match score</strong>
+            <p className="small">A free profile scores this listing against your skills and eligibility, explains why, and prepares your application.</p>
+          </div>
+        </aside>
+      </div>
+
       {!!similar?.length && (
-        <section style={{ marginTop: 32 }} aria-labelledby="sim-h">
-          <h2 id="sim-h" className="card-title" style={{ marginBottom: 16 }}>{closed ? 'Similar open listings' : 'You may also like'}</h2>
+        <section style={{ marginTop: 40 }} aria-labelledby="sim-h">
+          <h2 id="sim-h" className="pub-h2">{closed ? 'Similar open listings' : 'You may also like'}</h2>
           <div className="grid-3">{similar.map((s) => <PublicCard key={s.id} o={s} />)}</div>
         </section>
       )}

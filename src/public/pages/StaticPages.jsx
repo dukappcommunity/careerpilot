@@ -1,10 +1,11 @@
 // Public pages: the home page (live list of open jobs, edge-rendered) and the prerendered how it works, FAQ, about,
 // editorial policy, privacy, terms and guides pages.
-import { BadgeCheck, Briefcase, GraduationCap, Mail, ShieldCheck, Sparkles } from 'lucide-react';
+import { BadgeCheck, Briefcase, CalendarCheck, GraduationCap, Mail, Search, ShieldCheck, Sparkles } from 'lucide-react';
 import MiniMarkdown from '../MiniMarkdown';
 import PublicLayout from '../PublicLayout';
 import { Pager, PublicCard } from './ListingPages';
-import { fmtDate } from '@/lib/format';
+import { CATEGORY_TO_SLUG } from '../taxonomy';
+import { CATEGORY_LABEL, fmtDate } from '@/lib/format';
 
 export const FAQ = [
   ['Is CareerPilot free?', 'Yes. Creating a profile, getting matches and preparing applications is free.'],
@@ -19,28 +20,38 @@ export function LandingPage({ data = {} }) {
   const { items = [], page = 1, hasNext = false, q } = data;
   return (
     <PublicLayout>
-      <section className="stack" style={{ padding: '24px 0 24px', maxWidth: 860 }}>
-        <h1 className="headline" style={{ fontSize: 'clamp(32px, 5vw, 52px)', lineHeight: 1.1 }}>Remote jobs and funded scholarships, matched to you.</h1>
-        <p style={{ fontSize: 18 }} className="muted">Browse every open listing below, no account needed. Create a free profile when you want matches explained and applications prepared. Nothing is ever sent without your approval.</p>
-        <form action="/" method="get" role="search" className="row">
+      <section className="pub-hero">
+        <p className="pub-eyebrow">Free · No sign-up to browse</p>
+        <h1 className="pub-title pub-title--xl">Remote jobs and funded scholarships, matched to you.</h1>
+        <p className="pub-lead">Browse every open listing below, no account needed. Create a free profile when you want matches explained and applications prepared. Nothing is ever sent without your approval.</p>
+        <form action="/" method="get" role="search" className="pub-search">
           <label className="sr-only" htmlFor="home-q">Search jobs</label>
-          <input id="home-q" name="q" className="input" style={{ maxWidth: 420 }} defaultValue={q ?? ''} placeholder="Title, skill or company" />
+          <Search size={18} aria-hidden="true" />
+          <input id="home-q" name="q" defaultValue={q ?? ''} placeholder="Title, skill or company" />
           <button className="btn btn-primary">Search</button>
-          <a className="btn" href="/scholarships">Browse scholarships</a>
         </form>
+        <div className="pub-quick">
+          <span className="small muted">Popular:</span>
+          {['data', 'it-software', 'design', 'marketing'].filter((c) => CATEGORY_TO_SLUG[c]).map((c) => <a key={c} href={`/jobs/${CATEGORY_TO_SLUG[c]}`}>{CATEGORY_LABEL[c]}</a>)}<a href="/scholarships">Scholarships</a>
+        </div>
+        <ul className="pub-trust">
+          <li><BadgeCheck size={16} aria-hidden="true" /> Official sources only</li>
+          <li><CalendarCheck size={16} aria-hidden="true" /> Checked daily</li>
+          <li><ShieldCheck size={16} aria-hidden="true" /> You approve every application</li>
+        </ul>
       </section>
       <section aria-labelledby="jobs-h">
         <div className="spread" style={{ marginBottom: 16 }}>
-          <h2 id="jobs-h" className="card-title">{q ? `Open remote jobs matching “${q}”` : 'Open remote jobs'}</h2>
+          <h2 id="jobs-h" className="pub-h2" style={{ margin: 0 }}>{q ? `Open remote jobs matching “${q}”` : 'Open remote jobs'}</h2>
           <a className="link" href="/jobs">Filter by field</a>
         </div>
         {items.length ? <div className="grid-3">{items.map((o) => <PublicCard key={o.id} o={o} />)}</div> : <p className="muted">{q ? 'No open jobs match that search. Try another word.' : 'No open jobs right now. New listings arrive daily.'}</p>}
         <Pager base="/" page={page} hasNext={hasNext} q={q} />
       </section>
-      <section className="panel stack-sm" style={{ margin: '40px 0 24px' }}>
-        <h2 style={{ fontSize: 20 }}>Want to know which ones fit you?</h2>
+      <section className="pub-cta" style={{ margin: '40px 0 24px' }}>
+        <h2 className="pub-cta__h">Want to know which ones fit you?</h2>
         <p>A free profile lets CareerPilot score every new listing against your skills and eligibility, explain each match, and prepare applications you approve.</p>
-        <a className="btn btn-primary" style={{ alignSelf: 'flex-start' }} href="/signup">Create your free profile</a>
+        <a className="btn pub-cta__btn" href="/signup">Create your free profile</a>
       </section>
       <section className="grid-3" aria-label="What CareerPilot does">
         {[
@@ -61,9 +72,11 @@ export function LandingPage({ data = {} }) {
 function Prose({ title, updated, children }) {
   return (
     <PublicLayout crumbs={[['Home', '/'], [title, '#']]}>
-      <article className="prose stack" style={{ maxWidth: 760 }}>
-        <h1 className="page-title">{title}</h1>
-        {updated && <p className="small muted">Last updated {updated}</p>}
+      <article className="prose pub-prose">
+        <header className="pub-prose__head">
+          <h1 className="pub-title">{title}</h1>
+          {updated && <p className="small muted">Last updated {updated}</p>}
+        </header>
         {children}
       </article>
     </PublicLayout>
@@ -85,7 +98,7 @@ export const HowItWorksPage = () => (
 
 export const FaqPage = () => (
   <Prose title="Frequently asked questions">
-    {FAQ.map(([q, a]) => <section key={q}><h2>{q}</h2><p>{a}</p></section>)}
+    <div className="pub-faq">{FAQ.map(([q, a]) => <section key={q} className="pub-faq__item"><h2>{q}</h2><p>{a}</p></section>)}</div>
   </Prose>
 );
 
