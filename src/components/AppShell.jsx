@@ -10,6 +10,8 @@ import { initials } from '@/lib/initials';
 const CommandPalette = lazy(() => import('./CommandPalette'));
 const ContextPanel = lazy(withI18n(() => import('./ContextPanel')));
 
+const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent);
+
 function RailItem({ to, icon: Icon, label, dot, end }) {
   return (
     <NavLink to={to} end={end} className="rail__item">
@@ -73,8 +75,10 @@ export default function AppShell() {
 
       <main id="main" className="main" tabIndex={-1}>
         <div className="topbar">
-          <button className="searchbox" onClick={() => setPalette(true)} aria-label="Open command palette (Ctrl K)">
-            <Search size={16} aria-hidden="true" /> <span>{t('nav.search')}…</span> <kbd className="small" style={{ marginLeft: 'auto' }}>⌘K</kbd>
+          <button className="searchbox" onClick={() => setPalette(true)} aria-label={`${t('nav.search')}: jobs, applications, documents or pages (${isMac ? '⌘' : 'Ctrl'} K)`}>
+            <Search size={18} aria-hidden="true" />
+            <span className="searchbox__text">{t('nav.search')} jobs, applications, documents or pages</span>
+            <span className="searchbox__keys" aria-hidden="true"><kbd>{isMac ? '⌘' : 'Ctrl'}</kbd><kbd>K</kbd></span>
           </button>
           <button className="btn icon-btn panel-toggle" onClick={() => setPanelOpen(true)} aria-label={t('nav.openPanel')} aria-expanded={panelOpen}><PanelRight size={20} /></button>
         </div>
