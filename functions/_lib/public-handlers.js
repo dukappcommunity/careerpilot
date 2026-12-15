@@ -11,8 +11,10 @@ export const CACHE = {
 
 export function publicEnv(env = {}) {
   return {
-    url: env.SUPABASE_URL ?? env.VITE_SUPABASE_URL,
-    anonKey: env.SUPABASE_PUBLISHABLE_KEY ?? env.VITE_SUPABASE_PUBLISHABLE_KEY ?? env.SUPABASE_ANON_KEY ?? env.VITE_SUPABASE_ANON_KEY,
+    // VITE_* first: the same values the browser app is built with, so server pages and the app always use one project.
+    // (Hosting integrations may inject SUPABASE_URL / SUPABASE_ANON_KEY for another project.)
+    url: env.VITE_SUPABASE_URL ?? env.SUPABASE_URL,
+    anonKey: env.VITE_SUPABASE_PUBLISHABLE_KEY ?? env.VITE_SUPABASE_ANON_KEY ?? env.SUPABASE_PUBLISHABLE_KEY ?? env.SUPABASE_ANON_KEY,
     siteUrl: env.SITE_URL ?? env.VITE_SITE_URL ?? (env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}` : null),
   };
 }
