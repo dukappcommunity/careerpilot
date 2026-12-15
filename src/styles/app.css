@@ -367,3 +367,4 @@
 .ab-token { height: 26px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); font: inherit; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; cursor: pointer; }
 .ab-token:hover { border-color: var(--ink-2); }
 @media (max-width: 720px) { .ab-grid { grid-template-columns: minmax(0, 1fr); } }
+.ab-item .textarea { min-height: 72px; }
