@@ -43,25 +43,38 @@ export function LoginPage() {
   const { status } = useAuth();
   const location = useLocation();
   const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState(null);
   const { register, handleSubmit, formState: { errors } } = useForm({ resolver: zodResolver(z.object({ email: emailSchema, password: z.string().min(1, 'Enter your password') })) });
   if (status === 'ready') return <Navigate to={location.state?.from ?? '/app'} replace />;
   if (status === 'two_step') return <Navigate to="/auth/code" replace />;
   const onSubmit = async ({ email, password }) => {
     setBusy(true);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    setFailure(null);
+    const { error } = await supabase.auth.signInWithPassword({ email, password }).catch((e) => ({ error: e }));
     setBusy(false);
-    if (error) toast.error(/confirm/i.test(error.message) ? 'Confirm your email first: check your inbox.' : 'Email or password is not right.');
+    if (error) setFailure(signInMessage(error));
   };
   return (
     <AuthCard title="Sign in" footer={<>New here? <Link className="link" to="/signup">Create an account</Link> · <Link className="link" to="/auth/reset">Forgot password?</Link></>}>
       <form className="stack" onSubmit={handleSubmit(onSubmit)} noValidate>
         <Field label="Email" htmlFor="email" error={errors.email?.message}><input id="email" type="email" autoComplete="email" className="input" aria-invalid={!!errors.email} {...register('email')} /></Field>
         <Field label="Password" htmlFor="password" error={errors.password?.message}><input id="password" type="password" autoComplete="current-password" className="input" aria-invalid={!!errors.password} {...register('password')} /></Field>
+        {failure && <p role="alert" className="error-text">{failure}</p>}
         <button className="btn btn-primary" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
       </form>
       <OAuthButtons />
     </AuthCard>
   );
+}
+
+/** Plain-language reason a password sign-in failed (shown on the form, not only as a toast). */
+export function signInMessage(error) {
+  const m = `${error?.code ?? ''} ${error?.message ?? ''}`;
+  if (/email_not_confirmed|confirm/i.test(m)) return 'Confirm your email first: open the link we sent you.';
+  if (/invalid_credentials|invalid login/i.test(m)) return 'Email or password is not right.';
+  if (/rate|too many|over_request/i.test(m)) return 'Too many attempts. Wait a few minutes and try again.';
+  if (/fetch|network|failed to/i.test(m)) return 'Could not reach the server. Check your connection and try again.';
+  return `Sign-in failed: ${error?.message ?? 'unknown error'}`;
 }
 
 export function SignupPage() {
