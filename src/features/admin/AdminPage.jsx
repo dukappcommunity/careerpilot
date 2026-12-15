@@ -88,7 +88,7 @@ function Sources() {
           );
         })}
       </ul>
-      <Dialog open={!!editing} onClose={() => setEditing(null)} title={`Terms review: ${editing?.name}`}>
+      <Dialog open={!!editing} onClose={() => { setEditing(null); update.reset(); }} title={`Terms review: ${editing?.name}`}>
         {editing && (
           <form className="stack" onSubmit={(e) => {
             e.preventDefault();
@@ -101,7 +101,8 @@ function Sources() {
             <Field label="Attribution text"><input name="attribution" className="input" defaultValue={editing.attribution ?? ''} /></Field>
             <label className="checkbox"><input type="checkbox" name="republish" defaultChecked={editing.republish_allowed} /> Terms allow republishing full descriptions</label>
             <label className="checkbox"><input type="checkbox" name="jsonld" defaultChecked={editing.allow_structured_data} /> Terms allow JobPosting markup (Google Jobs)</label>
-            <button className="btn btn-primary" style={{ alignSelf: 'flex-start' }}>Save review</button>
+            {update.isError && <p className="notice notice-danger small" role="alert"><ShieldAlert size={16} aria-hidden="true" /> Not saved: {update.error?.message}{update.error?.status ? ` (error ${update.error.status})` : ''}</p>}
+            <button className="btn btn-primary" style={{ alignSelf: 'flex-start' }} disabled={update.isPending}>{update.isPending ? 'Saving…' : 'Save review'}</button>
           </form>
         )}
       </Dialog>
