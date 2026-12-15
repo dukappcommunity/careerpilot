@@ -1,6 +1,6 @@
 // Public pages: the home page (live list of open jobs, edge-rendered) and the prerendered how it works, FAQ, about,
 // editorial policy, privacy, terms and guides pages.
-import { BadgeCheck, Briefcase, CalendarCheck, GraduationCap, Mail, Search, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowRight, BadgeCheck, BookOpen, Briefcase, CalendarCheck, ExternalLink, GraduationCap, Mail, Search, ShieldCheck, Sparkles } from 'lucide-react';
 import MiniMarkdown from '../MiniMarkdown';
 import PublicLayout from '../PublicLayout';
 import { Pager, PublicCard } from './ListingPages';
@@ -155,13 +155,34 @@ export const TermsPage = () => (
   </Prose>
 );
 
+const readMinutes = (md = '') => Math.max(1, Math.round(md.split(/\s+/).filter(Boolean).length / 220));
+
 export function GuidesIndexPage({ data }) {
+  const guides = data.guides ?? [];
   return (
     <PublicLayout crumbs={[['Home', '/'], ['Guides', '/guides']]}>
-      <h1 className="page-title" style={{ marginBottom: 16 }}>Guides</h1>
-      <ul className="list-plain stack">
-        {(data.guides ?? []).map((g) => <li key={g.slug} className="card"><a className="card-title" style={{ textDecoration: 'none' }} href={`/guides/${g.slug}`}>{g.title}</a><p className="muted">{g.description}</p><p className="small muted">Last updated {fmtDate(g.updated_at, 'UTC')}</p></li>)}
-      </ul>
+      <section className="pub-hero pub-hero--sm">
+        <p className="pub-eyebrow">Guides</p>
+        <h1 className="pub-title">Practical guides to remote jobs and funded scholarships</h1>
+        <p className="pub-lead">Short, sourced and reviewed every month. Each guide links to the official pages it relies on.</p>
+      </section>
+      {guides.length ? (
+        <ul className="pg-grid">
+          {guides.map((g, i) => (
+            <li key={g.slug} className={`pg-card cat-${['data', 'design', 'scholarships', 'it-software', 'marketing', 'support'][i % 6]}`}>
+              <span className="pg-card__icon" aria-hidden="true"><BookOpen size={20} /></span>
+              <h2 className="pg-card__title"><a href={`/guides/${g.slug}`}>{g.title}</a></h2>
+              {g.description && <p className="pg-card__desc">{g.description}</p>}
+              <div className="pg-card__foot"><span className="small">Updated {fmtDate(g.updated_at, 'UTC')}</span><span className="pg-card__more" aria-hidden="true">Read guide <ArrowRight size={14} /></span></div>
+            </li>
+          ))}
+        </ul>
+      ) : <p className="pub-empty">New guides are on the way. In the meantime, browse <a className="link" href="/jobs">remote jobs</a> or <a className="link" href="/scholarships">scholarships</a>.</p>}
+      <section className="pub-cta">
+        <h2 className="pub-cta__h">Put a guide into practice</h2>
+        <p>A free profile matches you with open listings and prepares applications you approve, using only facts you confirm.</p>
+        <a className="btn pub-cta__btn" href="/signup">Create your free profile</a>
+      </section>
     </PublicLayout>
   );
 }
@@ -170,15 +191,42 @@ export function GuidePage({ data }) {
   const g = data.guide;
   return (
     <PublicLayout crumbs={[['Home', '/'], ['Guides', '/guides'], [g.title, `/guides/${g.slug}`]]}>
-      <article className="stack" style={{ maxWidth: 760 }}>
-        <h1 className="page-title">{g.title}</h1>
-        <p className="small muted">By {g.author} · Last updated {fmtDate(g.updated_at, 'UTC', 'd MMMM yyyy')}</p>
-        <p style={{ fontSize: 18 }}>{g.answer}</p>
-        <MiniMarkdown>{g.body_md}</MiniMarkdown>
-        {!!g.sources?.length && (
-          <section><h2 style={{ fontSize: 18 }}>Sources</h2><ul>{g.sources.map((s) => <li key={s.url}><a className="link" href={s.url} rel="noopener noreferrer" target="_blank">{s.label}</a></li>)}</ul></section>
-        )}
-      </article>
+      <div className="pl-layout pg-layout">
+        <article className="pg-article">
+          <header className="pg-head">
+            <p className="pub-eyebrow">Guide</p>
+            <h1 className="pub-title">{g.title}</h1>
+            <p className="pg-meta">{g.author ? `By ${g.author} · ` : ''}Last updated {fmtDate(g.updated_at, 'UTC', 'd MMMM yyyy')} · {readMinutes(g.body_md)} min read</p>
+          </header>
+          {g.answer && (
+            <aside className="pg-answer" aria-label="In short">
+              <strong>In short</strong>
+              <p>{g.answer}</p>
+            </aside>
+          )}
+          <div className="prose pg-body"><MiniMarkdown>{g.body_md}</MiniMarkdown></div>
+          {!!g.sources?.length && (
+            <section className="pl-card" aria-labelledby="src-h">
+              <h2 id="src-h" className="pl-card__h">Sources</h2>
+              <ul className="pg-sources">{g.sources.map((s) => <li key={s.url}><a className="link" href={s.url} rel="noopener noreferrer" target="_blank">{s.label}</a><ExternalLink size={13} aria-hidden="true" /></li>)}</ul>
+            </section>
+          )}
+        </article>
+        <aside className="pl-side" aria-label="Next steps">
+          <div className="pl-card">
+            <strong>Find openings</strong>
+            <a className="btn pl-apply__btn" href="/jobs">Browse remote jobs</a>
+            <a className="btn pl-apply__btn" href="/scholarships">Browse scholarships</a>
+          </div>
+          <div className="pl-card pl-promo">
+            <Sparkles size={18} aria-hidden="true" />
+            <strong>Get matched</strong>
+            <p className="small">A free profile scores every new listing against your skills and eligibility, and explains why.</p>
+            <a className="btn btn-sm" style={{ alignSelf: 'flex-start', background: 'var(--surface)' }} href="/signup">Create your profile</a>
+          </div>
+          <p className="small muted"><a className="link" href="/guides">All guides</a> · <a className="link" href="/editorial-policy">How we write them</a></p>
+        </aside>
+      </div>
     </PublicLayout>
   );
 }
