@@ -30,3 +30,11 @@ it('explains why a resume file cannot be uploaded', async () => {
   expect(resumeFileProblem(f('cv.pdf', 'application/pdf', 11 * 1024 * 1024))).toMatch(/over 10 MB/);
   expect(resumeFileProblem(f('cv.pdf', 'application/pdf', 0))).toMatch(/empty/);
 });
+
+it('writes skill names readably', async () => {
+  const { skillLabel } = await import('@/features/opportunities/OpportunityDetail');
+  expect(skillLabel('sql')).toBe('SQL');
+  expect(skillLabel('power bi')).toBe('Power BI');
+  expect(skillLabel('python')).toBe('Python');
+  expect(skillLabel('node.js')).toBe('Node.js');
+});
