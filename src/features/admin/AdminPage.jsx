@@ -2,7 +2,8 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from '@/lib/toast';
-import { Play, ShieldAlert } from 'lucide-react';
+import { CheckCircle2, Download, FileSearch, Globe, Inbox, Play, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { Toggle } from '@/features/settings/FormParts';
 import { callFunction, supabase, unwrap } from '@/lib/supabase';
 import { Dialog, ErrorState, Field, LineSkeleton } from '@/components/ui';
 import { CATEGORY_LABEL, ago, fmtDate } from '@/lib/format';
@@ -61,30 +62,32 @@ function Sources() {
   const run = useMutation({ mutationFn: (id) => admin({ action: 'run_source', source_id: id }), onSuccess: (r) => toast.success(`Run started: ${r.enqueued ?? 0} listings queued`), onError: (e) => toast.error(e.message) });
   return (
     <div className="stack">
-      <p className="small muted">A source can only be enabled after its terms are reviewed (URL + date). Disabling stops all fetching immediately. Review every 6 months.</p>
-      <div style={{ overflowX: 'auto' }}>
-        <table className="table">
-          <thead><tr><th>Source</th><th>Access</th><th>Terms reviewed</th><th>Last run</th><th>Enabled</th><th><span className="sr-only">Actions</span></th></tr></thead>
-          <tbody>
-            {(sources ?? []).map((s) => {
-              const stale = s.tos_reviewed_at && Date.now() - new Date(s.tos_reviewed_at) > 182 * 86400000;
-              return (
-                <tr key={s.id}>
-                  <td>{s.name}<div className="small muted">{s.key}{s.consecutive_failures >= 2 ? ' · failing' : ''}</div></td>
-                  <td className="small">{s.access_method}<br />{s.allow_structured_data ? '' : 'no JobPosting markup'}</td>
-                  <td className="small">{s.tos_reviewed_at ? fmtDate(s.tos_reviewed_at) : <span className="state state-missing">Not reviewed</span>}{stale && <div className="state state-generated">Review due</div>}</td>
-                  <td className="small">{s.last_run_at ? ago(s.last_run_at) : '–'}</td>
-                  <td><input type="checkbox" aria-label={`Enable ${s.name}`} checked={s.enabled} onChange={(e) => update.mutate({ id: s.id, patch: { enabled: e.target.checked } })} /></td>
-                  <td className="row" style={{ flexWrap: 'nowrap' }}>
-                    <button className="btn btn-sm" onClick={() => setEditing(s)}>Terms</button>
-                    <button className="btn btn-sm icon-btn" aria-label={`Run ${s.name} now`} disabled={!s.enabled || s.connector === 'manual'} onClick={() => run.mutate(s.id)}><Play size={14} /></button>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+      <p className="notice notice-info small"><ShieldCheck size={16} aria-hidden="true" /> A source can only be enabled after its terms are reviewed (URL + date). Turning it off stops all fetching immediately. Review every 6 months.</p>
+      <ul className="list-plain stack-sm">
+        {(sources ?? []).map((s) => {
+          const stale = s.tos_reviewed_at && Date.now() - new Date(s.tos_reviewed_at) > 182 * 86400000;
+          const failing = s.consecutive_failures >= 2;
+          return (
+            <li key={s.id} className="adm-source" data-enabled={!!s.enabled}>
+              <div className="adm-source__main">
+                <div className="row" style={{ gap: 8 }}><strong>{s.name}</strong>{failing && <span className="link-status link-status--bad">Failing</span>}</div>
+                <span className="hint">{s.key} · {s.access_method}{s.allow_structured_data ? '' : ' · no JobPosting markup'} · last run {s.last_run_at ? ago(s.last_run_at) : 'never'}</span>
+                <div className="row" style={{ gap: 6, marginTop: 4 }}>
+                  {!s.tos_reviewed_at ? <span className="link-status link-status--bad">Terms not reviewed</span>
+                    : stale ? <span className="app-chip app-chip--soon">Review due · {fmtDate(s.tos_reviewed_at)}</span>
+                    : <span className="link-status link-status--ok"><ShieldCheck size={13} aria-hidden="true" /> Reviewed {fmtDate(s.tos_reviewed_at)}</span>}
+                  {s.republish_allowed && <span className="app-chip">Full text allowed</span>}
+                </div>
+              </div>
+              <div className="adm-source__actions">
+                <Toggle label={s.enabled ? 'On' : 'Off'} checked={!!s.enabled} onChange={(e) => update.mutate({ id: s.id, patch: { enabled: e.target.checked } })} aria-label={`Enable ${s.name}`} />
+                <button className="btn btn-sm" onClick={() => setEditing(s)}>Terms</button>
+                <button className="btn btn-sm" aria-label={`Run ${s.name} now`} disabled={!s.enabled || s.connector === 'manual'} onClick={() => run.mutate(s.id)}><Play size={14} aria-hidden="true" /> Run now</button>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
       <Dialog open={!!editing} onClose={() => setEditing(null)} title={`Terms review: ${editing?.name}`}>
         {editing && (
           <form className="stack" onSubmit={(e) => {
@@ -111,8 +114,12 @@ function Curation() {
   const [result, setResult] = useState(null);
   const curate = useMutation({ mutationFn: (body) => admin({ action: 'curate_url', ...body }), onSuccess: (r) => { setResult(r); qc.invalidateQueries({ queryKey: ['admin', 'queue'] }); }, onError: (e) => toast.error(e.message) });
   return (
-    <form className="card stack" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); curate.mutate({ url: f.get('url'), title: f.get('title'), organization: f.get('org'), type: f.get('type') }); }}>
-      <p className="small muted">Add an official programme page. We fetch it once (only if robots.txt allows), extract the fields, and it waits in the review queue until you approve it.</p>
+    <form className="pf-card stack" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); curate.mutate({ url: f.get('url'), title: f.get('title'), organization: f.get('org'), type: f.get('type') }); }}>
+      <ol className="adm-flow">
+        {[[Globe, 'Fetch once', 'Only if robots.txt allows'], [FileSearch, 'Extract the fields', 'Deadline, eligibility, funding'], [Inbox, 'Wait in the review queue', 'Nothing is published until you approve']].map(([Icon, t, d], i) => (
+          <li key={t}><span className="adm-flow__n" aria-hidden="true">{i + 1}</span><span className="pf-group__icon" style={{ background: 'var(--sky)' }} aria-hidden="true"><Icon size={16} /></span><span><strong>{t}</strong><span className="hint" style={{ display: 'block' }}>{d}</span></span></li>
+        ))}
+      </ol>
       <div className="form-grid">
         <Field label="Official URL (https)"><input name="url" className="input" type="url" required /></Field>
         <Field label="Type"><select name="type" className="select"><option value="scholarship">Scholarship</option><option value="job">Job</option></select></Field>
@@ -120,7 +127,7 @@ function Curation() {
         <Field label="Organisation"><input name="org" className="input" required /></Field>
       </div>
       <button className="btn btn-primary" style={{ alignSelf: 'flex-start' }} disabled={curate.isPending}>{curate.isPending ? 'Extracting…' : 'Extract for review'}</button>
-      {result && <div className="notice notice-info small">Added to the review queue. Check carefully: {result.unverifiable?.join(', ') || 'no unverifiable fields reported'}{result.flags?.length ? `. Flags: ${result.flags.join(', ')}` : ''}.</div>}
+      {result && <div className="notice notice-info small"><CheckCircle2 size={16} aria-hidden="true" /> Added to the review queue. Check carefully: {result.unverifiable?.join(', ') || 'no unverifiable fields reported'}{result.flags?.length ? `. Flags: ${result.flags.join(', ')}` : ''}.</div>}
     </form>
   );
 }
@@ -131,14 +138,23 @@ function ReviewQueue() {
   const [open, setOpen] = useState(null);
   const review = useMutation({ mutationFn: (b) => admin({ action: 'review_listing', ...b }), onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin', 'queue'] }); setOpen(null); }, onError: (e) => toast.error(e.message) });
   if (isLoading) return <LineSkeleton />;
-  if (!data.length) return <p className="muted">Nothing waiting for review.</p>;
+  if (!data.length) return <p className="link-empty"><CheckCircle2 size={18} aria-hidden="true" style={{ verticalAlign: '-4px' }} /> Nothing waiting for review.</p>;
   return (
     <>
+      <p className="hint">{data.length} waiting · newest first</p>
       <ul className="list-plain stack-sm">
         {data.map((o) => (
-          <li key={o.id} className="card spread">
-            <div><strong>{o.title}</strong> · {o.organization} <span className={`state state-${o.status === 'flagged' ? 'missing' : 'generated'}`}>{o.status}</span>{o.flags?.length ? <span className="small"> ({o.flags.join(', ')})</span> : null}<div className="small muted">{CATEGORY_LABEL[o.category]} · {o.deadline ? `deadline ${fmtDate(o.deadline)}` : 'no deadline'}</div></div>
-            <button className="btn btn-sm" onClick={() => setOpen(o)}>Review</button>
+          <li key={o.id} className={`adm-queue cat-${o.category}`}>
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <strong>{o.title}</strong> <span className="muted">· {o.organization}</span>
+              <div className="row" style={{ gap: 6, marginTop: 6 }}>
+                <span className={`link-status link-status--${o.status === 'flagged' ? 'bad' : 'unknown'}`}>{o.status === 'flagged' ? <><ShieldAlert size={13} aria-hidden="true" /> Flagged</> : 'Pending review'}</span>
+                {(o.flags ?? []).map((f) => <span key={f} className="app-chip app-chip--urgent">{f.replace(/_/g, ' ')}</span>)}
+                <span className="app-chip">{CATEGORY_LABEL[o.category]}</span>
+                <span className="app-chip">{o.deadline ? `Deadline ${fmtDate(o.deadline)}` : 'No deadline'}</span>
+              </div>
+            </div>
+            <button className="btn btn-sm btn-primary" onClick={() => setOpen(o)}>Review</button>
           </li>
         ))}
       </ul>
@@ -171,16 +187,16 @@ function Support() {
   const view = useMutation({ mutationFn: () => admin({ action: 'support_documents', email }), onError: (e) => toast.error(e.message) });
   return (
     <div className="stack">
-      <p className="small muted">You can see a user's documents only while they have given support access (Settings → Privacy & data). Each viewing is recorded in their activity log and they are notified. Links expire after 10 minutes.</p>
-      <form className="row" onSubmit={(e) => { e.preventDefault(); view.mutate(); }}>
-        <input className="input" style={{ maxWidth: 320 }} type="email" required aria-label="User email" placeholder="user@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+      <p className="notice notice-info small"><ShieldCheck size={16} aria-hidden="true" /> You can see a user's documents only while they have given support access (Settings → Privacy &amp; data). Each viewing is recorded in their activity log and they are notified. Links expire after 10 minutes.</p>
+      <form className="link-add" onSubmit={(e) => { e.preventDefault(); view.mutate(); }}>
+        <div className="link-add__field"><input className="link-add__input" type="email" required aria-label="User email" placeholder="user@example.com" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
         <button className="btn btn-primary" disabled={view.isPending}>Open documents</button>
       </form>
       {view.data && (
-        <div className="card stack-sm">
+        <div className="pf-card stack-sm">
           <p className="small">Access granted for: <strong>{view.data.grant.reason}</strong> · until {fmtDate(view.data.grant.expires_at, 'UTC', 'd MMM yyyy, HH:mm')} UTC</p>
           <ul className="list-plain stack-sm">
-            {view.data.files.map((f) => <li key={f.id} className="spread small"><span>{f.file_name} · {f.type} · {f.version_label}</span>{f.url ? <a className="btn btn-sm" href={f.url} target="_blank" rel="noopener noreferrer">Open</a> : <span className="muted">{f.scan_status}</span>}</li>)}
+            {view.data.files.map((f) => <li key={f.id} className="ad-reply" style={{ alignItems: 'center' }}><span style={{ minWidth: 0, flex: 1 }}><strong className="small">{f.file_name}</strong><span className="hint" style={{ display: 'block' }}>{f.type} · {f.version_label}</span></span>{f.url ? <a className="btn btn-sm" href={f.url} target="_blank" rel="noopener noreferrer"><Download size={14} aria-hidden="true" /> Open</a> : <span className="hint">{f.scan_status}</span>}</li>)}
             {!view.data.files.length && <li className="muted small">No documents.</li>}
           </ul>
         </div>
