@@ -29,13 +29,21 @@ export function beforeSend(event) {
   return event;
 }
 
+let loaded = null;
+
+/** Report a caught error once Sentry has loaded (beforeSend scrubs personal data). No-op otherwise. */
+export function reportError(error, extra) {
+  loaded?.captureException(error, extra ? { extra } : undefined);
+}
+
 export function initSentryWhenIdle() {
   const dsn = import.meta.env.VITE_SENTRY_DSN;
   if (!dsn) return;
   const start = () =>
-    import('@sentry/react').then((Sentry) =>
-      Sentry.init({ dsn, environment: import.meta.env.MODE, sendDefaultPii: false, tracesSampleRate: 0, beforeSend, beforeBreadcrumb: (b) => (b.category === 'ui.input' ? null : b) }),
-    );
+    import('@sentry/react').then((Sentry) => {
+      Sentry.init({ dsn, environment: import.meta.env.MODE, sendDefaultPii: false, tracesSampleRate: 0, beforeSend, beforeBreadcrumb: (b) => (b.category === 'ui.input' ? null : b) });
+      loaded = Sentry;
+    });
   if ('requestIdleCallback' in window) window.requestIdleCallback(start, { timeout: 5000 });
   else setTimeout(start, 3000);
 }

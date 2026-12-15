@@ -5,6 +5,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
 import AppShell from '@/components/AppShell';
 import { LineSkeleton } from '@/components/ui';
+import PageErrorBoundary from '@/components/PageErrorBoundary';
 import { withI18n } from '@/i18n/lazy';
 
 // Route-level code splitting: each screen is its own chunk (auth screens too: they carry Zod + React Hook Form).
@@ -38,7 +39,10 @@ const SecuritySettings = lazy(withI18n(() => import('@/features/settings/Securit
 const PrivacySettings = lazy(withI18n(() => import('@/features/settings/PrivacySettings')));
 const AdminPage = lazy(withI18n(() => import('@/features/admin/AdminPage')));
 
-const Page = ({ children }) => <Suspense fallback={<div role="status"><span className="sr-only">Loading</span><LineSkeleton lines={6} /></div>}>{children}</Suspense>;
+function Page({ children }) {
+  const { pathname } = useLocation();
+  return <PageErrorBoundary resetKey={pathname}><Suspense fallback={<div role="status"><span className="sr-only">Loading</span><LineSkeleton lines={6} /></div>}>{children}</Suspense></PageErrorBoundary>;
+}
 
 /**
  * Browsing needs no account: a signed-out visitor on an app listing page is sent to the public version

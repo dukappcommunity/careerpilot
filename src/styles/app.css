@@ -747,3 +747,10 @@
   .auth-card__logo { display: flex !important; }
   .auth-main .auth-card { padding: var(--s6); border-radius: var(--r-panel); background: var(--surface); border: 1px solid var(--line); }
 }
+
+/* Page error + admin */
+.page-error { align-items: flex-start; max-width: 560px; margin: var(--s8) auto; }
+.page-error__icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: #fff4e0; color: var(--warn); }
+.adm-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--s4); }
+.adm-stat { display: flex; flex-direction: column; gap: 4px; }
+.adm-stat__value { font-size: 26px; font-weight: 600; }

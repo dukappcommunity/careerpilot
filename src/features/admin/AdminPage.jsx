@@ -4,24 +4,26 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from '@/lib/toast';
 import { Play, ShieldAlert } from 'lucide-react';
 import { callFunction, supabase, unwrap } from '@/lib/supabase';
-import { Dialog, Field, LineSkeleton } from '@/components/ui';
+import { Dialog, ErrorState, Field, LineSkeleton } from '@/components/ui';
 import { CATEGORY_LABEL, ago, fmtDate } from '@/lib/format';
 
 const admin = (body) => callFunction('admin-tools', body);
 
 function Health() {
-  const { data, isLoading } = useQuery({ queryKey: ['admin', 'stats'], queryFn: () => admin({ action: 'stats' }), refetchInterval: 60_000 });
+  const { data, isLoading, error, refetch } = useQuery({ queryKey: ['admin', 'stats'], queryFn: () => admin({ action: 'stats' }), refetchInterval: 60_000 });
   if (isLoading) return <LineSkeleton />;
+  if (error || !data) return <ErrorState error={error ?? new Error('No data')} onRetry={refetch} />;
+  const subs = data.submissions ?? { submitted: 0, error_rate: 0 };
   const runs = data.runs ?? [];
   return (
     <div className="stack">
-      <div className="grid-3" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))' }}>
-        {[['Pending review', data.pending_review], ['Flagged', data.flagged], ['Submissions (7d)', data.submissions.submitted], ['Submission error rate', `${Math.round(data.submissions.error_rate * 100)}%`], ['Email failures (7d)', data.email_failures], ['Database size', data.database_mb != null ? `${data.database_mb} / ${data.database_limit_mb} MB` : '–'], ...Object.entries(data.queue_depths).map(([q, n]) => [`Queue: ${q}`, n])].map(([k, v]) => (
-          <div key={k} className="card"><div className="small muted">{k}</div><div style={{ fontSize: 24, fontWeight: 600, color: k.includes('error') && data.submissions.error_rate > 0.05 ? 'var(--danger)' : undefined }}>{v}</div></div>
+      <div className="dash-card adm-stats">
+        {[['Pending review', data.pending_review], ['Flagged', data.flagged], ['Submissions (7d)', subs.submitted], ['Submission error rate', `${Math.round((subs.error_rate ?? 0) * 100)}%`], ['Email failures (7d)', data.email_failures], ['Database size', data.database_mb != null ? `${data.database_mb} / ${data.database_limit_mb} MB` : '–'], ...Object.entries(data.queue_depths ?? {}).map(([q, n]) => [`Queue: ${q}`, n])].map(([k, v]) => (
+          <div key={k} className="adm-stat"><span className="hint">{k}</span><span className="adm-stat__value" style={{ color: k.includes('error') && subs.error_rate > 0.05 ? 'var(--danger)' : undefined }}>{v ?? '–'}</span></div>
         ))}
       </div>
       {data.monitoring && (
-        <section className="card stack-sm" aria-labelledby="mon-h">
+        <section className="dash-card" aria-labelledby="mon-h">
           <h2 id="mon-h" style={{ fontSize: 17 }}>Last {data.monitoring.days} days</h2>
           <p className="small">AI cost: <strong>${data.monitoring.ai_cost_usd}</strong> ({data.monitoring.ai_calls} calls) · per active user ${data.monitoring.ai_cost_per_user_usd} · background jobs ${data.monitoring.ai_cost_system_usd} · submission error rate {Math.round((data.monitoring.submission_error_rate ?? 0) * 1000) / 10}%</p>
           {data.monitoring.ai_top_users?.length > 0 && <p className="small muted">Highest AI cost: {data.monitoring.ai_top_users.map((u) => `${u.user_id.slice(0, 8)}… $${u.cost} (${u.calls})`).join(' · ')}</p>}
@@ -36,7 +38,8 @@ function Health() {
           </div>
         </section>
       )}
-      <div style={{ overflowX: 'auto' }}>
+      <div className="dash-card" style={{ overflowX: 'auto' }}>
+        <h2 className="pf-card__title">Recent source runs</h2>
         <table className="table">
           <thead><tr><th>Source</th><th>Started</th><th>Status</th><th>Fetched</th><th>New</th><th>Updated</th><th>Closed</th><th>Flagged</th><th>Errors</th></tr></thead>
           <tbody>{runs.map((r) => <tr key={r.id}><td>{r.source?.name ?? '–'}</td><td>{ago(r.started_at)}</td><td>{r.status}</td><td>{r.fetched}</td><td>{r.new}</td><td>{r.updated}</td><td>{r.closed}</td><td>{r.flagged}</td><td title={JSON.stringify(r.errors)}>{r.errors?.length ?? 0}</td></tr>)}</tbody>
@@ -191,8 +194,11 @@ export default function AdminPage() {
   const tabs = [['health', 'Health'], ['sources', 'Sources'], ['curation', 'Add a listing'], ['queue', 'Review queue'], ['support', 'Support']];
   return (
     <div className="stack">
-      <h1 className="page-title">Admin</h1>
-      <div className="pill-row" role="tablist">{tabs.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className="pill" onClick={() => setTab(k)}>{l}</button>)}</div>
+      <header>
+        <h1 className="page-title">Admin</h1>
+        <p className="muted">Health, sources, curation and review. Every action here is logged.</p>
+      </header>
+      <div className="pill-row" role="tablist">{tabs.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className="choice-chip" onClick={() => setTab(k)}>{l}</button>)}</div>
       <div role="tabpanel">{tab === 'health' ? <Health /> : tab === 'sources' ? <Sources /> : tab === 'curation' ? <Curation /> : tab === 'support' ? <Support /> : <ReviewQueue />}</div>
     </div>
   );
