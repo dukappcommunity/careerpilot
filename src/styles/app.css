@@ -848,3 +848,25 @@
 .rq-facts dd { text-align: left; }
 .rq-facts > div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px; }
 .rq-decide { position: sticky; bottom: calc(-1 * var(--s6)); margin: 0 calc(-1 * var(--s6)) calc(-1 * var(--s6)); padding: var(--s4) var(--s6) var(--s5); background: var(--surface); }
+
+/* Right panel */
+.context-panel { gap: var(--s3); }
+.cp-card { display: flex; flex-direction: column; gap: var(--s3); padding: var(--s4); border-radius: var(--r-card); background: var(--surface); border: 1px solid var(--line); }
+.cp-me { flex-direction: row; align-items: center; }
+.cp-me__name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-me__head { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-h { font-size: 15px; font-weight: 600; }
+.cp-strength { display: flex; align-items: center; gap: var(--s3); }
+.cp-strength .ring { --size: 72px; }
+.cp-steps { display: flex; flex-direction: column; gap: 4px; }
+.cp-step { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: var(--bg); color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 500; transition: background 0.15s; }
+.cp-step:hover { background: var(--rail); }
+.cp-step svg { flex: none; color: var(--ink-2); }
+.cp-step__n { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); color: var(--bg); font-size: 11px; font-weight: 700; }
+.cp-year { width: auto; min-height: 32px; padding: 2px 28px 2px 12px; border-radius: 999px; font-size: 13px; }
+.cp-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.cp-stats > div { display: flex; flex-direction: column; padding: 8px 10px; border-radius: 12px; background: var(--bg); }
+.cp-stats strong { font-size: 20px; }
+.cp-stats .hint { font-size: 11px; }
+.cp-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: var(--s3); border-radius: 12px; background: var(--bg); }
+.cp-empty__icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--surface); color: var(--ink-2); }
