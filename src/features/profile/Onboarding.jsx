@@ -109,7 +109,7 @@ export default function Onboarding() {
 
       {step === 'preferences' && (
         <Step title="What are you looking for?" intro="Only listings that fit these are matched. Everything here can be changed later in Settings.">
-          <PreferencesForm onSaved={next} />
+          <PreferencesForm onSaved={next} submitLabel="Save and continue" />
         </Step>
       )}
 
