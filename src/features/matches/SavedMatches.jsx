@@ -19,26 +19,31 @@ export default function SavedMatches() {
   const { data: fx } = useRates();
   return (
     <div className="stack">
-      <h1 className="page-title">Saved</h1>
-      <div className="pill-row" role="tablist">
-        {[['job', 'Jobs'], ['scholarship', 'Scholarships']].map(([k, l]) => <button key={k} role="tab" aria-selected={type === k} className="pill" onClick={() => setType(k)}>{l}</button>)}
-      </div>
-      <div className="grid-3">
+      <header className="spread" style={{ alignItems: 'flex-end' }}>
+        <div>
+          <h1 className="page-title">Saved</h1>
+          <p className="muted">{isLoading ? 'Loading…' : `${data?.length ?? 0} saved ${type === 'job' ? 'job' : 'scholarship'}${data?.length === 1 ? '' : 's'}. Bookmark any card to keep it here.`}</p>
+        </div>
+        <div className="segmented" role="group" aria-label="Type">
+          {[['job', 'Jobs'], ['scholarship', 'Scholarships']].map(([k, l]) => <button key={k} type="button" aria-pressed={type === k} onClick={() => setType(k)}>{l}</button>)}
+        </div>
+      </header>
+      <div className="grid-2">
         {isLoading ? <CardSkeleton count={3} /> : data.map((m) => (
           <OpportunityCard key={m.id} o={m.opportunity} score={m.score} reasons={m.reasons} matchState={m.state} onPrefetch={prefetch} rates={fx?.rates} currency={user?.currency}
             onBookmark={() => setState.mutate({ matchId: m.id, state: 'seen' })} />
         ))}
       </div>
       {!!removed?.length && (
-        <section className="stack-sm" aria-labelledby="removed-h">
-          <h2 id="removed-h" className="card-title">Expired</h2>
-          <p className="small muted">These listings passed their deadline and were removed after 5 days. Your saved copy is kept.</p>
+        <section className="dash-card" aria-labelledby="removed-h">
+          <div><h2 id="removed-h" className="pf-card__title">Expired <span className="doc-count">{removed.length}</span></h2>
+          <p className="hint">These listings passed their deadline and are no longer listed. Your saved copy is kept.</p></div>
           <ul className="list-plain stack-sm">
             {removed.map((m) => {
               const o = m.opportunity_snapshot;
               return (
-                <li key={m.id} className="list-row" style={{ gridTemplateColumns: 'minmax(0, 1fr) auto' }}>
-                  <div><strong>{o.title}</strong> <span className="muted">· {o.organization}</span><div className="small muted">Deadline was {fmtDate(o.deadline, user?.time_zone)}</div></div>
+                <li key={m.id} className="ad-reply" style={{ alignItems: 'center' }}>
+                  <div style={{ minWidth: 0, flex: 1 }}><strong>{o.title}</strong> <span className="muted">· {o.organization}</span><div className="hint">Deadline was {fmtDate(o.deadline, user?.time_zone)}</div></div>
                   <button className="btn btn-sm" onClick={() => setState.mutate({ matchId: m.id, state: 'seen' })}>Remove</button>
                 </li>
               );

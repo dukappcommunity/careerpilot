@@ -1,12 +1,12 @@
 // Compare up to 3 jobs or scholarships side by side.
 import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router';
-import { Columns3 } from 'lucide-react';
+import { Columns3, X } from 'lucide-react';
 import { supabase, unwrap } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
 import { EmptyState, LineSkeleton, ScoreBadge } from '@/components/ui';
 import { eligibilityText } from '@/components/KeyFacts';
-import { CATEGORY_LABEL, LEVEL_LABEL, REMOTE_LABEL, countryName, deadlineLabel, payLabel } from '@/lib/format';
+import { CATEGORY_LABEL, LEVEL_LABEL, REMOTE_LABEL, countryName, deadlineLabel, initials, payLabel } from '@/lib/format';
 
 export default function ComparePage() {
   const [params, setParams] = useSearchParams();
@@ -39,19 +39,27 @@ export default function ComparePage() {
     ['Deadline', (o) => deadlineLabel(o.deadline).text],
     ['Pay / funding', (o) => (o.type === 'job' ? payLabel(o)?.base ?? 'Not listed' : o.funding_type === 'full' ? 'Fully funded' : o.funding_type === 'partial' ? 'Partially funded' : 'Not stated')],
     ['Where', (o) => (o.type === 'job' ? REMOTE_LABEL[o.remote_type] ?? '–' : countryName(o.host_country) ?? '–')],
-    ['Level', (o) => (o.type === 'job' ? o.seniority ?? '–' : (o.degree_levels ?? []).map((l) => LEVEL_LABEL[l]).join(', '))],
+    ['Level', (o) => (o.type === 'job' ? (o.seniority ? o.seniority[0].toUpperCase() + o.seniority.slice(1) : '–') : (o.degree_levels ?? []).map((l) => LEVEL_LABEL[l]).join(', '))],
     ['Eligibility', (o) => eligibilityText(o)],
     ['Skills / fields', (o) => (o.type === 'job' ? o.skills : o.fields_of_study)?.slice(0, 6).join(', ') || '–'],
   ];
   return (
     <div className="stack">
-      <h1 className="page-title">Compare</h1>
-      <div style={{ overflowX: 'auto' }}>
-        <table className="table" style={{ minWidth: 640 }}>
+      <header>
+        <h1 className="page-title">Compare</h1>
+        <p className="muted">{data.length} of 3 side by side. Add more from any listing with “Compare”.</p>
+      </header>
+      <div className="dash-card cmp-wrap">
+        <table className="cmp">
           <thead>
             <tr><th scope="col"><span className="sr-only">Attribute</span></th>{data.map((o) => (
-              <th key={o.id} scope="col"><Link className="link" to={`/app/opportunities/${o.id}`}>{o.title}</Link>
-                <button className="btn btn-ghost btn-sm" onClick={() => setParams({ ids: ids.filter((x) => x !== o.id).join(',') })} aria-label={`Remove ${o.title}`}>Remove</button></th>
+              <th key={o.id} scope="col">
+                <div className={`cmp-head cat-${o.category}`}>
+                  <span className="cmp-head__logo" aria-hidden="true">{initials(o.organization)}</span>
+                  <Link className="cmp-head__title" to={`/app/opportunities/${o.id}`}>{o.title}</Link>
+                  <button className="btn btn-ghost icon-btn btn-sm cmp-head__x" onClick={() => setParams({ ids: ids.filter((x) => x !== o.id).join(',') })} aria-label={`Remove ${o.title}`}><X size={14} /></button>
+                </div>
+              </th>
             ))}</tr>
           </thead>
           <tbody>{rows.map(([label, fn]) => <tr key={label}><th scope="row">{label}</th>{data.map((o) => <td key={o.id}>{fn(o)}</td>)}</tr>)}</tbody>

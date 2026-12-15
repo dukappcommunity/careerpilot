@@ -1,7 +1,7 @@
 // Every automated action with its approval record: who, when, what was sent, to where. Exportable.
 import { useMemo, useRef } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { Download, History } from 'lucide-react';
+import { Bot, Download, FileText, History, LifeBuoy, Lock, Mail, Send, Workflow } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useAuditLog } from '@/hooks/useDashboard';
 import { EmptyState, LineSkeleton } from '@/components/ui';
@@ -14,6 +14,9 @@ const LABEL = {
   'draft.created': 'Draft created', 'account.exported': 'Data exported', 'auth.two_step_verified': 'Signed in (email code)', 'automation.paused': 'Automation paused', 'automation.resumed': 'Automation resumed',
   'support.access_granted': 'You gave support access to your documents', 'support.access_revoked': 'You revoked support access', 'support.documents_viewed': 'Support viewed your documents (with your access)',
 };
+
+const ICON = [[/^application\.(submitted|approved|confirmed)/, Send, 'mint'], [/failed/, History, 'pink'], [/^application/, FileText, 'sky'], [/^email/, Mail, 'lavender'], [/^(auth|account)/, Lock, 'slate'], [/^automation/, Workflow, 'peach'], [/^support/, LifeBuoy, 'peach'], [/^(resume|draft)/, Bot, 'lavender']];
+const iconFor = (action) => ICON.find(([re]) => re.test(action)) ?? [null, History, 'slate'];
 
 function detail(e) {
   const d = e.details ?? {};
@@ -45,18 +48,29 @@ export default function ActivityLog() {
 
   return (
     <div className="stack">
-      <div className="spread"><h1 className="page-title">Activity log</h1><button className="btn btn-sm" onClick={exportJson} disabled={!rows.length}><Download size={16} /> Export</button></div>
-      <p className="muted small">Append-only record of what CareerPilot did for you and every approval.</p>
+      <header className="spread" style={{ alignItems: 'flex-end' }}>
+        <div>
+          <h1 className="page-title">Activity log</h1>
+          <p className="muted">A permanent record of everything CareerPilot did for you, and every approval. Entries can't be edited or deleted.</p>
+        </div>
+        <button className="btn btn-sm" onClick={exportJson} disabled={!rows.length}><Download size={16} /> Export</button>
+      </header>
       {q.isLoading && <LineSkeleton lines={8} />}
       {!q.isLoading && !rows.length && <EmptyState icon={History} title="Nothing yet">Actions such as approvals, sent applications and mailbox connections appear here.</EmptyState>}
-      <div ref={parent} style={{ height: '70vh', overflow: 'auto' }}>
+      <div ref={parent} className={rows.length ? 'dash-card act-list' : undefined} style={{ maxHeight: '70vh', overflow: 'auto' }}>
         <ol className="list-plain" style={{ height: v.getTotalSize(), position: 'relative' }}>
           {v.getVirtualItems().map((item) => {
             const e = rows[item.index];
             return (
-              <li key={e.id} data-index={item.index} ref={v.measureElement} style={{ position: 'absolute', top: 0, left: 0, right: 0, transform: `translateY(${item.start}px)`, padding: '10px 4px', borderBottom: '1px solid var(--line)' }}>
-                <div className="spread"><strong>{LABEL[e.action] ?? e.action}</strong><span className="small muted">{fmtDateTime(e.created_at, user?.time_zone)} · {e.actor}</span></div>
-                {detail(e) && <div className="small muted" style={{ overflowWrap: 'anywhere' }}>{detail(e)}</div>}
+              <li key={e.id} data-index={item.index} ref={v.measureElement} className="act-item" style={{ position: 'absolute', top: 0, left: 0, right: 0, transform: `translateY(${item.start}px)` }}>
+                {(() => { const [, Icon, tone] = iconFor(e.action); return <span className="act-item__icon" style={{ background: `var(--${tone})` }} aria-hidden="true"><Icon size={15} /></span>; })()}
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <div className="spread" style={{ alignItems: 'baseline' }}><strong className="act-item__title">{LABEL[e.action] ?? e.action}</strong><span className="hint">{fmtDateTime(e.created_at, user?.time_zone)}</span></div>
+                  <div className="row" style={{ gap: 6 }}>
+                    <span className="app-chip">{e.actor === 'user' ? 'You' : e.actor === 'system' ? 'CareerPilot' : e.actor}</span>
+                    {detail(e) && <span className="hint" style={{ overflowWrap: 'anywhere' }}>{detail(e)}</span>}
+                  </div>
+                </div>
               </li>
             );
           })}
