@@ -1,7 +1,7 @@
 // Onboarding: consent -> upload resume -> review parsed profile -> portfolio links -> preferences -> notifications -> automation level.
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { ArrowLeft, Check, Eye, Gauge, KeyRound, PauseCircle, ShieldCheck, Workflow } from 'lucide-react';
+import { ArrowLeft, Bot, Building2, Check, Eye, Gauge, KeyRound, Mail, PauseCircle, ShieldCheck, Sparkles, Workflow } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useConsents, useSetConsent, useUpdateUser } from '@/hooks/useProfile';
 import { ResumeDropzone } from './DocumentsPanel';
@@ -123,16 +123,33 @@ export default function Onboarding() {
 
       {step === 'consent' && (
         <Step title="Before we start" intro="Choose what CareerPilot may do with your information. You can change these at any time in Settings.">
-          {['matching', 'ai_drafting'].map((p) => (
-            <label key={p} className="choice-card">
-              <input type="checkbox" checked={consents?.[p] ?? false} onChange={(e) => setConsent.mutate({ purpose: p, granted: e.target.checked })} />
-              <span><strong>{CONSENT_TEXT[p].title}</strong><br /><span className="small muted">{CONSENT_TEXT[p].body}</span></span>
-            </label>
-          ))}
-          <p className="small muted">Email access and sharing with employers are asked for separately, only when you connect a mailbox or approve an application.</p>
-          <div className="wizard-actions">
+          <div className="stack-sm">
+            {[['matching', Sparkles, 'mint', true], ['ai_drafting', Bot, 'lavender', false]].map(([p, Icon, tone, required]) => {
+              const on = consents?.[p] ?? false;
+              return (
+                <label key={p} className="consent-card" data-on={on}>
+                  <span className="consent-card__icon" style={{ background: `var(--${tone})` }} aria-hidden="true"><Icon size={20} /></span>
+                  <span className="consent-card__text">
+                    <span className="consent-card__head"><strong className="consent-card__title">{CONSENT_TEXT[p].title}</strong><span className={`consent-badge consent-badge--${required ? 'req' : 'opt'}`}>{required ? 'Required' : 'Optional'}</span></span>
+                    <span className="hint">{CONSENT_TEXT[p].body}</span>
+                    {p === 'ai_drafting' && !on && <span className="hint consent-card__note">Off: you fill in your profile yourself, and drafts use templates.</span>}
+                  </span>
+                  <input type="checkbox" role="switch" className="consent-switch" checked={on} onChange={(e) => setConsent.mutate({ purpose: p, granted: e.target.checked })} />
+                </label>
+              );
+            })}
+          </div>
+          <section className="consent-later" aria-labelledby="later-h">
+            <h2 id="later-h" className="pf-card__title">Asked later, only when needed</h2>
+            <ul>
+              <li><span className="pf-group__icon" style={{ background: 'var(--sky)' }} aria-hidden="true"><Mail size={16} /></span><span><strong>{CONSENT_TEXT.email_access.title}</strong><span className="hint" style={{ display: 'block' }}>Only when you connect Gmail or Outlook.</span></span></li>
+              <li><span className="pf-group__icon" style={{ background: 'var(--peach)' }} aria-hidden="true"><Building2 size={16} /></span><span><strong>{CONSENT_TEXT.employer_sharing.title}</strong><span className="hint" style={{ display: 'block' }}>Only when you approve an application, and only what you approve.</span></span></li>
+            </ul>
+            <p className="hint consent-privacy"><ShieldCheck size={14} aria-hidden="true" /><span>Read exactly how we handle your data in our <a className="link" href="/privacy" target="_blank" rel="noopener noreferrer">privacy policy</a>.</span></p>
+          </section>
+          <div className="pe-bar">
+            <div className="pe-bar__progress"><span className="small">{consents?.matching ? 'All set. You can change these later in Settings.' : 'Turn on matching to continue: it compares your profile with listings.'}</span></div>
             <button className="btn btn-primary" onClick={next} disabled={!consents?.matching}>Continue</button>
-            {!consents?.matching && <p className="hint">Matching needs your permission to compare your profile with listings.</p>}
           </div>
         </Step>
       )}
