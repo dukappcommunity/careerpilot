@@ -77,7 +77,7 @@ export async function resolve(pathname, { db, siteUrl, search = '' }) {
     const o = await db.listingBySlug(key);
     // Listing URLs end in a 5-character id. One that is no longer active (expired, or no longer listed at its source)
     // answers 410 Gone so search engines drop it; anything else is a plain 404.
-    if (!o && /-[a-z0-9]{5}$/.test(key)) return gonePage({ slug: key, title: null }, type, siteUrl);
+    if (!o && /-[a-z0-9]{5}$/.test(key)) return gonePage({ slug: key, title: null }, type, siteUrl, db);
     if (!o || o.type !== type) return notFound(base);
     const closed = o.status === 'closed' || (o.deadline && new Date(o.deadline) < new Date());
     if (closed && o.closed_at && Date.now() - new Date(o.closed_at) > 30 * DAY) return { ...(await notFound(base)), status: 410 };
@@ -107,9 +107,11 @@ export async function resolve(pathname, { db, siteUrl, search = '' }) {
 }
 
 /** Listing removed after its deadline + 5 days: 410 Gone (search engines drop it) with links to open listings. */
-function gonePage(g, type, siteUrl) {
+async function gonePage(g, type, siteUrl, db) {
+  // A few open listings of the same kind, so the page always offers a next step.
+  const open = db ? await db.listings({ type, limit: 3 }).catch(() => []) : [];
   return {
-    page: 'gone', status: 410, cache: 'edge', data: { title: g.title, type },
+    page: 'gone', status: 410, cache: 'edge', data: { title: g.title, type, open },
     head: head({ title: g.title ? `${g.title} (closed)` : 'Listing no longer available', description: 'This listing has closed and been removed. Browse open listings instead.', path: `/${type === 'job' ? 'jobs' : 'scholarships'}/${g.slug}`, siteUrl, noindex: true }),
   };
 }

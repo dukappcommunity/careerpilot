@@ -55,6 +55,7 @@ describe('public routing', () => {
     expect(r.status).toBe(410);
     expect(r.head).toContain('noindex');
     expect(renderToString(<PublicApp page={r.page} data={r.data} />)).toContain('This listing has closed');
+    expect(renderToString(<PublicApp page={r.page} data={r.data} />)).toContain('you can apply to now');
     expect((await resolve('/jobs/about', { db: fakeDb(), siteUrl: '' })).status).toBe(404);
   });
   it('thin pages are noindex', async () => {

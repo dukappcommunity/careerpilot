@@ -1,6 +1,6 @@
 // Public pages: the home page (live list of open jobs, edge-rendered) and the prerendered how it works, FAQ, about,
 // editorial policy, privacy, terms and guides pages.
-import { ArrowRight, BadgeCheck, BookOpen, Briefcase, CalendarCheck, ExternalLink, GraduationCap, Mail, Search, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowRight, BadgeCheck, BookOpen, Briefcase, CalendarCheck, CalendarX, ExternalLink, GraduationCap, Home, Mail, Search, ShieldCheck, Sparkles } from 'lucide-react';
 import MiniMarkdown from '../MiniMarkdown';
 import PublicLayout from '../PublicLayout';
 import { Pager, PublicCard } from './ListingPages';
@@ -234,20 +234,43 @@ export function GuidePage({ data }) {
 export function NotFoundPage() {
   return (
     <PublicLayout>
-      <div className="empty"><h1 className="page-title">Page not found</h1><p className="muted">The listing may have closed or moved.</p><div className="row"><a className="btn btn-primary" href="/jobs">Remote jobs</a><a className="btn" href="/scholarships">Scholarships</a></div></div>
+      <section className="pub-404">
+        <p className="pub-404__code" aria-hidden="true">404</p>
+        <h1 className="pub-title">We couldn&apos;t find that page</h1>
+        <p className="pub-lead">The link may be old, or the listing may have closed or moved. Try a search, or start from one of these.</p>
+        <form action="/" method="get" role="search" className="pub-search">
+          <label className="sr-only" htmlFor="nf-q">Search jobs</label>
+          <Search size={18} aria-hidden="true" />
+          <input id="nf-q" name="q" placeholder="Title, skill or company" />
+          <button className="btn btn-primary">Search</button>
+        </form>
+        <ul className="pub-404__links">
+          {[[Briefcase, 'Remote jobs', 'Open roles from official job boards', '/jobs', 'sky'], [GraduationCap, 'Scholarships', 'Funded places, checked daily', '/scholarships', 'pink'], [BookOpen, 'Guides', 'Practical, sourced advice', '/guides', 'mint'], [Home, 'Home', 'Back to the start', '/', 'slate']].map(([Icon, t, d, href, tone]) => (
+            <li key={href}><a href={href}><span className="pub-404__icon" style={{ background: `var(--${tone})` }} aria-hidden="true"><Icon size={18} /></span><span><strong>{t}</strong><span>{d}</span></span><ArrowRight size={16} aria-hidden="true" /></a></li>
+          ))}
+        </ul>
+      </section>
     </PublicLayout>
   );
 }
 
 export function GonePage({ data }) {
   const base = data.type === 'job' ? '/jobs' : '/scholarships';
+  const open = data.open ?? [];
   return (
     <PublicLayout>
-      <div className="empty">
-        <h1 className="page-title">This listing has closed</h1>
-        <p className="muted">{data.title ? `"${data.title}" is` : 'This opportunity is'} no longer available on its original site, or its deadline has passed.</p>
+      <section className="pub-gone">
+        <span className="pub-gone__icon" aria-hidden="true"><CalendarX size={26} /></span>
+        <h1 className="pub-title">This listing has closed</h1>
+        <p className="pub-lead">{data.title ? `"${data.title}" is` : 'This opportunity is'} no longer available on its original site, or its deadline has passed. Nothing you saved in CareerPilot is lost.</p>
         <div className="row"><a className="btn btn-primary" href={base}>{data.type === 'job' ? 'Open remote jobs' : 'Open scholarships'}</a><a className="btn" href="/signup">Get matched to new listings</a></div>
-      </div>
+      </section>
+      {open.length > 0 && (
+        <section aria-labelledby="open-h" style={{ marginTop: 32 }}>
+          <h2 id="open-h" className="pub-h2">{data.type === 'job' ? 'Open remote jobs' : 'Open scholarships'} you can apply to now</h2>
+          <div className="grid-3">{open.map((o) => <PublicCard key={o.id} o={o} />)}</div>
+        </section>
+      )}
     </PublicLayout>
   );
 }

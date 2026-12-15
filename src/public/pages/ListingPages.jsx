@@ -1,5 +1,5 @@
 // Public listing pages (edge-rendered): index, category / country / level pages and one page per listing.
-import { CalendarClock, Check, ExternalLink, Search, Globe2, ShieldCheck, Sparkles, Wallet } from 'lucide-react';
+import { CalendarClock, CalendarX, Check, ExternalLink, Search, Globe2, ShieldCheck, Sparkles, Wallet } from 'lucide-react';
 import KeyFacts, { eligibilityText } from '@/components/KeyFacts';
 import { CATEGORY_LABEL, EMPLOYMENT_LABEL, LEVEL_LABEL, REMOTE_LABEL, countryName, deadlineLabel, fmtDate, initials, payLabel } from '@/lib/format';
 import PublicLayout from '../PublicLayout';
@@ -101,7 +101,11 @@ export function ListingPage({ data }) {
   return (
     <PublicLayout crumbs={crumbs}>
       {closed && (
-        <div className="notice notice-danger" role="status" style={{ marginBottom: 16 }}><strong>Closed.</strong>&nbsp;This listing no longer accepts applications. Similar open listings are below.</div>
+        <div className="pl-closed" role="status">
+          <CalendarX size={20} aria-hidden="true" />
+          <div style={{ minWidth: 0, flex: 1 }}><strong>Closed.</strong> This listing no longer accepts applications. The details stay here for reference; similar open listings are below.</div>
+          <a className="btn btn-sm" href={o.type === 'job' ? '/jobs' : '/scholarships'}>See open listings</a>
+        </div>
       )}
       <header className={`pl-hero cat-${o.category}`}>
         <span className="pl-hero__logo" aria-hidden="true">{initials(o.organization)}</span>
@@ -110,7 +114,7 @@ export function ListingPage({ data }) {
           <h1 className="pl-hero__title">{o.title}</h1>
           <p className="pl-hero__org">{o.organization}</p>
           <ul className="pl-hero__meta">
-            <li><CalendarClock size={14} aria-hidden="true" /> {dl.text}</li>
+            {closed ? <li className="pl-hero__closed">Closed</li> : <li><CalendarClock size={14} aria-hidden="true" /> {dl.text}</li>}
             {pay && <li><Wallet size={14} aria-hidden="true" /> {pay}</li>}
             {where && <li><Globe2 size={14} aria-hidden="true" /> {where}</li>}
             {o.type === 'job' && o.employment_type && <li>{EMPLOYMENT_LABEL[o.employment_type]}</li>}
@@ -141,8 +145,17 @@ export function ListingPage({ data }) {
           <div className="pl-card pl-apply">
             <div className="pl-apply__row"><span className="muted small">Deadline</span><strong>{o.deadline ? fmtDate(o.deadline, 'UTC', 'd MMM yyyy') : 'Not stated'}</strong></div>
             {pay && <div className="pl-apply__row"><span className="muted small">{o.type === 'job' ? 'Pay' : 'Funding'}</span><strong>{pay}</strong></div>}
-            {!closed && apply && <a className="btn btn-primary pl-apply__btn" href={apply} rel="noopener noreferrer nofollow" target="_blank">Apply on the official site <ExternalLink size={15} aria-hidden="true" /></a>}
-            <a className="btn pl-apply__btn" href="/signup">See how well you match</a>
+            {closed ? (
+              <>
+                <p className="pl-apply__closed"><CalendarX size={16} aria-hidden="true" /> Applications are closed</p>
+                <a className="btn btn-primary pl-apply__btn" href={o.type === 'job' ? '/jobs' : '/scholarships'}>See open listings</a>
+              </>
+            ) : (
+              <>
+                {apply && <a className="btn btn-primary pl-apply__btn" href={apply} rel="noopener noreferrer nofollow" target="_blank">Apply on the official site <ExternalLink size={15} aria-hidden="true" /></a>}
+                <a className="btn pl-apply__btn" href="/signup">See how well you match</a>
+              </>
+            )}
             <p className="pl-apply__note"><ShieldCheck size={14} aria-hidden="true" /> Free. We never apply or email for you without your approval.</p>
           </div>
           <div className="pl-card pl-promo">

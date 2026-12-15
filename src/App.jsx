@@ -139,7 +139,7 @@ export default function App() {
           <Route element={<RequireAdmin />}>
             <Route path="admin" element={<Page><AdminPage /></Page>} />
           </Route>
-          <Route path="*" element={<div className="empty card"><h1 className="page-title">Page not found</h1><a className="btn btn-primary" href="/app">Go home</a></div>} />
+          <Route path="*" element={<div className="dash-card page-error"><span className="page-error__icon" aria-hidden="true">?</span><h1 className="gd-h">We couldn&apos;t find that page</h1><p className="hint">The link may be old, or the item may have been removed.</p><div className="row"><a className="btn btn-primary" href="/app">Go home</a><a className="btn" href="/app/jobs">Find jobs</a></div></div>} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/app" replace />} />
