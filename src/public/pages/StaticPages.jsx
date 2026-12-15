@@ -1,6 +1,6 @@
 // Public pages: the home page (live list of open jobs, edge-rendered) and the prerendered how it works, FAQ, about,
 // editorial policy, privacy, terms and guides pages.
-import { ArrowRight, BadgeCheck, BookOpen, Briefcase, CalendarCheck, CalendarX, ExternalLink, GraduationCap, Home, Mail, Search, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowRight, BadgeCheck, BookOpen, Briefcase, CalendarCheck, CalendarX, Check, ExternalLink, FileText, GraduationCap, Home, Mail, Route, Search, Send, ShieldCheck, Sparkles } from 'lucide-react';
 import MiniMarkdown from '../MiniMarkdown';
 import PublicLayout from '../PublicLayout';
 import { Pager, PublicCard } from './ListingPages';
@@ -83,17 +83,95 @@ function Prose({ title, updated, children }) {
   );
 }
 
+const HOW_STEPS = [
+  [FileText, 'you', 'Build your profile', 'Upload your resume (PDF or DOCX). We read it and you confirm every section. Add portfolio links and what you are looking for.'],
+  [CalendarCheck, 'us', 'We collect listings daily', 'From approved sources only. Duplicates and expired listings are removed, and anything suspicious is flagged.'],
+  [Sparkles, 'us', 'We score every listing for you', 'Each match shows a score, the top reasons it fits, and any gaps you could close.'],
+  [Route, 'us', 'We pick the best way to apply', 'An approved apply API, an email from your own mailbox, or a step-by-step guide for the organisation’s site.'],
+  [ShieldCheck, 'you', 'You review and approve', 'You see the exact content before anything is sent. Every action is logged, and you can export it.'],
+];
+const HOW_ROUTES = [
+  [Send, 'Apply API', 'Where an employer has authorised it, we submit the form for you after you approve the exact answers and files.', 'sky'],
+  [Mail, 'Your own email', 'Applications go from your Gmail or Outlook, so replies come straight to you. No mailbox connected? You get a ready-to-send copy.', 'mint'],
+  [Route, 'Guided application', 'For sites we cannot submit to, every answer and file is prepared, with a checklist you finish in minutes.', 'lavender'],
+];
+const HOW_CONTROL = [
+  'See every field, file and line of text before it is sent',
+  'Each approval covers that exact content only',
+  'One switch pauses all automation',
+  'Daily limits: at most 20 a day and 3 per employer a week',
+  'Sensitive questions are never filled in for you',
+  'Export or delete everything at any time',
+];
+
 export const HowItWorksPage = () => (
-  <Prose title="How CareerPilot works" updated="14 December 2026">
-    <p>CareerPilot helps you find remote jobs and funded scholarships and apply to them, with you in control of every submission.</p>
-    <ol>
-      <li><strong>Build your profile.</strong> Upload your resume (PDF or DOCX); we read it and you confirm every section. Add portfolio links and preferences.</li>
-      <li><strong>We collect listings daily</strong> from approved sources only, remove duplicates and expired listings, and flag anything suspicious.</li>
-      <li><strong>We score every listing for you</strong> and explain the top reasons and any gaps.</li>
-      <li><strong>We pick the best way to apply:</strong> an approved apply API, an email from your own mailbox, or a step-by-step guide for the organisation's site.</li>
-      <li><strong>You review and approve</strong> the exact content before anything is sent. Every action is logged and exportable.</li>
-    </ol>
-  </Prose>
+  <PublicLayout crumbs={[['Home', '/'], ['How it works', '/how-it-works']]}>
+    <section className="pub-hero">
+      <p className="pub-eyebrow">How it works</p>
+      <h1 className="pub-title pub-title--xl">From your profile to approved applications</h1>
+      <p className="pub-lead">CareerPilot helps you find remote jobs and funded scholarships and apply to them, with you in control of every submission.</p>
+      <div className="row"><a className="btn btn-primary" href="/signup">Get started free</a><a className="btn" href="/jobs">Browse remote jobs</a></div>
+    </section>
+
+    <section aria-labelledby="steps-h" className="hw-section">
+      <h2 id="steps-h" className="pub-h2">Five steps</h2>
+      <ol className="hw-steps">
+        {HOW_STEPS.map(([Icon, who, title, body], i) => (
+          <li key={title} className="hw-step">
+            <span className="hw-step__num" aria-hidden="true">{i + 1}</span>
+            <div className="hw-step__card">
+              <div className="hw-step__top">
+                <span className="hw-step__icon" aria-hidden="true"><Icon size={18} /></span>
+                <span className={`hw-who hw-who--${who}`}>{who === 'you' ? 'You' : 'CareerPilot'}</span>
+              </div>
+              <h3 className="hw-step__title">{title}</h3>
+              <p>{body}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section aria-labelledby="routes-h" className="hw-section">
+      <h2 id="routes-h" className="pub-h2">Three ways to apply</h2>
+      <ul className="hw-routes">
+        {HOW_ROUTES.map(([Icon, title, body, tone]) => (
+          <li key={title} className="hw-route" style={{ background: `var(--${tone})` }}>
+            <span className="hw-route__icon" aria-hidden="true"><Icon size={20} /></span>
+            <h3 className="hw-step__title">{title}</h3>
+            <p>{body}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="control-h" className="hw-control">
+      <div>
+        <h2 id="control-h" className="pub-cta__h">You stay in control</h2>
+        <p>By default, every application waits for your approval. If you choose to, you can set narrow standing rules, and those still stay within these limits.</p>
+      </div>
+      <ul>{HOW_CONTROL.map((c) => <li key={c}><Check size={16} aria-hidden="true" /> {c}</li>)}</ul>
+    </section>
+
+    <section aria-labelledby="src-h" className="hw-section hw-two">
+      <div className="pl-card">
+        <h2 id="src-h" className="hw-step__title">Where listings come from</h2>
+        <p>Official job-board APIs (such as Greenhouse and Lever), public feeds such as Remotive, and official scholarship pages added by our editors. Each source has a recorded terms review. We never scrape sites that forbid it.</p>
+        <a className="link" href="/editorial-policy">How we find and verify listings</a>
+      </div>
+      <div className="pl-card">
+        <h2 className="hw-step__title">Common questions</h2>
+        <ul className="hw-faq">{FAQ.slice(0, 3).map(([q]) => <li key={q}><a href="/faq">{q}</a></li>)}</ul>
+        <a className="link" href="/faq">All questions</a>
+      </div>
+    </section>
+
+    <section className="pub-cta">
+      <h2 className="pub-cta__h">Ready when you are</h2>
+      <p>Browse without an account, or create a free profile to get matches explained and applications prepared.</p>
+      <a className="btn pub-cta__btn" href="/signup">Create your free profile</a>
+    </section>
+  </PublicLayout>
 );
 
 export const FaqPage = () => (
