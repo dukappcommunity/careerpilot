@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from '@/lib/toast';
-import { ArrowLeft, Check, Download, ExternalLink, Upload, UserRound, Sparkles } from 'lucide-react';
+import { ArrowLeft, Check, CircleAlert, Clock, Download, ExternalLink, FileText, Upload, UserRound, Sparkles } from 'lucide-react';
 import { buildGuidedSteps, documentChecklist } from '@core/guided.js';
 import { wordCount } from '@core/text.js';
 import { supabase, signedUrl, unwrap } from '@/lib/supabase';
@@ -11,7 +11,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useApplication, useDraft, useSaveOverrides, useSetApplicationStatus } from '@/hooks/useApplications';
 import { useDocuments, useReferees, useUploadDocument } from '@/hooks/useProfile';
 import { CopyButton, DeadlineChip, ErrorState, LineSkeleton, ScoreBadge } from '@/components/ui';
-import { fmtDate } from '@/lib/format';
+import { fmtDate, initials } from '@/lib/format';
 import TailoredResume from './TailoredResume';
 
 function Referees({ app }) {
@@ -32,8 +32,8 @@ function Referees({ app }) {
   // Drafted request the user sends from their own email app (nothing is sent by CareerPilot).
   const mailto = (r) => `mailto:${encodeURIComponent(r.email)}?subject=${encodeURIComponent(`Recommendation letter request: ${o.title}`)}&body=${encodeURIComponent(`Dear ${r.name},\n\nI am applying for ${o.title} (${o.organization})${o.deadline ? `, which closes on ${fmtDate(o.deadline, user?.time_zone)}` : ''}. Would you be willing to write a recommendation letter for me?\n\nI can send you my CV and any details you need.\n\nThank you,\n${user?.full_name ?? ''}`)}`;
   return (
-    <section className="card stack-sm" aria-labelledby="ref-h">
-      <h2 id="ref-h" className="row" style={{ fontSize: 17 }}><UserRound size={18} /> Recommendation letters</h2>
+    <section className="dash-card" aria-labelledby="ref-h">
+      <h2 id="ref-h" className="row" style={{ fontSize: 16, gap: 8 }}><UserRound size={18} aria-hidden="true" /> Recommendation letters</h2>
       <table className="table">
         <thead><tr><th>Referee</th><th>Requested</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr></thead>
         <tbody>
@@ -77,12 +77,12 @@ function EssayHelper({ app }) {
   const [result, setResult] = useState(null);
   const o = app.opportunity;
   return (
-    <section className="card stack-sm" aria-labelledby="essay-h">
-      <h2 id="essay-h" className="row" style={{ fontSize: 17 }}><Sparkles size={18} /> Motivation letter / personal statement</h2>
+    <section className="dash-card" aria-labelledby="essay-h">
+      <h2 id="essay-h" className="row" style={{ fontSize: 16, gap: 8 }}><Sparkles size={18} aria-hidden="true" /> Motivation letter / personal statement</h2>
       <p className="small">{o.ai_essay_policy ? <>Programme rule: <strong>{o.ai_essay_policy}</strong></> : 'Many programmes forbid AI-written essays. We give you an outline and feedback from your real background, not a finished essay.'}</p>
       <textarea className="textarea" aria-label="Your draft (optional)" placeholder="Paste your own draft for feedback (optional)" value={text} onChange={(e) => setText(e.target.value)} />
       <div className="row"><button className="btn btn-sm" disabled={draft.isPending} onClick={async () => setResult((await draft.mutateAsync({ application_id: app.id, kind: 'essay_feedback', field_key: 'essay_outline', user_draft: text || undefined })).draft)}>{draft.isPending ? 'Working…' : 'Get outline and feedback'}</button><span className="hint">{wordCount(text)} words</span></div>
-      {result && <pre className="card" style={{ whiteSpace: 'pre-wrap', font: 'inherit' }}>{result.body}</pre>}
+      {result && <pre className="gd-answer">{result.body}</pre>}
     </section>
   );
 }
@@ -126,84 +126,124 @@ export default function GuidedApplication() {
     toast.success('Marked as submitted. Good luck!');
   };
 
+  const total = guide.steps.length;
+  const completed = guide.steps.filter((st) => done[st.id]).length;
+  const siteUrl = o.application_url ?? o.source_url;
+  const submitted = app.status === 'submitted';
+
   return (
-    <div className="stack" style={{ maxWidth: 900 }}>
+    <div className="opp">
       <Link to={`/app/applications/${app.id}`} className="btn btn-ghost btn-sm" style={{ alignSelf: 'flex-start' }}><ArrowLeft size={16} /> Application</Link>
-      <header className={`panel cat-${o.category}`} style={{ background: 'var(--cat)', color: 'var(--pastel-ink)', border: 0 }}>
-        <div className="spread">
-          <div className="stack-sm">
-            <h1 className="page-title">{o.title}</h1>
-            <p>{o.organization}</p>
-            <div className="row"><DeadlineChip deadline={o.deadline} />{o.deadline && <span className="small">{fmtDate(o.deadline, user?.time_zone, 'EEE d MMM yyyy, HH:mm')} your time</span>}<ScoreBadge score={match?.score} /></div>
+      <header className={`opp-hero cat-${o.category}`}>
+        <div className="opp-hero__top">
+          <span className="opp-hero__logo" aria-hidden="true">{initials(o.organization)}</span>
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <span className="chip">Guided application</span>
+            <h1 className="opp-hero__title">{o.title}</h1>
+            <p className="opp-hero__org">{o.organization}</p>
           </div>
-          <a className="btn btn-primary" href={o.application_url ?? o.source_url} target="_blank" rel="noopener noreferrer">Open application site <ExternalLink size={16} /></a>
+        </div>
+        <ul className="opp-hero__meta">
+          <li><DeadlineChip deadline={o.deadline} /></li>
+          {o.deadline && <li><Clock size={14} aria-hidden="true" /> {fmtDate(o.deadline, user?.time_zone, 'EEE d MMM yyyy, HH:mm')} your time</li>}
+          {match?.score != null && <li><ScoreBadge score={match.score} /></li>}
+          {guide.platform && <li>{guide.platform.platform} · about {guide.platform.minutes_to_complete} min</li>}
+        </ul>
+        <a className="btn btn-primary gd-hero-open" href={siteUrl} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true">Open application site <ExternalLink size={16} aria-hidden="true" /></a>
+        <div className="gd-progress">
+          <div className="spread"><span className="small"><strong>{completed} of {total}</strong> steps done</span>{save.isPending && <span className="small" role="status">Saving progress…</span>}</div>
+          <span className="pe-meter" role="progressbar" aria-label="Steps done" aria-valuemin={0} aria-valuemax={total} aria-valuenow={completed} style={{ maxWidth: 'none', background: 'color-mix(in srgb, var(--pastel-ink) 15%, transparent)' }}><span style={{ width: `${total ? (completed / total) * 100 : 0}%`, background: 'var(--pastel-ink)' }} /></span>
         </div>
       </header>
 
-      <section className="card stack-sm" aria-labelledby="before-h">
-        <h2 id="before-h" style={{ fontSize: 17 }}>Before you start</h2>
-        <ul className="list-plain stack-sm">
-          {checklist.map((c) => (
-            <li key={c.type} className="spread">
-              <span><strong>{c.label}</strong> <span className={`state state-${c.status === 'ready' ? 'filled' : c.status === 'missing' ? 'missing' : 'generated'}`}>{c.status === 'ready' ? 'Ready' : c.status === 'missing' ? 'Missing' : `Needs update${c.reason ? `: ${c.reason}` : ''}`}</span></span>
-              {c.status === 'ready' ? <button className="btn btn-sm" onClick={() => download(c.document)}><Download size={16} /> Download</button> : (
-                <label className="btn btn-sm"><Upload size={16} /> Upload<input type="file" className="sr-only" accept=".pdf,.docx,.png,.jpg" onChange={(e) => e.target.files?.[0] && upload.mutate({ file: e.target.files[0], type: c.type, parse: false })} /></label>
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="card stack-sm" aria-labelledby="steps-h">
-        <h2 id="steps-h" style={{ fontSize: 17 }}>Step by step</h2>
-        {guide.platform && <p className="small muted">{guide.platform.platform}: about {guide.platform.minutes_to_complete} minutes. {guide.platform.gotchas} {guide.platform.last_verified ? `Notes verified ${fmtDate(guide.platform.last_verified)}.` : 'Notes not yet verified.'}</p>}
-        <ol className="list-plain stack-sm">
-          {guide.steps.map((s, i) => {
-            const f = s.prepared?.kind === 'answer' ? fields[s.prepared.key] : null;
-            const doc = s.prepared?.kind === 'document' ? checklist.find((c) => c.type === s.prepared.key)?.document : null;
-            return (
-              <li key={s.id} className="card" style={{ padding: 12 }}>
-                <div className="spread" style={{ alignItems: 'flex-start', flexWrap: 'nowrap' }}>
-                  <label className="checkbox" style={{ alignItems: 'flex-start' }}>
-                    <input type="checkbox" checked={!!done[s.id]} onChange={() => toggle(s.id)} />
-                    <span><strong>{i + 1}.</strong> {s.text} <span className="chip" style={{ background: s.who === 'prepared' ? 'var(--mint)' : 'var(--slate)' }}>{s.who === 'prepared' ? 'Prepared for you' : 'You do this'}</span></span>
-                  </label>
-                  {doc && <button className="btn btn-sm" onClick={() => download(doc)}><Download size={14} /></button>}
-                </div>
-                {f && (
-                  <div className="stack-sm" style={{ marginTop: 8 }}>
-                    <pre style={{ whiteSpace: 'pre-wrap', font: 'inherit', margin: 0, background: 'var(--bg)', padding: 10, borderRadius: 12 }}>{String(f.value)}</pre>
-                    <div className="row"><CopyButton text={String(f.value)} /><span className="hint">{wordCount(String(f.value))} words · {String(f.value).length} characters{f.max_words ? ` (limit ${f.max_words} words)` : ''}</span></div>
+      <div className="detail">
+        <div className="stack">
+          <section className="dash-card" aria-labelledby="before-h">
+            <h2 id="before-h" className="gd-h">Before you start</h2>
+            <p className="hint">Have these ready. Download what you have; upload anything missing.</p>
+            <ul className="list-plain stack-sm">
+              {checklist.map((c) => (
+                <li key={c.type} className="gd-doc" data-status={c.status}>
+                  <span className="gd-doc__icon" aria-hidden="true">{c.status === 'ready' ? <Check size={16} strokeWidth={3} /> : c.status === 'missing' ? <CircleAlert size={16} /> : <FileText size={16} />}</span>
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <strong>{c.label}</strong>
+                    <div className="hint">{c.status === 'ready' ? (c.document?.file_name ?? 'Ready') : c.status === 'missing' ? 'Missing' : `Needs update${c.reason ? `: ${c.reason}` : ''}`}</div>
                   </div>
-                )}
-              </li>
-            );
-          })}
-        </ol>
-        {guide.unsure.map((u) => <p key={u} className="small muted">{u}</p>)}
-        {save.isPending && <p className="small muted" role="status">Saving progress…</p>}
-      </section>
+                  {c.status === 'ready' ? <button className="btn btn-sm" onClick={() => download(c.document)}><Download size={16} aria-hidden="true" /> Download</button> : (
+                    <label className="btn btn-sm btn-primary"><Upload size={16} aria-hidden="true" /> Upload<input type="file" className="sr-only" accept=".pdf,.docx,.png,.jpg" onChange={(e) => e.target.files?.[0] && upload.mutate({ file: e.target.files[0], type: c.type, parse: false })} /></label>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
 
-      <TailoredResume listing={o} />
-      {o.type === 'scholarship' && <Referees app={app} />}
-      {o.type === 'scholarship' && <EssayHelper app={app} />}
+          <section className="dash-card" aria-labelledby="steps-h">
+            <h2 id="steps-h" className="gd-h">Step by step</h2>
+            {guide.platform && <p className="hint">{guide.platform.gotchas} {guide.platform.last_verified ? `Notes verified ${fmtDate(guide.platform.last_verified)}.` : 'Notes not yet verified.'}</p>}
+            <ol className="gd-steps">
+              {guide.steps.map((st, i) => {
+                const f = st.prepared?.kind === 'answer' ? fields[st.prepared.key] : null;
+                const doc = st.prepared?.kind === 'document' ? checklist.find((c) => c.type === st.prepared.key)?.document : null;
+                return (
+                  <li key={st.id} className="gd-step" data-done={!!done[st.id]}>
+                    <label className="gd-step__check">
+                      <input type="checkbox" checked={!!done[st.id]} onChange={() => toggle(st.id)} />
+                      <span className="gd-step__circle" aria-hidden="true">{done[st.id] ? <Check size={14} strokeWidth={3} /> : i + 1}</span>
+                      <span className="sr-only">Step {i + 1} done</span>
+                    </label>
+                    <div className="gd-step__body">
+                      <div className="gd-step__text">
+                        <span>{st.text}</span>
+                        <span className={`gd-who gd-who--${st.who === 'prepared' ? 'prep' : 'you'}`}>{st.who === 'prepared' ? 'Prepared for you' : 'You do this'}</span>
+                      </div>
+                      {doc && <button className="btn btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => download(doc)}><Download size={14} aria-hidden="true" /> {doc.file_name}</button>}
+                      {f && (
+                        <div className="stack-sm">
+                          <pre className="gd-answer">{String(f.value)}</pre>
+                          <div className="row"><CopyButton text={String(f.value)} /><span className="hint">{wordCount(String(f.value))} words · {String(f.value).length} characters{f.max_words ? ` (limit ${f.max_words} words)` : ''}</span></div>
+                        </div>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+            {guide.unsure.map((u) => <p key={u} className="hint gd-unsure"><CircleAlert size={14} aria-hidden="true" /> {u}</p>)}
+          </section>
 
-      <section className="panel stack-sm" aria-labelledby="sub-h">
-        <h2 id="sub-h" style={{ fontSize: 17 }}>Done on the site?</h2>
-        {app.status === 'submitted' ? <p className="row"><Check size={18} /> Submitted {fmtDate(app.submitted_at, user?.time_zone)}{app.confirmation ? ` · ${app.confirmation}` : ''}</p> : (
-          <form className="row" onSubmit={markSubmitted}>
-            <input className="input" style={{ maxWidth: 320 }} placeholder="Confirmation number (optional)" aria-label="Confirmation number" value={confirmation} onChange={(e) => setConfirmation(e.target.value)} />
-            <button className="btn btn-primary">Mark as submitted</button>
-          </form>
-        )}
-        <label className="small muted">Optional screenshot of the confirmation: <input type="file" accept="image/*,.pdf" onChange={async (e) => {
-          const file = e.target.files?.[0];
-          if (!file) return;
-          const { doc } = await upload.mutateAsync({ file, type: 'other', version_label: `Confirmation: ${o.title}`.slice(0, 80), parse: false });
-          unwrap(await supabase.from('applications').update({ confirmation_document_id: doc.id }).eq('id', app.id));
-          toast.success('Screenshot saved.');
-        }} /></label>
-      </section>
+          <TailoredResume listing={o} />
+          {o.type === 'scholarship' && <Referees app={app} />}
+          {o.type === 'scholarship' && <EssayHelper app={app} />}
+        </div>
+
+        <aside className="action-card opp-side" aria-label="Submit">
+          <div className="dash-card">
+            <a className="btn btn-primary opp-cta" href={siteUrl} target="_blank" rel="noopener noreferrer">Open application site <ExternalLink size={16} aria-hidden="true" /></a>
+            <p className="hint">Keep this page open beside it and copy each prepared answer across.</p>
+          </div>
+          <section className="dash-card" aria-labelledby="sub-h">
+            <h2 id="sub-h" className="gd-h">Done on the site?</h2>
+            {submitted ? (
+              <p className="gd-submitted"><Check size={18} aria-hidden="true" /> Submitted {fmtDate(app.submitted_at, user?.time_zone)}{app.confirmation ? ` · ${app.confirmation}` : ''}</p>
+            ) : (
+              <form className="stack-sm" onSubmit={markSubmitted}>
+                <input className="input" placeholder="Confirmation number (optional)" aria-label="Confirmation number" value={confirmation} onChange={(e) => setConfirmation(e.target.value)} />
+                <button className="btn btn-primary">Mark as submitted</button>
+              </form>
+            )}
+            <label className="gd-shot">
+              <Upload size={14} aria-hidden="true" /> Add a screenshot of the confirmation (optional)
+              <input type="file" className="sr-only" accept="image/*,.pdf" onChange={async (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const { doc } = await upload.mutateAsync({ file, type: 'other', version_label: `Confirmation: ${o.title}`.slice(0, 80), parse: false });
+                unwrap(await supabase.from('applications').update({ confirmation_document_id: doc.id }).eq('id', app.id));
+                toast.success('Screenshot saved.');
+              }} />
+            </label>
+          </section>
+        </aside>
+      </div>
     </div>
   );
 }
