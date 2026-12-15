@@ -10,3 +10,13 @@ it('sends signed-out visitors on listing pages to the public pages, and others t
   expect(guestPath('/app/opportunities/0f428a88-3273-4936-ab7f-0130465ddbfa')).toEqual({ id: '0f428a88-3273-4936-ab7f-0130465ddbfa' });
   for (const p of ['/app', '/app/applications', '/app/profile', '/app/settings/preferences', '/app/opportunities/not-an-id']) expect(guestPath(p)).toBeNull();
 });
+
+it('recognises the platform from a pasted link', async () => {
+  const { platformFor } = await import('@/features/profile/LinksAndAnswers');
+  expect(platformFor('https://github.com/aline')).toBe('github');
+  expect(platformFor('https://www.linkedin.com/in/aline')).toBe('linkedin');
+  expect(platformFor('https://scholar.google.com/citations?user=x')).toBe('google_scholar');
+  expect(platformFor('https://orcid.org/0000-0002-1825-0097')).toBe('orcid');
+  expect(platformFor('https://aline.dev')).toBeNull();
+  expect(platformFor('not a link')).toBeNull();
+});

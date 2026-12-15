@@ -151,9 +151,12 @@ export default function Onboarding() {
       )}
 
       {step === 'links' && (
-        <Step title="Add portfolio links" intro="GitHub, Behance, Dribbble, LinkedIn, Google Scholar, ORCID or your own site. Optional: we check each link and pull public data only from official APIs.">
-          <div className="card stack"><PortfolioLinks /></div>
-          <div className="wizard-actions"><button className="btn btn-primary" onClick={next}>Continue</button></div>
+        <Step title="Add portfolio links" intro="Show your work: GitHub, LinkedIn, Behance, Dribbble, Google Scholar, ORCID or your own site.">
+          <PortfolioLinks />
+          <div className="pe-bar">
+            <div className="pe-bar__progress"><span className="small">Optional. You can add or remove links later under Profile.</span></div>
+            <button type="button" className="btn btn-primary" onClick={next}>Continue</button>
+          </div>
         </Step>
       )}
 
