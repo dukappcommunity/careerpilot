@@ -41,13 +41,41 @@ export function serve(handler) {
 }
 
 /** Service-role client: bypasses RLS, so only use after checking the caller. */
+/**
+ * Server key for privileged database access. Projects on Supabase's newer API keys expose the secret key in
+ * SUPABASE_SECRET_KEYS (JSON) and may have the legacy service_role JWT disabled, so prefer the new secret key
+ * and fall back to the legacy one.
+ */
+export function serviceKey(read = env) {
+  try {
+    const keys = JSON.parse(read('SUPABASE_SECRET_KEYS') ?? '{}');
+    const secret = keys.default ?? Object.values(keys).find((k) => typeof k === 'string' && k.startsWith('sb_secret_'));
+    if (secret) return secret;
+  } catch {
+    /* not set or not JSON: use the legacy key */
+  }
+  return read('SUPABASE_SERVICE_ROLE_KEY');
+}
+
+/** Public key for acting as the caller (RLS applies): the legacy anon key, or the new publishable key. */
+export function publicKey(read = env) {
+  try {
+    const keys = JSON.parse(read('SUPABASE_PUBLISHABLE_KEYS') ?? '{}');
+    const pub = keys.default ?? Object.values(keys).find((k) => typeof k === 'string' && k.startsWith('sb_publishable_'));
+    if (pub) return pub;
+  } catch {
+    /* fall back below */
+  }
+  return read('SUPABASE_ANON_KEY') ?? read('SUPABASE_PUBLISHABLE_KEY');
+}
+
 export function adminClient() {
-  return createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), { auth: { persistSession: false, autoRefreshToken: false } });
+  return createClient(env('SUPABASE_URL'), serviceKey(), { auth: { persistSession: false, autoRefreshToken: false } });
 }
 
 /** Client acting as the caller (RLS applies). */
 export function userClient(req) {
-  return createClient(env('SUPABASE_URL'), env('SUPABASE_ANON_KEY') ?? env('SUPABASE_PUBLISHABLE_KEY'), {
+  return createClient(env('SUPABASE_URL'), publicKey(), {
     global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } },
     auth: { persistSession: false, autoRefreshToken: false },
   });
@@ -78,7 +106,9 @@ export async function requireUser(req, { allowUnverified = false } = {}) {
     const { data: ok } = await sb.rpc('session_ok');
     if (!ok) throw new HttpError(403, 'Enter the code we emailed you to finish signing in.', { code: 'two_step_required' });
   }
-  const { data: row } = await admin.from('users').select('*').eq('id', data.user.id).single();
+  const { data: row, error: rowError } = await admin.from('users').select('*').eq('id', data.user.id).maybeSingle();
+  // A failed lookup is a server problem (for example a rejected server key), not a missing account: say so.
+  if (rowError) throw new HttpError(500, `Could not load your account (${rowError.code ?? 'database error'}: ${rowError.message}). Nothing was changed.`);
   if (!row || row.deleted_at) throw new HttpError(403, 'Account not available');
   return { user: data.user, row, claims, sb, admin };
 }
