@@ -6,6 +6,15 @@ import { setLocaleLater } from '@/i18n/lazy';
 const AuthContext = createContext(null);
 
 /**
+ * Where a user lands after signing in. The role comes from the users table, which only the server can change
+ * (clients may not update `role`); admin data itself is still guarded server-side (RLS is_admin() + admin-tools,
+ * both requiring an authenticator-app session). This only decides the first screen.
+ */
+export function homePath(user) {
+  return user?.role === 'admin' ? '/app/admin' : '/app';
+}
+
+/**
  * status: 'loading' | 'signed_out' | 'two_step' (password login waiting for the emailed code) | 'ready'
  * aal: 'aal1' | 'aal2' (admins need aal2: authenticator app)
  */
@@ -57,6 +66,7 @@ export function AuthProvider({ children }) {
       status,
       aal,
       isAdmin: user?.role === 'admin',
+      home: homePath(user),
       reload: () => refresh(session),
       signOut: async () => {
         await supabase.auth.signOut({ scope: 'local' });

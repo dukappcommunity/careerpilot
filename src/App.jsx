@@ -87,7 +87,8 @@ function RequireUser() {
     return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   }
   if (status === 'two_step') return <Navigate to="/auth/code" replace />;
-  if (user && user.onboarding_step !== 'done' && !location.pathname.startsWith('/app/welcome') && !location.pathname.startsWith('/app/settings')) return <Navigate to="/app/welcome" replace />;
+  const adminArea = user?.role === 'admin' && location.pathname.startsWith('/app/admin');
+  if (user && user.onboarding_step !== 'done' && !adminArea && !location.pathname.startsWith('/app/welcome') && !location.pathname.startsWith('/app/settings')) return <Navigate to="/app/welcome" replace />;
   return <Outlet />;
 }
 

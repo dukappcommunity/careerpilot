@@ -38,3 +38,10 @@ it('writes skill names readably', async () => {
   expect(skillLabel('python')).toBe('Python');
   expect(skillLabel('node.js')).toBe('Node.js');
 });
+
+it('sends admins to the Admin dashboard and everyone else to their dashboard', async () => {
+  const { homePath } = await import('@/hooks/useAuth');
+  expect(homePath({ role: 'admin' })).toBe('/app/admin');
+  expect(homePath({ role: 'user' })).toBe('/app');
+  expect(homePath(null)).toBe('/app');
+});

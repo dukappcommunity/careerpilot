@@ -1,5 +1,6 @@
 // MFA (TOTP authenticator app), two-step email check, email and password changes.
 import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router';
 import { toast } from '@/lib/toast';
 import { supabase } from '@/lib/supabase';
 import { PWNED_MESSAGE, timesPwned } from '@/lib/pwnedPassword';
@@ -9,7 +10,9 @@ import { AtSign, KeyRound, MailCheck, Smartphone } from 'lucide-react';
 import { Group, Toggle } from './FormParts';
 
 export default function SecuritySettings() {
-  const { user, isAdmin, aal } = useAuth();
+  const { user, isAdmin, aal, reload } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
   const updateUser = useUpdateUser();
   const [factors, setFactors] = useState([]);
   const [enroll, setEnroll] = useState(null);
@@ -36,6 +39,9 @@ export default function SecuritySettings() {
     await supabase.rpc('log_action', { p_action: 'auth.mfa_enabled', p_target: null, p_details: {} });
     toast.success('Authenticator app added.');
     load();
+    await reload();
+    // Admins who were sent here to set up two-factor continue to where they were going (the session is now aal2).
+    if (isAdmin) navigate(location.state?.from ?? '/app/admin');
   };
   const remove = async (id) => {
     if (isAdmin) return toast.error('Admins must keep an authenticator app.');

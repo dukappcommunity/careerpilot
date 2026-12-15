@@ -59,12 +59,12 @@ function OAuthButtons() {
 }
 
 export function LoginPage() {
-  const { status } = useAuth();
+  const { status, home } = useAuth();
   const location = useLocation();
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState(null);
   const { register, handleSubmit, formState: { errors } } = useForm({ resolver: zodResolver(z.object({ email: emailSchema, password: z.string().min(1, 'Enter your password') })) });
-  if (status === 'ready') return <Navigate to={location.state?.from ?? '/app'} replace />;
+  if (status === 'ready') return <Navigate to={location.state?.from ?? home} replace />;
   if (status === 'two_step') return <Navigate to="/auth/code" replace />;
   const onSubmit = async ({ email, password }) => {
     setBusy(true);
@@ -127,7 +127,7 @@ export function SignupPage() {
 
 /** Two-step email check after password sign-in. */
 export function TwoStepPage() {
-  const { status, reload, signOut, user } = useAuth();
+  const { status, reload, signOut, user, home } = useAuth();
   const navigate = useNavigate();
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -145,14 +145,16 @@ export function TwoStepPage() {
     if (status === 'two_step' && !sentAt) send();
   }, [status]); // eslint-disable-line react-hooks/exhaustive-deps
   if (status === 'signed_out') return <Navigate to="/login" replace />;
-  if (status === 'ready') return <Navigate to="/app" replace />;
+  if (status === 'ready') return <Navigate to={home} replace />;
   const verify = async (e) => {
     e.preventDefault();
     setBusy(true);
     try {
       await callFunction('two-step-email', { action: 'verify', code });
       await reload();
-      navigate('/app');
+      // The callback route sends the now-verified user to their home (admins: the Admin dashboard), using the
+      // role freshly loaded from the server rather than anything known before verification.
+      navigate('/auth/callback', { replace: true });
     } catch (err) {
       toast.error(err.message);
     } finally {
@@ -176,7 +178,7 @@ export function TwoStepPage() {
 export function MfaPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { reload } = useAuth();
+  const { reload, home } = useAuth();
   const [code, setCode] = useState('');
   const [factor, setFactor] = useState(null);
   useEffect(() => {
@@ -187,10 +189,10 @@ export function MfaPage() {
     const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: factor.id, code });
     if (error) return toast.error('That code is not right.');
     await reload();
-    navigate(location.state?.from ?? '/app');
+    navigate(location.state?.from ?? home);
   };
   if (factor === null)
-    return <AuthCard title="Set up your authenticator app" intro="This area needs two-factor authentication."><Link className="btn btn-primary" to="/app/settings/security">Set up now</Link></AuthCard>;
+    return <AuthCard title="Set up your authenticator app" intro="This area needs two-factor authentication."><Link className="btn btn-primary" to="/app/settings/security" state={{ from: location.state?.from }}>Set up now</Link></AuthCard>;
   return (
     <AuthCard title="Authenticator code" intro="Enter the 6-digit code from your authenticator app.">
       <form className="stack" onSubmit={submit}>
@@ -241,8 +243,8 @@ export function UpdatePasswordPage() {
 }
 
 export function AuthCallback() {
-  const { status } = useAuth();
+  const { status, home } = useAuth();
   if (status === 'loading') return <div className="auth-wrap"><p role="status">Signing you in…</p></div>;
   if (status === 'two_step') return <Navigate to="/auth/code" replace />;
-  return <Navigate to={status === 'ready' ? '/app' : '/login'} replace />;
+  return <Navigate to={status === 'ready' ? home : '/login'} replace />;
 }
