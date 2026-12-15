@@ -173,3 +173,22 @@
 .hw-faq { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .hw-faq a { color: var(--ink); }
 @media (max-width: 900px) { .hw-routes, .hw-control, .hw-two { grid-template-columns: minmax(0, 1fr); } }
+
+/* FAQ and About */
+.faq-layout { margin-top: 0; }
+.faq-groups { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+.faq-group { display: flex; flex-direction: column; gap: 10px; }
+.faq-item { border-radius: var(--r-card); background: var(--surface); border: 1px solid var(--line); }
+.faq-item summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px; cursor: pointer; list-style: none; }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--r-card); }
+.faq-item__q { font-size: 17px; font-weight: 600; line-height: 1.35; }
+.faq-item__chev { flex: none; color: var(--ink-2); transition: transform 0.2s; }
+.faq-item[open] .faq-item__chev { transform: rotate(180deg); }
+.faq-item p { padding: 0 20px 18px; color: var(--ink-2); font-size: 16px; line-height: 1.65; }
+.ab-who { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ab-beliefs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.ab-beliefs .pl-card { gap: 8px; }
+.ab-editorial { max-width: 760px; }
+@media (max-width: 900px) { .ab-beliefs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .ab-beliefs, .ab-who { grid-template-columns: minmax(0, 1fr); } }

@@ -1,6 +1,6 @@
 // Public pages: the home page (live list of open jobs, edge-rendered) and the prerendered how it works, FAQ, about,
 // editorial policy, privacy, terms and guides pages.
-import { ArrowRight, BadgeCheck, BookOpen, Briefcase, CalendarCheck, CalendarX, Check, ExternalLink, FileText, GraduationCap, Home, Mail, Route, Search, Send, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowRight, BadgeCheck, BookOpen, Briefcase, CalendarCheck, CalendarX, Check, ChevronDown, ExternalLink, Eye, FileText, GraduationCap, Home, Lock, Mail, Route, Scale, ScrollText, Search, Send, ShieldCheck, Sparkles } from 'lucide-react';
 import MiniMarkdown from '../MiniMarkdown';
 import PublicLayout from '../PublicLayout';
 import { Pager, PublicCard } from './ListingPages';
@@ -174,18 +174,98 @@ export const HowItWorksPage = () => (
   </PublicLayout>
 );
 
+// FAQ entries grouped by topic (indexes into FAQ, which also feeds the FAQPage structured data).
+const FAQ_GROUPS = [['Getting started', [0]], ['Applying', [1, 3]], ['Listings', [2, 4]], ['Your data', [5]]];
+
 export const FaqPage = () => (
-  <Prose title="Frequently asked questions">
-    <div className="pub-faq">{FAQ.map(([q, a]) => <section key={q} className="pub-faq__item"><h2>{q}</h2><p>{a}</p></section>)}</div>
-  </Prose>
+  <PublicLayout crumbs={[['Home', '/'], ['FAQ', '/faq']]}>
+    <section className="pub-hero pub-hero--sm">
+      <p className="pub-eyebrow">FAQ</p>
+      <h1 className="pub-title">Frequently asked questions</h1>
+      <p className="pub-lead">Short answers about matching, approvals, where listings come from, AI drafting and your data.</p>
+    </section>
+    <div className="pl-layout faq-layout">
+      <div className="faq-groups">
+        {FAQ_GROUPS.map(([title, idx]) => (
+          <section key={title} aria-labelledby={`faq-${title}`} className="faq-group">
+            <h2 id={`faq-${title}`} className="pl-card__h">{title}</h2>
+            {idx.map((i) => {
+              const [q, ans] = FAQ[i];
+              return (
+                <details key={q} className="faq-item" open={i === 0 || i === 1}>
+                  <summary><h3 className="faq-item__q">{q}</h3><ChevronDown size={18} aria-hidden="true" className="faq-item__chev" /></summary>
+                  <p>{ans}</p>
+                </details>
+              );
+            })}
+          </section>
+        ))}
+      </div>
+      <aside className="pl-side" aria-label="More help">
+        <div className="pl-card">
+          <strong>Still have a question?</strong>
+          <p className="small">See the full walkthrough, or read exactly how we handle your data.</p>
+          <a className="btn pl-apply__btn" href="/how-it-works">How it works</a>
+          <a className="btn pl-apply__btn" href="/privacy">Privacy policy</a>
+        </div>
+      </aside>
+    </div>
+    <section className="pub-cta">
+      <h2 className="pub-cta__h">Try it free</h2>
+      <p>Browse without an account, or create a profile to get matches explained and applications prepared.</p>
+      <a className="btn pub-cta__btn" href="/signup">Create your free profile</a>
+    </section>
+  </PublicLayout>
 );
 
+const BELIEFS = [
+  [ShieldCheck, 'Nothing without your permission', 'Every application waits for your approval unless you set a narrow rule yourself.'],
+  [Eye, 'Show before send', 'You see the exact fields, files and text before anything leaves CareerPilot.'],
+  [Scale, 'Respect the rules', 'Official sources only. We never bypass logins, CAPTCHAs or rate limits.'],
+  [BadgeCheck, 'Accuracy over volume', 'Drafts use only facts from your profile. Unverified details are flagged, never guessed.'],
+  [Lock, 'Least access', 'We ask only for what each feature needs, and you can revoke it at any time.'],
+  [ScrollText, 'Everything is logged', 'A permanent activity log of every action and approval, which you can export.'],
+];
+
 export const AboutPage = () => (
-  <Prose title="About CareerPilot">
-    <p>CareerPilot is built for job seekers looking for remote work and for students and graduates looking for fully or partially funded scholarships, with a global audience in mind.</p>
-    <h2>Our editorial team</h2>
-    <p>Scholarship listings and guides are added and checked by the CareerPilot editorial team. Guides link to official programme pages as sources and show when they were last updated. Read our <a href="/editorial-policy">editorial policy</a>.</p>
-  </Prose>
+  <PublicLayout crumbs={[['Home', '/'], ['About', '/about']]}>
+    <section className="pub-hero">
+      <p className="pub-eyebrow">About CareerPilot</p>
+      <h1 className="pub-title pub-title--xl">Help finding the right opportunity, with you in charge</h1>
+      <p className="pub-lead">CareerPilot is built for job seekers looking for remote work and for students and graduates looking for fully or partially funded scholarships, with a global audience in mind.</p>
+    </section>
+
+    <section aria-labelledby="who-h" className="hw-section">
+      <h2 id="who-h" className="pub-h2">Who it is for</h2>
+      <ul className="hw-routes ab-who">
+        <li className="hw-route" style={{ background: 'var(--sky)' }}><span className="hw-route__icon" aria-hidden="true"><Briefcase size={20} /></span><h3 className="hw-step__title">Remote job seekers</h3><p>Open roles from official job boards, with pay, time zones and deadlines in one place, and matches that explain why they fit.</p></li>
+        <li className="hw-route" style={{ background: 'var(--pink)' }}><span className="hw-route__icon" aria-hidden="true"><GraduationCap size={20} /></span><h3 className="hw-step__title">Students and graduates</h3><p>Funded bachelor’s, master’s and PhD places with eligibility in plain language, plus help with documents and recommendation letters.</p></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="beliefs-h" className="hw-section">
+      <h2 id="beliefs-h" className="pub-h2">What we believe</h2>
+      <ul className="ab-beliefs">
+        {BELIEFS.map(([Icon, t, d]) => (
+          <li key={t} className="pl-card"><span className="hw-step__icon" aria-hidden="true"><Icon size={18} /></span><h3 className="hw-step__title">{t}</h3><p>{d}</p></li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="ed-h" className="hw-section">
+      <div className="pl-card ab-editorial">
+        <h2 id="ed-h" className="hw-step__title">Our editorial team</h2>
+        <p>Scholarship listings and guides are added and checked by the CareerPilot editorial team. Guides link to official programme pages as sources and show when they were last updated.</p>
+        <a className="link" href="/editorial-policy">Read our editorial policy</a>
+      </div>
+    </section>
+
+    <section className="pub-cta">
+      <h2 className="pub-cta__h">See it for yourself</h2>
+      <p>Browse open listings without an account, or create a free profile.</p>
+      <a className="btn pub-cta__btn" href="/signup">Create your free profile</a>
+    </section>
+  </PublicLayout>
 );
 
 export const EditorialPolicyPage = () => (
