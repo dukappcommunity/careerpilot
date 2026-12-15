@@ -1,7 +1,7 @@
 // Documents: resume versions (default per opportunity type), transcripts, certificates, passports, etc.
 import { useState } from 'react';
 import { toast } from '@/lib/toast';
-import { Download, FileUp, Star, Trash2 } from 'lucide-react';
+import { CircleAlert, Download, FileCheck2, FileText, FileUp, Loader2, ScanSearch, ShieldCheck, Sparkles, Star, Trash2, UploadCloud } from 'lucide-react';
 import { DOC_TYPES, MAX_UPLOAD_BYTES, RESUME_MIME } from '@core/schemas.js';
 import { useDeleteDocument, useDocuments, useUpdateDocument, useUploadDocument } from '@/hooks/useProfile';
 import { signedUrl } from '@/lib/supabase';
@@ -42,6 +42,92 @@ export function UploadForm({ defaultType = 'resume', onUploaded }) {
         <input type="file" className="sr-only" accept={type === 'resume' ? '.pdf,.docx' : '.pdf,.docx,.png,.jpg,.jpeg,.webp'} disabled={upload.isPending} onChange={(e) => onFile(e.target.files?.[0])} />
       </label>
       <p className="hint">PDF or DOCX up to 10 MB. Files are private, scanned before use, and only shared when you approve an application.</p>
+    </div>
+  );
+}
+
+/** Plain-language check of a chosen resume file. Returns an error message, or null when it can be uploaded. */
+export function resumeFileProblem(file) {
+  if (!file) return 'Choose a file.';
+  if (!RESUME_MIME.includes(file.type) && !/\.(pdf|docx)$/i.test(file.name)) return 'That file type is not supported. Upload a PDF or DOCX.';
+  if (file.size > MAX_UPLOAD_BYTES) return 'That file is over 10 MB. Save a smaller copy and try again.';
+  if (file.size === 0) return 'That file is empty.';
+  return null;
+}
+
+const kb = (n) => (n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+
+/**
+ * Onboarding resume step: drag-and-drop zone with clear states (ready, working, failed).
+ * Progress is honest: one request uploads, scans and (with AI consent) reads the file, so we list what happens
+ * instead of showing a fake percentage.
+ */
+export function ResumeDropzone({ aiReading, onUploaded }) {
+  const upload = useUploadDocument();
+  const { data: docs } = useDocuments();
+  const [drag, setDrag] = useState(false);
+  const [file, setFile] = useState(null);
+  const [error, setError] = useState(null);
+  const existing = (docs ?? []).find((d) => d.type === 'resume' && d.is_default) ?? (docs ?? []).find((d) => d.type === 'resume');
+
+  const send = async (f) => {
+    const problem = resumeFileProblem(f);
+    setFile(f ?? null);
+    setError(problem);
+    if (problem) return;
+    try {
+      const { result, doc } = await upload.mutateAsync({ file: f, type: 'resume', version_label: 'Default', is_default: !existing });
+      if (result?.parsed === false && result.message) toast.info(result.message);
+      else toast.success(result?.parsed ? 'Resume read. Check your profile next.' : 'Resume uploaded and checked.');
+      onUploaded?.(doc, result);
+    } catch (e) {
+      setError(e.message || 'The upload did not finish. Try again.');
+    }
+  };
+  const busy = upload.isPending;
+  const steps = [
+    [UploadCloud, 'Uploading privately'],
+    [ScanSearch, 'Scanning for viruses'],
+    ...(aiReading ? [[Sparkles, 'Reading your experience, education and skills']] : []),
+  ];
+
+  return (
+    <div className="stack">
+      {busy ? (
+        <div className="dz dz--busy" role="status" aria-live="polite">
+          <div className="dz__file"><FileText size={20} aria-hidden="true" /><span><strong>{file?.name}</strong><span className="hint" style={{ display: 'block' }}>{file ? kb(file.size) : ''}</span></span></div>
+          <ul className="dz__steps">{steps.map(([Icon, t]) => <li key={t}><Icon size={16} aria-hidden="true" />{t}</li>)}</ul>
+          <p className="dz__wait"><Loader2 size={16} className="spin" aria-hidden="true" /> Working on it. This usually takes under 30 seconds.</p>
+        </div>
+      ) : (
+        <label
+          className="dz" data-drag={drag} data-error={!!error}
+          onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
+          onDragLeave={() => setDrag(false)}
+          onDrop={(e) => { e.preventDefault(); setDrag(false); send(e.dataTransfer.files?.[0]); }}
+        >
+          <input type="file" className="sr-only" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={(e) => { send(e.target.files?.[0]); e.target.value = ''; }} />
+          <span className="dz__icon" aria-hidden="true">{error ? <CircleAlert size={28} /> : <FileUp size={28} />}</span>
+          <span className="dz__title">{error ? 'Let\u2019s try that again' : drag ? 'Drop it here' : <><span className="dz--pointer">Drag your resume here</span><span className="dz--touch">Choose your resume</span></>}</span>
+          <span className="hint">{error ? <span className="error-text" role="alert">{error}</span> : <><span className="dz--pointer">or <span className="dz__browse">browse your files</span></span><span className="dz--touch"><span className="dz__browse">Tap to pick a file</span></span></>}</span>
+          <span className="dz__formats"><span className="chip">PDF</span><span className="chip">DOCX</span><span className="hint">up to 10 MB</span></span>
+        </label>
+      )}
+
+      {existing && !busy && (
+        <div className="dz-existing">
+          <FileCheck2 size={18} aria-hidden="true" />
+          <span style={{ flex: 1, minWidth: 0 }}>You already uploaded <strong>{existing.file_name}</strong>.</span>
+          <button type="button" className="btn btn-sm" onClick={() => onUploaded?.(existing, null)}>Use this one</button>
+        </div>
+      )}
+
+      <ol className="dz-next">
+        <li><span>1</span><div><strong>{aiReading ? 'We read it for you' : 'You fill in your profile'}</strong><span className="hint">{aiReading ? 'Experience, education, skills and languages are pulled out for you.' : 'AI reading is off, so nothing is read automatically.'}</span></div></li>
+        <li><span>2</span><div><strong>You check every section</strong><span className="hint">Only facts you confirm are ever used.</span></div></li>
+        <li><span>3</span><div><strong>Matches start</strong><span className="hint">New listings are scored against your profile daily.</span></div></li>
+      </ol>
+      <p className="hint dz-privacy"><ShieldCheck size={14} aria-hidden="true" /> Files are private, scanned before use, and only shared with an employer when you approve an application.</p>
     </div>
   );
 }

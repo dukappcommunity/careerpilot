@@ -20,3 +20,13 @@ it('recognises the platform from a pasted link', async () => {
   expect(platformFor('https://aline.dev')).toBeNull();
   expect(platformFor('not a link')).toBeNull();
 });
+
+it('explains why a resume file cannot be uploaded', async () => {
+  const { resumeFileProblem } = await import('@/features/profile/DocumentsPanel');
+  const f = (name, type, size) => ({ name, type, size });
+  expect(resumeFileProblem(f('cv.pdf', 'application/pdf', 200_000))).toBeNull();
+  expect(resumeFileProblem(f('cv.docx', '', 200_000))).toBeNull();
+  expect(resumeFileProblem(f('cv.png', 'image/png', 200_000))).toMatch(/PDF or DOCX/);
+  expect(resumeFileProblem(f('cv.pdf', 'application/pdf', 11 * 1024 * 1024))).toMatch(/over 10 MB/);
+  expect(resumeFileProblem(f('cv.pdf', 'application/pdf', 0))).toMatch(/empty/);
+});

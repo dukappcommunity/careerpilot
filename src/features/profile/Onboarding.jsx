@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router';
 import { ArrowLeft, Check, Eye, Gauge, KeyRound, PauseCircle, ShieldCheck, Workflow } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useConsents, useSetConsent, useUpdateUser } from '@/hooks/useProfile';
-import { UploadForm } from './DocumentsPanel';
+import { ResumeDropzone } from './DocumentsPanel';
 import ProfileEditor from './ProfileEditor';
 import { PortfolioLinks } from './LinksAndAnswers';
 import PreferencesForm from '../settings/PreferencesForm';
@@ -138,9 +138,12 @@ export default function Onboarding() {
       )}
 
       {step === 'resume' && (
-        <Step title="Upload your resume" intro={`PDF or DOCX up to 10 MB. ${consents?.ai_drafting ? 'We read it with AI and you check every section next.' : 'AI reading is off, so you will fill in your profile yourself next.'}`}>
-          <div className="card stack"><UploadForm defaultType="resume" onUploaded={() => next()} /></div>
-          <div className="wizard-actions"><span className="muted small">No resume handy?</span><button className="btn" onClick={next}>I'll fill in my profile manually</button></div>
+        <Step title="Upload your resume" intro="Start from what you already have. We'll turn it into your profile, and you stay in control of every detail.">
+          <ResumeDropzone aiReading={!!consents?.ai_drafting} onUploaded={() => next()} />
+          <div className="pe-bar">
+            <div className="pe-bar__progress"><span className="small">No resume handy?</span></div>
+            <button type="button" className="btn" onClick={next}>I'll fill in my profile manually</button>
+          </div>
         </Step>
       )}
 
