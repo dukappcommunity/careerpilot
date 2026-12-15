@@ -12,9 +12,10 @@ const ContextPanel = lazy(withI18n(() => import('./ContextPanel')));
 
 function RailItem({ to, icon: Icon, label, dot, end }) {
   return (
-    <NavLink to={to} end={end} className="rail__item" aria-label={label} title={label}>
-      <Icon size={20} aria-hidden="true" />
-      {dot && <span className="rail__dot" aria-label="unread" />}
+    <NavLink to={to} end={end} className="rail__item">
+      <span className="rail__icon" aria-hidden="true"><Icon size={20} /></span>
+      <span className="rail__label">{label}</span>
+      {dot && <span className="rail__dot"><span className="sr-only">(unread)</span></span>}
     </NavLink>
   );
 }
@@ -55,7 +56,7 @@ export default function AppShell() {
     <div className="shell">
       <a href="#main" className="skip-link">{t('nav.skip')}</a>
       <nav className="rail" aria-label="Main">
-        <Link to="/app" className="rail__logo" aria-label="CareerPilot home"><Compass size={22} /></Link>
+        <Link to="/app" className="rail__brand" aria-label="CareerPilot home"><span className="rail__logo"><Compass size={22} aria-hidden="true" /></span><span className="rail__name">CareerPilot</span></Link>
         <RailItem to="/app" end icon={Home} label={t('nav.home')} dot={unread(['new_matches'])} />
         <RailItem to="/app/jobs" icon={Briefcase} label={t('nav.jobs')} />
         <RailItem to="/app/scholarships" icon={GraduationCap} label={t('nav.scholarships')} />
@@ -64,7 +65,10 @@ export default function AppShell() {
         <RailItem to="/app/settings" icon={Settings} label={t('nav.settings')} />
         {isAdmin && <RailItem to="/app/admin" icon={ShieldCheck} label={t('nav.admin')} />}
         <div className="rail__spacer" />
-        <Link to="/app/profile" className="avatar" aria-label={t('nav.profile')}>{initials(user?.full_name ?? user?.email)}</Link>
+        <NavLink to="/app/profile" className="rail__me" aria-label={t('nav.profile')}>
+          <span className="avatar" aria-hidden="true">{initials(user?.full_name ?? user?.email)}</span>
+          <span className="rail__me-text"><span className="rail__me-name">{user?.full_name || user?.email || t('nav.profile')}</span><span className="rail__me-sub">{t('nav.profile')}</span></span>
+        </NavLink>
       </nav>
 
       <main id="main" className="main" tabIndex={-1}>
