@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { toast } from '@/lib/toast';
-import { Compass } from 'lucide-react';
+import { Compass, Eye, ShieldCheck, Sparkles } from 'lucide-react';
 import { callFunction, supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
 import { PWNED_MESSAGE, timesPwned } from '@/lib/pwnedPassword';
@@ -13,18 +13,36 @@ import { Field } from '@/components/ui';
 const emailSchema = z.email('Enter a valid email address');
 const passwordSchema = z.string().min(10, 'Use at least 10 characters').regex(/[a-z]/, 'Add a lowercase letter').regex(/[A-Z]/, 'Add an uppercase letter').regex(/\d/, 'Add a number');
 
+const PROMISES = [
+  [Sparkles, 'Matches that explain themselves', 'A score, the reasons and any gaps for every remote job and funded scholarship.'],
+  [Eye, 'See exactly what is sent', 'Every field, file and line of text, before anything leaves CareerPilot.'],
+  [ShieldCheck, 'Nothing without your approval', 'You approve each application. One switch pauses everything.'],
+];
+
 function AuthCard({ title, intro, children, footer }) {
   return (
-    <div className="auth-wrap">
-      <div className="panel auth-card stack">
-        <Link to="/" className="row" style={{ textDecoration: 'none', fontWeight: 600 }}><span className="rail__logo" style={{ margin: 0, width: 36, height: 36 }}><Compass size={18} /></span> CareerPilot</Link>
-        <div className="stack-sm">
-          <h1 className="page-title">{title}</h1>
-          {intro && <p className="muted">{intro}</p>}
+    <div className="auth-split">
+      <aside className="auth-brand" aria-label="About CareerPilot">
+        <Link to="/" className="auth-brand__logo"><span className="auth-brand__mark"><Compass size={18} aria-hidden="true" /></span> CareerPilot</Link>
+        <div className="auth-brand__body">
+          <p className="auth-brand__lead">Remote jobs and funded scholarships, matched to you.</p>
+          <ul className="auth-brand__list">
+            {PROMISES.map(([Icon, t, d]) => <li key={t}><span className="auth-brand__icon" aria-hidden="true"><Icon size={16} /></span><span><strong>{t}</strong><span>{d}</span></span></li>)}
+          </ul>
         </div>
-        {children}
-        {footer && <div className="small muted">{footer}</div>}
-      </div>
+        <p className="auth-brand__foot">Free · Official sources only · Your data stays yours</p>
+      </aside>
+      <main className="auth-main">
+        <div className="auth-card stack">
+          <Link to="/" className="row auth-card__logo" style={{ textDecoration: 'none', fontWeight: 600 }}><span className="rail__logo" style={{ margin: 0, width: 36, height: 36 }}><Compass size={18} /></span> CareerPilot</Link>
+          <div className="stack-sm">
+            <h1 className="page-title">{title}</h1>
+            {intro && <p className="muted">{intro}</p>}
+          </div>
+          {children}
+          {footer && <div className="small muted auth-card__foot">{footer}</div>}
+        </div>
+      </main>
     </div>
   );
 }
@@ -33,6 +51,7 @@ function OAuthButtons() {
   const go = (provider) => supabase.auth.signInWithOAuth({ provider, options: { redirectTo: `${window.location.origin}/auth/callback` } });
   return (
     <div className="stack-sm">
+      <div className="auth-or" aria-hidden="true"><span>or</span></div>
       <button type="button" className="btn" onClick={() => go('google')}>Continue with Google</button>
       <button type="button" className="btn" onClick={() => go('linkedin_oidc')}>Continue with LinkedIn</button>
     </div>
