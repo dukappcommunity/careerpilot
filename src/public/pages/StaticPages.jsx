@@ -284,33 +284,91 @@ export const EditorialPolicyPage = () => (
   </Prose>
 );
 
+/** Long-form legal page: plain-language summary, numbered sections and an "On this page" index (anchor links, no JS). */
+function LegalDoc({ title, path, updated, intro, summary, sections }) {
+  return (
+    <PublicLayout crumbs={[['Home', '/'], [title, path]]}>
+      <header className="pub-hero pub-hero--sm">
+        <p className="pub-eyebrow">Legal</p>
+        <h1 className="pub-title">{title}</h1>
+        <p className="small muted">Last updated {updated}</p>
+      </header>
+      <div className="pl-layout lg-layout">
+        <article className="lg-main">
+          <p className="pl-answer">{intro}</p>
+          <aside className="pg-answer" aria-label="In short">
+            <strong>In short</strong>
+            <ul className="lg-short">{summary.map((x) => <li key={x}><Check size={15} aria-hidden="true" />{x}</li>)}</ul>
+          </aside>
+          {sections.map(([id, heading, body], i) => (
+            <section key={id} id={id} className="pl-card lg-section" aria-labelledby={`${id}-h`}>
+              <h2 id={`${id}-h`} className="lg-section__h"><span className="lg-section__n" aria-hidden="true">{i + 1}</span>{heading}</h2>
+              <div className="prose lg-body">{body}</div>
+            </section>
+          ))}
+        </article>
+        <aside className="pl-side" aria-label="On this page">
+          <nav className="pl-card lg-toc" aria-label="Sections">
+            <strong className="pl-card__h">On this page</strong>
+            <ol>{sections.map(([id, heading]) => <li key={id}><a href={`#${id}`}>{heading}</a></li>)}</ol>
+          </nav>
+          <div className="pl-card">
+            <strong>Your data, your controls</strong>
+            <p className="small">Export or delete everything, and change what you allow, in Settings → Privacy &amp; data.</p>
+            <a className="btn pl-apply__btn" href="/app/settings/privacy">Manage your data</a>
+            <a className="btn pl-apply__btn" href="/faq">Read the FAQ</a>
+          </div>
+        </aside>
+      </div>
+    </PublicLayout>
+  );
+}
+
 export const PrivacyPage = () => (
-  <Prose title="Privacy policy" updated="14 December 2026">
-    <p>This policy explains, in plain language, what CareerPilot does with your information. It is written to meet the GDPR (EU/UK), Rwanda's Law No. 058/2021 on the protection of personal data and privacy, Kenya's Data Protection Act, Nigeria's NDPA and the CCPA.</p>
-    <h2>What we collect and why</h2>
-    <ul>
-      <li><strong>Profile and resume</strong>: to match you with listings (your consent: matching).</li>
-      <li><strong>AI processing</strong>: your resume and profile are sent to our AI provider, Anthropic (Claude), to parse your resume and draft text, only if you allow it. The provider does not train on this data and processes it under a data processing agreement.</li>
-      <li><strong>Mailbox access</strong>: only if you connect Gmail or Outlook, to create and send the application emails you approve. Reply tracking is separate and optional and reads only the threads CareerPilot started.</li>
-      <li><strong>Sharing with employers</strong>: only the exact content you approve for each application.</li>
-    </ul>
-    <h2>Your rights</h2>
-    <p>You can see, export and delete your data at any time in Settings. Deleting your account removes your documents and revokes mailbox tokens immediately; backups expire within 30 days. We keep an audit log of automated actions as long as legally required.</p>
-    <h2>Security</h2>
-    <p>Documents are stored privately and only served through short-lived links. Mailbox tokens are encrypted. Every table is protected so that only you can reach your data.</p>
-  </Prose>
+  <LegalDoc
+    title="Privacy policy"
+    path="/privacy"
+    updated="14 December 2026"
+    intro="This policy explains, in plain language, what CareerPilot does with your information. It is written to meet the GDPR (EU/UK), Rwanda's Law No. 058/2021 on the protection of personal data and privacy, Kenya's Data Protection Act, Nigeria's NDPA and the CCPA."
+    summary={[
+      'Your profile is used to match you with listings and prepare the applications you approve.',
+      'AI processing and mailbox access happen only if you allow them.',
+      'Employers receive only the exact content you approve.',
+      'You can see, export and delete your data at any time.',
+    ]}
+    sections={[
+      ['collect', 'What we collect and why', (
+        <ul>
+          <li><strong>Profile and resume</strong>: to match you with listings (your consent: matching).</li>
+          <li><strong>AI processing</strong>: your resume and profile are sent to our AI provider, Anthropic (Claude), to parse your resume and draft text, only if you allow it. The provider does not train on this data and processes it under a data processing agreement.</li>
+          <li><strong>Mailbox access</strong>: only if you connect Gmail or Outlook, to create and send the application emails you approve. Reply tracking is separate and optional and reads only the threads CareerPilot started.</li>
+          <li><strong>Sharing with employers</strong>: only the exact content you approve for each application.</li>
+        </ul>
+      )],
+      ['rights', 'Your rights', <p key="r">You can see, export and delete your data at any time in Settings. Deleting your account removes your documents and revokes mailbox tokens immediately; backups expire within 30 days. We keep an audit log of automated actions as long as legally required.</p>],
+      ['security', 'Security', <p key="s">Documents are stored privately and only served through short-lived links. Mailbox tokens are encrypted. Every table is protected so that only you can reach your data.</p>],
+    ]}
+  />
 );
 
 export const TermsPage = () => (
-  <Prose title="Terms of service" updated="14 December 2026">
-    <p>By using CareerPilot you agree to these terms.</p>
-    <ul>
-      <li>CareerPilot prepares applications; you decide what is sent. Applications are sent as you, from your identity, only with your approval.</li>
-      <li>Keep your profile truthful. Do not use CareerPilot to send content you have not reviewed.</li>
-      <li>Listings come from third parties. We check them, but always confirm details on the official page. We never ask you to pay to apply, and you should never pay a fee to apply for a job or scholarship.</li>
-      <li>We may suspend accounts that misuse the service, for example to send unsolicited applications at scale.</li>
-    </ul>
-  </Prose>
+  <LegalDoc
+    title="Terms of service"
+    path="/terms"
+    updated="14 December 2026"
+    intro="By using CareerPilot you agree to these terms."
+    summary={[
+      'You decide what is sent; nothing goes out without your approval.',
+      'Keep your profile truthful and review what you send.',
+      'Confirm details on the official page, and never pay a fee to apply.',
+    ]}
+    sections={[
+      ['applications', 'Your applications', <p key="a">CareerPilot prepares applications; you decide what is sent. Applications are sent as you, from your identity, only with your approval.</p>],
+      ['honesty', 'Keeping it truthful', <p key="h">Keep your profile truthful. Do not use CareerPilot to send content you have not reviewed.</p>],
+      ['listings', 'Listings from third parties', <p key="l">Listings come from third parties. We check them, but always confirm details on the official page. We never ask you to pay to apply, and you should never pay a fee to apply for a job or scholarship.</p>],
+      ['misuse', 'Misuse', <p key="m">We may suspend accounts that misuse the service, for example to send unsolicited applications at scale.</p>],
+    ]}
+  />
 );
 
 const readMinutes = (md = '') => Math.max(1, Math.round(md.split(/\s+/).filter(Boolean).length / 220));
