@@ -1,7 +1,7 @@
 // Onboarding: consent -> upload resume -> review parsed profile -> portfolio links -> preferences -> notifications -> automation level.
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { ArrowLeft, Check } from 'lucide-react';
+import { ArrowLeft, Check, Eye, Gauge, KeyRound, PauseCircle, ShieldCheck, Workflow } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useConsents, useSetConsent, useUpdateUser } from '@/hooks/useProfile';
 import { UploadForm } from './DocumentsPanel';
@@ -44,6 +44,56 @@ function Step({ title, intro, children, wide = false }) {
       </div>
       {children}
     </section>
+  );
+}
+
+const AUTOMATION = [
+  ['approve_each', ShieldCheck, 'mint', 'Ask me before every action', true, 'We prepare applications and emails; nothing is sent until you approve that exact content.',
+    ['You review every application before it goes', 'Approve, edit or skip each one', 'Best while you get to know CareerPilot']],
+  ['rules', Workflow, 'lavender', 'Let me set narrow standing rules later', false, 'For example: "jobs scoring 85+ from Greenhouse boards, using Resume v3, max 5 a day". Rules are off until you create one.',
+    ['Nothing is automated until you write a rule', 'Each rule names the exact resume it may use', 'Anything outside a rule still waits for you']],
+];
+const SAFETY = [
+  [Eye, 'See before send', 'The exact fields, files and text, every time.'],
+  [KeyRound, 'One-time approvals', 'An approval covers that exact content only.'],
+  [PauseCircle, 'One pause switch', 'Stops all automation instantly.'],
+  [Gauge, 'Daily limits', 'At most 20 a day, 3 per employer a week.'],
+];
+
+/** Last step: choose approve-each or standing rules, then finish onboarding in one save. */
+function AutomationChoice({ user, updateUser, onFinish }) {
+  const [level, setLevel] = useState(user?.automation_level ?? 'approve_each');
+  return (
+    <>
+      <div className="auto-options" role="radiogroup" aria-label="How applications get sent">
+        {AUTOMATION.map(([value, Icon, tone, title, recommended, body, points]) => (
+          <label key={value} className="auto-option">
+            <input type="radio" name="automation_level" value={value} checked={level === value} onChange={() => setLevel(value)} />
+            <span className="auto-option__top">
+              <span className="pf-kind__icon" style={{ background: `var(--${tone})` }} aria-hidden="true"><Icon size={20} /></span>
+              {recommended && <span className="auto-badge">Recommended</span>}
+            </span>
+            <span className="auto-option__title">{title}</span>
+            <span className="hint">{body}</span>
+            <ul className="auto-points">{points.map((p) => <li key={p}><Check size={14} strokeWidth={3} aria-hidden="true" />{p}</li>)}</ul>
+          </label>
+        ))}
+      </div>
+      <section className="pf-card stack" aria-labelledby="safety-h">
+        <h2 id="safety-h" className="pf-card__title">Always on, whichever you choose</h2>
+        <ul className="auto-safety">
+          {SAFETY.map(([Icon, t, d]) => <li key={t}><span className="pf-group__icon" style={{ background: 'var(--slate)' }} aria-hidden="true"><Icon size={16} /></span><span><strong>{t}</strong><span className="hint" style={{ display: 'block' }}>{d}</span></span></li>)}
+        </ul>
+      </section>
+      <div className="pe-bar">
+        <div className="pe-bar__progress"><span className="small">Last step. You can change this at any time in Settings.</span></div>
+        <button type="button" className="btn btn-primary" disabled={updateUser.isPending} onClick={async () => {
+          // One save: the chosen level and "onboarded", so the route guard does not send the user back here.
+          await updateUser.mutateAsync({ automation_level: level, onboarding_step: 'done' });
+          onFinish();
+        }}><Check size={16} aria-hidden="true" /> {updateUser.isPending ? 'Finishing…' : 'Finish setup'}</button>
+      </div>
+    </>
   );
 }
 
@@ -120,22 +170,8 @@ export default function Onboarding() {
       )}
 
       {step === 'automation' && (
-        <Step title="How much should CareerPilot do for you?" intro="You can change this at any time, and one switch pauses everything.">
-          <label className="choice-card">
-            <input type="radio" name="auto" defaultChecked onChange={() => updateUser.mutate({ automation_level: 'approve_each' })} />
-            <span><strong>Ask me before every action (recommended)</strong><br /><span className="small muted">We prepare applications and emails; nothing is sent until you approve that exact content.</span></span>
-          </label>
-          <label className="choice-card">
-            <input type="radio" name="auto" onChange={() => updateUser.mutate({ automation_level: 'rules' })} />
-            <span><strong>Let me set narrow standing rules later</strong><br /><span className="small muted">For example: "jobs scoring 85+ from Greenhouse boards, using Resume v3, max 5 a day". Rules are off until you create one, and one switch pauses everything.</span></span>
-          </label>
-          <div className="wizard-actions">
-            <button className="btn btn-primary" disabled={updateUser.isPending} onClick={async () => {
-              // Wait until the account is marked as onboarded, or the route guard would send the user back here.
-              await updateUser.mutateAsync({ onboarding_step: 'done' });
-              navigate('/app');
-            }}><Check size={16} /> Finish</button>
-          </div>
+        <Step title="How much should CareerPilot do for you?" intro="Pick how applications get sent. You can switch at any time in Settings → Automation.">
+          <AutomationChoice user={user} updateUser={updateUser} onFinish={() => navigate('/app')} />
         </Step>
       )}
     </div>
