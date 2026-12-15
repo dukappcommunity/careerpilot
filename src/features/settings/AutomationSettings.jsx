@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from '@/lib/toast';
-import { PauseCircle, PlayCircle, Plus, Trash2 } from 'lucide-react';
+import { Eye, Gauge, KeyRound, PauseCircle, PlayCircle, Plus, ShieldCheck, Trash2, Workflow } from 'lucide-react';
+import { Toggle } from './FormParts';
 import { CATEGORIES, automationRuleSchema } from '@core/schemas.js';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
@@ -28,12 +29,12 @@ function RuleForm({ onDone }) {
   });
   const multi = (name, options) => (
     <Controller control={control} name={name} render={({ field }) => (
-      <div className="row">{options.map(([v, l]) => <button type="button" key={v} className="pill" aria-pressed={field.value?.includes(v)} onClick={() => field.onChange(field.value?.includes(v) ? field.value.filter((x) => x !== v) : [...(field.value ?? []), v])}>{l}</button>)}</div>
+      <div className="choice-chips">{options.map(([v, l]) => <button type="button" key={v} className="choice-chip" aria-pressed={field.value?.includes(v)} onClick={() => field.onChange(field.value?.includes(v) ? field.value.filter((x) => x !== v) : [...(field.value ?? []), v])}>{l}</button>)}</div>
     )} />
   );
   if (!resumes.length) return <p className="notice notice-warn">Upload a resume first: every rule names the exact resume version it may use.</p>;
   return (
-    <form className="card stack" onSubmit={handleSubmit(async (v) => { await save.mutateAsync(v); toast.success('Rule saved and active.'); onDone(); })} noValidate>
+    <form className="auto-ruleform stack" onSubmit={handleSubmit(async (v) => { await save.mutateAsync(v); toast.success('Rule saved and active.'); onDone(); })} noValidate>
       <Field label="Rule name" error={errors.name?.message}><input className="input" {...register('name')} placeholder="e.g. Strong data jobs" /></Field>
       <Field label="Listing types">{multi('scope.types', [['job', 'Jobs'], ['scholarship', 'Scholarships']])}</Field>
       <Field label="How it may be sent" hint="Only routes we can automate: an employer-authorized apply API, or email from your connected mailbox.">{multi('scope.routes', [['api', 'Apply API'], ['email', 'Email']])}</Field>
@@ -69,32 +70,57 @@ export default function AutomationSettings() {
     toast[paused ? 'success' : 'warning'](paused ? 'Automation resumed.' : 'All automation paused. Nothing will be sent automatically.');
   };
 
+  const state = paused ? ['peach', PauseCircle, 'All automation is paused', 'Rules are kept, but nothing is sent without your approval.']
+    : level === 'rules' ? ['lavender', Workflow, 'Standing rules are on', 'Only actions inside an active rule are sent without asking. Everything else waits for you.']
+    : ['mint', ShieldCheck, 'You approve every action', 'Every application and email waits for your approval. This is the default.'];
+  const [tone, StateIcon, title, body] = state;
   return (
     <div className="stack">
-      <section className={`notice ${paused ? 'notice-warn' : 'notice-info'}`} style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-        <div><strong>{paused ? 'All automation is paused' : level === 'rules' ? 'Standing rules are on' : 'You approve every action'}</strong><div className="small">{paused ? 'Rules are kept but nothing is sent without your approval.' : level === 'rules' ? 'Only actions inside an active rule are sent without asking.' : 'Default: every application and email waits for your approval.'}</div></div>
+      <section className="auto-status" style={{ background: `var(--${tone})` }} aria-live="polite">
+        <span className="auto-status__icon" aria-hidden="true"><StateIcon size={22} /></span>
+        <div style={{ minWidth: 0, flex: 1 }}><strong className="auto-status__title">{title}</strong><p className="small">{body}</p></div>
         <button className="btn" onClick={togglePause}>{paused ? <><PlayCircle size={16} /> Resume</> : <><PauseCircle size={16} /> Pause all automation</>}</button>
       </section>
-      <label className="checkbox"><input type="checkbox" checked={level === 'rules'} onChange={(e) => updateUser.mutate({ automation_level: e.target.checked ? 'rules' : 'approve_each' })} /> Allow standing rules (off = approve every action)</label>
+
+      <div className="auto-options" role="radiogroup" aria-label="How applications get sent">
+        {[['approve_each', ShieldCheck, 'mint', 'Ask me before every action', 'Nothing is sent until you approve that exact content.'], ['rules', Workflow, 'lavender', 'Allow narrow standing rules', 'Only what a rule covers is sent automatically, within its daily cap.']].map(([v, Icon, t, label, hint]) => (
+          <label key={v} className="auto-option">
+            <input type="radio" name="automation_level" checked={(level ?? 'approve_each') === v} onChange={() => updateUser.mutate({ automation_level: v })} />
+            <span className="auto-option__top"><span className="pf-kind__icon" style={{ background: `var(--${t})` }} aria-hidden="true"><Icon size={20} /></span></span>
+            <span className="auto-option__title">{label}</span>
+            <span className="hint">{hint}</span>
+          </label>
+        ))}
+      </div>
 
       {level === 'rules' && (
-        <>
-          <div className="spread"><h2 className="card-title">Your rules</h2>{!adding && <button className="btn btn-sm" onClick={() => setAdding(true)}><Plus size={16} /> New rule</button>}</div>
+        <section className="pf-card stack" aria-labelledby="rules-h">
+          <div className="spread"><h2 id="rules-h" className="pf-card__title">Your rules <span className="doc-count">{rules?.length ?? 0}</span></h2>{!adding && <button className="btn btn-sm btn-primary" onClick={() => setAdding(true)}><Plus size={16} /> New rule</button>}</div>
           {adding && <RuleForm onDone={() => setAdding(false)} />}
-          {!rules?.length && !adding && <EmptyState title="No rules yet">Create a narrow rule, for example jobs scoring 85+ from Greenhouse boards using one resume, max 5 a day.</EmptyState>}
+          {!rules?.length && !adding && <p className="link-empty">No rules yet. Create a narrow one, for example jobs scoring 85+ from Greenhouse boards using one resume, max 5 a day.</p>}
           <ul className="list-plain stack-sm">
             {(rules ?? []).map((r) => (
-              <li key={r.id} className="card spread">
-                <div style={{ minWidth: 0 }}><strong>{r.name}</strong> {r.active ? <span className="state state-filled">Active</span> : <span className="state state-missing">Off</span>}<div className="small muted">{describe(r, docs)}</div></div>
-                <div className="row">
-                  <button className="btn btn-sm" onClick={() => save.mutate({ ...r, active: !r.active })}>{r.active ? 'Turn off' : 'Turn on'}</button>
-                  <button className="btn btn-sm icon-btn" aria-label={`Delete rule ${r.name}`} onClick={() => del.mutate(r.id)}><Trash2 size={16} /></button>
+              <li key={r.id} className="auto-rule" data-active={r.active}>
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <strong>{r.name}</strong>
+                  <p className="hint">{describe(r, docs)}</p>
                 </div>
+                <Toggle label={r.active ? 'On' : 'Off'} checked={!!r.active} onChange={() => save.mutate({ ...r, active: !r.active })} aria-label={`Rule ${r.name} active`} />
+                <button className="btn btn-sm icon-btn btn-ghost" aria-label={`Delete rule ${r.name}`} onClick={() => del.mutate(r.id)}><Trash2 size={16} /></button>
               </li>
             ))}
           </ul>
-        </>
+        </section>
       )}
+
+      <section className="pf-card stack" aria-labelledby="safe-h">
+        <h2 id="safe-h" className="pf-card__title">Always on</h2>
+        <ul className="auto-safety">
+          {[[Eye, 'See before send', 'The exact fields, files and text, every time.'], [KeyRound, 'One-time approvals', 'An approval covers that exact content only.'], [PauseCircle, 'One pause switch', 'Stops all automation instantly.'], [Gauge, 'Daily limits', 'At most 20 a day, 1 per listing, 3 per employer a week.']].map(([Icon, t, d]) => (
+            <li key={t}><span className="pf-group__icon" style={{ background: 'var(--slate)' }} aria-hidden="true"><Icon size={16} /></span><span><strong>{t}</strong><span className="hint" style={{ display: 'block' }}>{d}</span></span></li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }

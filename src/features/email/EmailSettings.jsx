@@ -2,7 +2,8 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { toast } from '@/lib/toast';
-import { Mail, Unplug } from 'lucide-react';
+import { CheckCircle2, Mail, MailCheck, Reply, Unplug } from 'lucide-react';
+import { Group, Toggle } from '../settings/FormParts';
 import { callFunction, supabase } from '@/lib/supabase';
 import { useEmailAccounts } from '@/hooks/useDashboard';
 import { useEmailAction } from '@/hooks/useApplications';
@@ -42,40 +43,60 @@ export default function EmailSettings() {
     }
   };
 
+  const canConnect = !!consents?.email_access;
   return (
     <div className="stack">
       <p className="muted">Applications go out from your own address. We draft each email and only send it after you approve that exact message. Without a mailbox, you get a ready-to-send copy instead.</p>
-      <label className="card checkbox" style={{ alignItems: 'flex-start' }}>
-        <input type="checkbox" checked={consents?.email_access ?? false} onChange={(e) => setConsent.mutate({ purpose: 'email_access', granted: e.target.checked })} />
-        <span><strong>{CONSENT_TEXT.email_access.title}</strong><br /><span className="small muted">{CONSENT_TEXT.email_access.body}</span></span>
-      </label>
-      <label className="card checkbox" style={{ alignItems: 'flex-start' }}>
-        <input type="checkbox" checked={replies} onChange={(e) => { setReplies(e.target.checked); setConsent.mutate({ purpose: 'reply_tracking', granted: e.target.checked }); }} />
-        <span><strong>{CONSENT_TEXT.reply_tracking.title} (optional)</strong><br /><span className="small muted">{CONSENT_TEXT.reply_tracking.body} Google treats this as a sensitive permission.</span></span>
-      </label>
-      <div className="row">
-        <button className="btn btn-primary" disabled={!consents?.email_access} onClick={() => connect('gmail')}><Mail size={16} /> Connect Gmail</button>
-        <button className="btn btn-primary" disabled={!consents?.email_access} onClick={() => connect('outlook')}><Mail size={16} /> Connect Outlook</button>
+
+      <div className="pf-card stack">
+        <h2 className="pf-card__title">1 · Permissions</h2>
+        <Group icon={MailCheck} tone="sky" title={CONSENT_TEXT.email_access.title} hint="Needed to connect a mailbox.">
+          <Toggle label="Allow sending from my mailbox" hint={CONSENT_TEXT.email_access.body} checked={consents?.email_access ?? false} onChange={(e) => setConsent.mutate({ purpose: 'email_access', granted: e.target.checked })} />
+        </Group>
+        <Group icon={Reply} tone="lavender" title={`${CONSENT_TEXT.reply_tracking.title} (optional)`} hint="Google treats this as a sensitive permission.">
+          <Toggle label="Track replies" hint={CONSENT_TEXT.reply_tracking.body} checked={replies} onChange={(e) => { setReplies(e.target.checked); setConsent.mutate({ purpose: 'reply_tracking', granted: e.target.checked }); }} />
+        </Group>
+      </div>
+
+      <div className="pf-card stack">
+        <h2 className="pf-card__title">2 · Connect a mailbox</h2>
+        <div className="em-providers">
+          {[['gmail', 'Gmail', 'Google Workspace or personal Gmail'], ['outlook', 'Outlook', 'Microsoft 365, Outlook.com or Hotmail']].map(([id, name, hint]) => (
+            <div key={id} className="em-provider">
+              <span className="em-provider__icon" aria-hidden="true"><Mail size={20} /></span>
+              <div style={{ minWidth: 0, flex: 1 }}><strong>{name}</strong><span className="hint" style={{ display: 'block' }}>{hint}</span></div>
+              <button className="btn btn-sm btn-primary" disabled={!canConnect} onClick={() => connect(id)}>Connect {name}</button>
+            </div>
+          ))}
+        </div>
+        {!canConnect && <p className="hint">Turn on “Allow sending from my mailbox” above first.</p>}
       </div>
 
       {isLoading ? <LineSkeleton /> : !accounts?.length ? (
         <EmptyState icon={Mail} title="No mailbox connected">Connect one to send approved application emails from your own address.</EmptyState>
       ) : (
-        <ul className="list-plain stack-sm">
-          {accounts.map((a) => (
-            <li key={a.id} className="card spread">
-              <div>
-                <strong>{a.address}</strong> <span className="muted small">({a.provider})</span>
-                <div className="small">Status: <span className={`state state-${a.status === 'connected' ? 'filled' : 'missing'}`}>{a.status}</span>{a.last_error ? ` · ${a.last_error}` : ''}</div>
-                <div className="small muted">Permissions: {[...new Set((a.scopes ?? []).map(scopeLabel).filter(Boolean))].join(', ') || '–'}</div>
-              </div>
-              <div className="row">
-                {a.reply_tracking && a.status === 'connected' && <button className="btn btn-sm" onClick={async () => { await supabase.from('email_accounts').update({ reply_tracking: false }).eq('id', a.id); setConsent.mutate({ purpose: 'reply_tracking', granted: false }); refetch(); }}>Stop reply tracking</button>}
-                {a.status === 'connected' && <button className="btn btn-sm" onClick={() => window.confirm(`Disconnect ${a.address}? We will revoke access and delete the stored token.`) && action.mutate({ action: 'disconnect', account_id: a.id }, { onSuccess: () => toast.success('Disconnected and revoked.') })}><Unplug size={16} /> Disconnect</button>}
-              </div>
-            </li>
-          ))}
-        </ul>
+        <section className="pf-card stack" aria-labelledby="acc-h">
+          <h2 id="acc-h" className="pf-card__title">Connected</h2>
+          <ul className="list-plain stack-sm">
+            {accounts.map((a) => (
+              <li key={a.id} className="em-account">
+                <span className="em-provider__icon" style={{ background: a.status === 'connected' ? 'var(--mint)' : 'var(--danger-bg)' }} aria-hidden="true">{a.status === 'connected' ? <CheckCircle2 size={20} /> : <Unplug size={20} />}</span>
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <strong>{a.address}</strong> <span className="hint">({a.provider})</span>
+                  <div className="row" style={{ gap: 6, marginTop: 4 }}>
+                    <span className={`link-status link-status--${a.status === 'connected' ? 'ok' : 'bad'}`}>{a.status}</span>
+                    {[...new Set((a.scopes ?? []).map(scopeLabel).filter(Boolean))].map((sc) => <span key={sc} className="app-chip">{sc}</span>)}
+                  </div>
+                  {a.last_error && <p className="error-text small">{a.last_error}</p>}
+                </div>
+                <div className="row" style={{ gap: 6 }}>
+                  {a.reply_tracking && a.status === 'connected' && <button className="btn btn-sm" onClick={async () => { await supabase.from('email_accounts').update({ reply_tracking: false }).eq('id', a.id); setConsent.mutate({ purpose: 'reply_tracking', granted: false }); refetch(); }}>Stop reply tracking</button>}
+                  {a.status === 'connected' && <button className="btn btn-sm" onClick={() => window.confirm(`Disconnect ${a.address}? We will revoke access and delete the stored token.`) && action.mutate({ action: 'disconnect', account_id: a.id }, { onSuccess: () => toast.success('Disconnected and revoked.') })}><Unplug size={16} /> Disconnect</button>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </div>
   );

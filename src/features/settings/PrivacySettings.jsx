@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { toast } from '@/lib/toast';
-import { Download, Trash2 } from 'lucide-react';
+import { Bot, Building2, Download, MailCheck, Reply, Sparkles, Trash2 } from 'lucide-react';
+import { Toggle } from './FormParts';
 import { callFunction } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
 import { useConsents, useSetConsent } from '@/hooks/useProfile';
@@ -14,6 +15,8 @@ export const CONSENT_TEXT = {
   reply_tracking: { title: 'Track replies to my applications', body: 'Read replies only in the email threads CareerPilot started, to suggest status updates. Unrelated mail is never read or stored.' },
   employer_sharing: { title: 'Share my application with employers', body: 'When you approve an application, the exact fields and files shown in the preview are sent to that organisation. Nothing else is shared.' },
 };
+
+const CONSENT_ICON = { matching: Sparkles, ai_drafting: Bot, email_access: MailCheck, reply_tracking: Reply, employer_sharing: Building2 };
 
 export default function PrivacySettings() {
   const { signOut } = useAuth();
@@ -47,25 +50,37 @@ export default function PrivacySettings() {
 
   return (
     <div className="stack">
-      <section className="card stack" aria-labelledby="consent-h">
-        <h2 id="consent-h" style={{ fontSize: 18 }}>What you allow</h2>
-        {Object.entries(CONSENT_TEXT).map(([k, c]) => (
-          <label key={k} className="checkbox" style={{ alignItems: 'flex-start' }}>
-            <input type="checkbox" checked={consents?.[k] ?? false} onChange={(e) => setConsent.mutate({ purpose: k, granted: e.target.checked })} />
-            <span><strong>{c.title}</strong><br /><span className="small muted">{c.body}</span></span>
-          </label>
-        ))}
+      <section className="pf-card stack" aria-labelledby="consent-h">
+        <div>
+          <h2 id="consent-h" className="pf-card__title">What you allow</h2>
+          <p className="hint">Each permission is separate. Turning one off takes effect straight away.</p>
+        </div>
+        <div className="stack-sm">
+          {Object.entries(CONSENT_TEXT).map(([k, c]) => {
+            const Icon = CONSENT_ICON[k] ?? Sparkles;
+            return (
+              <div key={k} className="pv-consent">
+                <span className="pf-group__icon" style={{ background: 'var(--sky)' }} aria-hidden="true"><Icon size={16} /></span>
+                <Toggle label={c.title} hint={c.body} checked={consents?.[k] ?? false} onChange={(e) => setConsent.mutate({ purpose: k, granted: e.target.checked })} />
+              </div>
+            );
+          })}
+        </div>
       </section>
       <SupportAccess />
-      <section className="card stack-sm" aria-labelledby="export-h">
-        <h2 id="export-h" style={{ fontSize: 18 }}>Export your data</h2>
-        <p className="small muted">A ZIP with everything we hold about you (JSON) and all your files.</p>
-        <button className="btn" style={{ alignSelf: 'flex-start' }} onClick={doExport} disabled={exporting}><Download size={16} /> {exporting ? 'Preparing…' : 'Export all my data'}</button>
+      <section className="pf-card stack" aria-labelledby="export-h">
+        <h2 id="export-h" className="pf-card__title">Your data</h2>
+        <div className="pv-row">
+          <div style={{ minWidth: 0 }}><strong>Export your data</strong><p className="hint">A ZIP with everything we hold about you (JSON) and all your files.</p></div>
+          <button className="btn" onClick={doExport} disabled={exporting}><Download size={16} /> {exporting ? 'Preparing…' : 'Export all my data'}</button>
+        </div>
       </section>
-      <section className="card stack-sm" aria-labelledby="del-h">
-        <h2 id="del-h" style={{ fontSize: 18 }}>Delete your account</h2>
-        <p className="small muted">Deletes your profile, documents, applications and matches now, and revokes mailbox access. This cannot be undone.</p>
-        <button className="btn btn-danger" style={{ alignSelf: 'flex-start' }} onClick={() => setDeleting(true)}><Trash2 size={16} /> Delete my account</button>
+      <section className="pv-danger" aria-labelledby="del-h">
+        <div style={{ minWidth: 0 }}>
+          <h2 id="del-h" className="pv-danger__title">Delete your account</h2>
+          <p className="small">Deletes your profile, documents, applications and matches now, and revokes mailbox access. This cannot be undone.</p>
+        </div>
+        <button className="btn btn-danger" onClick={() => setDeleting(true)}><Trash2 size={16} /> Delete my account</button>
       </section>
       <Dialog open={deleting} onClose={() => setDeleting(false)} title="Delete your account?">
         <div className="stack">

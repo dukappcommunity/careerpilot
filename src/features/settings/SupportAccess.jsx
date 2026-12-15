@@ -39,8 +39,8 @@ export default function SupportAccess() {
   });
   const active = (g) => !g.revoked_at && new Date(g.expires_at) > new Date();
   return (
-    <section className="card stack-sm" aria-labelledby="support-h">
-      <h2 id="support-h" className="row" style={{ fontSize: 18 }}><LifeBuoy size={18} aria-hidden="true" /> Support access to your documents</h2>
+    <section className="pf-card stack" aria-labelledby="support-h">
+      <h2 id="support-h" className="row" style={{ fontSize: 16, gap: 8 }}><LifeBuoy size={18} aria-hidden="true" /> Support access to your documents</h2>
       <p className="small muted">Our team cannot see your documents. If you need help with one, give temporary access here. Every viewing appears in your activity log, and you can revoke access at any time.</p>
       <form className="row" onSubmit={(e) => { e.preventDefault(); if (reason.trim().length >= 3) grant.mutate(); else toast.error('Say briefly what you need help with.'); }}>
         <input className="input" style={{ flex: 1, minWidth: 200 }} aria-label="What do you need help with?" placeholder="What do you need help with?" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} />
