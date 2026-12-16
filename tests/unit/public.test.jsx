@@ -203,3 +203,19 @@ describe('numbered pages and work arrangement', () => {
     expect(workLabel({ remote_type: 'fully_remote', employment_type: 'part_time' })).toBe('Part-time · Remote');
   });
 });
+
+describe('job description sections', () => {
+  it('keeps only sections the AI found, and shows them under the four headings', async () => {
+    const { sectionsOrNull } = await import('@core/merge.js');
+    expect(sectionsOrNull({ about_company: ' ', responsibilities: [], requirements: [], offer: [] })).toBeNull();
+    const s = sectionsOrNull({ about_company: 'One Acre Fund supplies smallholder farmers.', responsibilities: ['Lead field teams', ''], requirements: ["Bachelor's degree"], offer: [] });
+    expect(s.responsibilities).toEqual(['Lead field teams']);
+    const { default: DescriptionSections } = await import('@/components/DescriptionSections');
+    const html = renderToString(<DescriptionSections sections={s} organization="One Acre Fund" />);
+    expect(html).toContain('About One Acre Fund');
+    expect(html).toContain('What you will be doing');
+    expect(html).toContain('What we are looking for');
+    expect(html).not.toContain('What we offer');
+    expect(html).toContain('does not list pay or benefits');
+  });
+});

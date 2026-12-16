@@ -4,6 +4,7 @@ import KeyFacts, { eligibilityText } from '@/components/KeyFacts';
 import { CATEGORY_LABEL, EMPLOYMENT_LABEL, LEVEL_LABEL, REMOTE_LABEL, WORK_LABEL, countryName, deadlineLabel, fmtDate, initials, payLabel, workLabel } from '@/lib/format';
 import { lastPage, pageNumbers } from '@/lib/pagination';
 import PublicLayout from '../PublicLayout';
+import DescriptionSections from '@/components/DescriptionSections';
 import { CATEGORY_TO_SLUG, COUNTRY_TO_SLUG, LEVEL_SLUGS } from '../taxonomy';
 
 export function PublicCard({ o }) {
@@ -125,7 +126,7 @@ export function ListingPage({ data }) {
   const { o, similar, crumbs, closed } = data;
   const dl = deadlineLabel(o.deadline);
   const pay = o.type === 'job' ? payLabel(o)?.base : o.funding_type === 'full' ? 'Fully funded' : o.funding_type === 'partial' ? 'Partially funded' : null;
-  const where = o.type === 'job' ? REMOTE_LABEL[o.remote_type] : countryName(o.host_country);
+  const where = o.type === 'job' ? [workLabel(o), o.remote_type !== 'fully_remote' ? o.locations?.[0] : null].filter(Boolean).join(' · ') || null : countryName(o.host_country);
   const apply = o.application_url || o.source_url;
   // Some sources (Remote OK) require a followed link back; others get nofollow.
   const rel = o.source_follow_links ? 'noopener noreferrer' : 'noopener noreferrer nofollow';
@@ -141,7 +142,7 @@ export function ListingPage({ data }) {
       <header className={`pl-hero cat-${o.category}`}>
         <span className="pl-hero__logo" aria-hidden="true">{initials(o.organization)}</span>
         <div style={{ minWidth: 0 }}>
-          <span className="chip">{o.type === 'job' ? 'Remote job' : 'Scholarship'} · {CATEGORY_LABEL[o.category]}</span>
+          <span className="chip">{o.type === 'job' ? 'Job' : 'Scholarship'} · {CATEGORY_LABEL[o.category]}</span>
           <h1 className="pl-hero__title">{o.title}</h1>
           <p className="pl-hero__org">{o.organization}</p>
           <ul className="pl-hero__meta">
@@ -157,7 +158,10 @@ export function ListingPage({ data }) {
         <article className="pl-main">
           <p className="pl-answer">{answerFor(o)}</p>
           <section className="pl-card" aria-labelledby="kf"><h2 id="kf" className="pl-card__h">Key facts</h2><KeyFacts o={o} timeZone="UTC" /></section>
-          {!!(o.requirements ?? []).length && (
+          {o.description_sections && (
+            <section className="pl-card" aria-label="Job description"><DescriptionSections sections={o.description_sections} organization={o.organization} /><p className="hint">Organized by CareerPilot from the original posting. The official page is the reference.</p></section>
+          )}
+          {!o.description_sections && !!(o.requirements ?? []).length && (
             <section className="pl-card"><h2 className="pl-card__h">Requirements</h2><ul className="pl-checks">{o.requirements.map((r) => <li key={r}><Check size={15} aria-hidden="true" />{r}</li>)}</ul></section>
           )}
           {!!(o.skills ?? []).length && (

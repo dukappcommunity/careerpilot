@@ -23,7 +23,7 @@ export const resumeParse = {
 
 export const listingExtract = {
   id: 'listing-extract',
-  version: 1,
+  version: 2,
   system: [
     'You extract structured fields from a job or scholarship listing for a matching service.',
     UNTRUSTED_RULE,
@@ -35,6 +35,12 @@ export const listingExtract = {
     'apply_email only if the listing explicitly asks applicants to send applications to that address.',
     'ai_essay_policy: quote the programme\'s stated rule on AI-written essays, or null.',
     'unverifiable: list facts that look important but could not be confirmed from the text (e.g. "deadline", "funding amount").',
+    'sections (jobs; for scholarships use null and []): re-organize the posting into four parts for applicants, using ONLY what the posting says:',
+    '  about_company: 1-2 sentences on who the organization is and what it does, or null if the posting does not say.',
+    '  responsibilities: "What you will be doing", short bullet sentences (max 10), each starting with a verb.',
+    '  requirements: "What we are looking for": qualifications, skills, years of experience and education the posting asks for (max 10).',
+    '  offer: "What we offer": salary, benefits, contract type and length, location or remote terms and other incentives the posting states (max 8). [] if none are stated.',
+    '  Keep facts exact (numbers, currencies, degree names). Do not add benefits, salaries or duties the posting does not state. Write in English even if the posting is in French or Kinyarwanda.',
   ].join('\n'),
 };
 

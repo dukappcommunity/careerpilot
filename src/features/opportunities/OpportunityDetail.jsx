@@ -7,6 +7,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useListingDetails, useOpportunity, useRates } from '@/hooks/useOpportunities';
 import { useMatchFor, useSetMatchState } from '@/hooks/useMatches';
 import { useApplicationFor, useStartApplication } from '@/hooks/useApplications';
+import DescriptionSections from '@/components/DescriptionSections';
 import KeyFacts from '@/components/KeyFacts';
 import { DeadlineChip, ErrorState, LineSkeleton, ScoreRing } from '@/components/ui';
 import { bestOverlap } from '@core/timezones.js';
@@ -149,7 +150,13 @@ export default function OpportunityDetail() {
             <KeyFacts o={o} timeZone={user?.time_zone} />
           </section>
 
-          {!!(o.requirements ?? []).length && (
+          {o.description_sections && (
+            <section className="dash-card" aria-label="Job description">
+              <DescriptionSections sections={o.description_sections} organization={o.organization} />
+              <p className="hint">Organized by CareerPilot from the original posting. The official page is the reference.</p>
+            </section>
+          )}
+          {!o.description_sections && !!(o.requirements ?? []).length && (
             <section className="dash-card" aria-labelledby="req-h">
               <h2 id="req-h" className="pf-card__title">Requirements</h2>
               <ul className="opp-checks">{o.requirements.map((r) => <li key={r}><Check size={15} aria-hidden="true" />{r}</li>)}</ul>

@@ -1,6 +1,14 @@
 // Merge LLM extraction into connector fields: structured API data wins; the LLM only fills gaps.
 import { canonicalSkills } from './skills.js';
 
+/** Keep the four description sections only when the AI found something to put in them. */
+export function sectionsOrNull(sec) {
+  if (!sec) return null;
+  const clean = (a) => (Array.isArray(a) ? a.map((x) => String(x).trim()).filter(Boolean).slice(0, 12) : []);
+  const out = { about_company: sec.about_company?.trim() || null, responsibilities: clean(sec.responsibilities), requirements: clean(sec.requirements), offer: clean(sec.offer) };
+  return out.about_company || out.responsibilities.length || out.requirements.length || out.offer.length ? out : null;
+}
+
 export function mergeExtraction(n, x, rawText) {
   if (!x) return {};
   const textLower = rawText.toLowerCase();
@@ -42,6 +50,7 @@ export function mergeExtraction(n, x, rawText) {
       language_tests: { ielts: x.eligibility.ielts, toefl: x.eligibility.toefl },
     },
     required_documents: x.required_documents,
+    description_sections: sectionsOrNull(x.sections),
     number_of_awards: x.number_of_awards,
     ai_essay_policy: x.ai_essay_policy,
   };

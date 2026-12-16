@@ -74,8 +74,13 @@ function Sources() {
     onError: (e) => toast.error(e.message),
   });
   const run = useMutation({ mutationFn: (id) => admin({ action: 'run_source', source_id: id }), onSettled: () => qc.invalidateQueries({ queryKey: ['admin'] }), onSuccess: (r) => toast.success(r.skipped ? `Not run: source is ${r.skipped}` : `Run started: ${r.enqueued ?? 0} listings queued${r.out_of_scope ? `, ${r.out_of_scope} outside this source's scope skipped` : ''}`), onError: (e) => toast.error(e.message) });
+  const reprocess = useMutation({ mutationFn: () => admin({ action: 'reprocess_listings' }), onSuccess: (r) => toast.success(`${r.listings} listings from ${r.sources} sources will be re-read on their next run. Use Run now to start.`), onError: (e) => toast.error(e.message) });
   return (
     <div className="stack">
+      <div className="row" style={{ justifyContent: 'space-between', gap: 12 }}>
+        <p className="hint" style={{ margin: 0, flex: 1, minWidth: 220 }}>Rebuild descriptions re-reads every open listing on its source&apos;s next run, so the AI step adds the four description sections and work arrangement. It uses AI credits for each listing.</p>
+        <button className="btn btn-sm" disabled={reprocess.isPending} onClick={() => { if (window.confirm('Re-read every open listing on the next runs? This uses AI credits for each listing.')) reprocess.mutate(); }}>{reprocess.isPending ? 'Marking…' : 'Rebuild descriptions'}</button>
+      </div>
       <p className="notice notice-info small"><ShieldCheck size={16} aria-hidden="true" /> A source can only be enabled after its terms are reviewed (URL + date). Turning it off stops all fetching immediately. Review every 6 months.</p>
       <ul className="list-plain stack-sm">
         {(sources ?? []).map((s) => {

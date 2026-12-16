@@ -150,3 +150,9 @@ legend { font-weight: 600; margin-bottom: 8px; }
 .pager__step[aria-disabled='true'], .pager__step:disabled { opacity: 0.4; cursor: default; pointer-events: none; }
 .pager__gap { min-width: 24px; text-align: center; color: var(--ink-2); }
 @media (max-width: 480px) { .pager__step { padding: 0 10px; } .pager__num { min-width: 36px; height: 36px; padding: 0 8px; } }
+
+/* Job description organized into sections (public listing page and app). */
+.desc-sections { display: flex; flex-direction: column; gap: 18px; }
+.desc-section__h { display: flex; align-items: center; gap: 8px; font-size: 17px; margin: 0 0 6px; }
+.desc-section p { margin: 0; line-height: 1.6; }
+.desc-section ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; line-height: 1.55; }

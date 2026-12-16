@@ -221,6 +221,13 @@ export const listingExtractionSchema = z.object({
   required_documents: z.array(z.string()),
   number_of_awards: z.number().nullable(),
   ai_essay_policy: nstr,
+  // Jobs: the posting re-organized into four sections, from the posting only (empty when the posting does not say).
+  sections: z.object({
+    about_company: nstr,
+    responsibilities: z.array(z.string()),
+    requirements: z.array(z.string()),
+    offer: z.array(z.string()),
+  }),
   unverifiable: z.array(z.string()),
 });
 

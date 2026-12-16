@@ -26,6 +26,7 @@ const Body = z.discriminatedUnion('action', [
     config: z.record(z.string(), z.any()).default({}), tos_url: z.url().optional(), attribution: z.string().max(300).optional(),
   }) }),
   z.object({ action: z.literal('run_source'), source_id: z.uuid() }),
+  z.object({ action: z.literal('reprocess_listings') }),
   z.object({ action: z.literal('curate_url'), url: z.url({ protocol: /^https$/ }), type: z.enum(['job', 'scholarship']).default('scholarship'), organization: z.string().min(2).max(200), title: z.string().min(2).max(300) }),
   z.object({ action: z.literal('support_documents'), email: z.email() }),
   z.object({ action: z.literal('review_listing'), opportunity_id: z.uuid(), decision: z.enum(['publish', 'reject', 'close']), patch: z.record(z.string(), z.any()).optional() }),
@@ -67,6 +68,18 @@ serve(async (req) => {
       if (error) throw new HttpError(400, error.message);
       await log('source.created', data.id, body.source);
       return json(req, { id: data.id });
+    }
+    case 'reprocess_listings': {
+      // Re-read every open listing of every enabled source on its next run (AI step again: description sections,
+      // work arrangement, summary). Nothing is deleted; unchanged listings are simply processed again.
+      const { data: srcs } = await admin.from('sources').select('id').eq('enabled', true).neq('connector', 'manual');
+      const ids = (srcs ?? []).map((s) => s.id);
+      if (!ids.length) return json(req, { listings: 0, sources: 0 });
+      const { data: rows, error } = await admin.from('opportunities').update({ content_hash: null }).in('source_id', ids).in('status', ['open', 'closing_soon', 'unverified', 'pending_review']).select('id');
+      if (error) throw new HttpError(400, error.message);
+      await admin.from('sources').update({ last_run_at: null, etag: null, last_modified: null }).in('id', ids);
+      await log('listings.reprocess', null, { sources: ids.length, listings: rows?.length ?? 0 });
+      return json(req, { listings: rows?.length ?? 0, sources: ids.length });
     }
     case 'run_source':
       return json(req, await runSource(admin, body.source_id));

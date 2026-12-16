@@ -24,7 +24,7 @@ export function useOpportunityPage(params, page = 1) {
 }
 
 const DETAIL_COLUMNS =
-  'id, type, slug, title, organization, organization_domain, logo_url, category, source_url, application_url, apply_email, apply_routes, apply_instructions, summary, external_id, requirements, posted_at, deadline, deadline_tz, locations, eligible_countries, languages, last_verified, link_ok, status, flags, remote_type, allowed_timezones, employment_type, seniority, min_years_experience, salary_min, salary_max, salary_currency, salary_period, skills, preferred_skills, visa_sponsorship, degree_levels, fields_of_study, host_country, host_institution, funding_type, coverage, eligibility, required_documents, number_of_awards, ai_essay_policy, source:sources(name, attribution, connector)';
+  'id, type, slug, title, organization, organization_domain, logo_url, category, source_url, application_url, apply_email, apply_routes, apply_instructions, summary, external_id, requirements, posted_at, deadline, deadline_tz, locations, eligible_countries, languages, last_verified, link_ok, status, flags, remote_type, allowed_timezones, employment_type, seniority, min_years_experience, salary_min, salary_max, salary_currency, salary_period, skills, preferred_skills, visa_sponsorship, degree_levels, fields_of_study, host_country, host_institution, funding_type, coverage, eligibility, required_documents, number_of_awards, ai_essay_policy, description_sections, work_arrangement, source:sources(name, attribution, connector)';
 
 const fetchOpportunity = async (id) => unwrap(await supabase.from('opportunities').select(DETAIL_COLUMNS).eq('id', id).single());
 
