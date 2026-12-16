@@ -1,0 +1,60 @@
+{
+ "name": "Kuda Technologies Ltd",
+ "description": null,
+ "jobs": [
+  {
+   "title": "Senior Data Analyst",
+   "shortcode": "A1B2C3D4E5",
+   "code": "",
+   "employment_type": "Full-time",
+   "telecommuting": false,
+   "department": "Data",
+   "url": "https://apply.workable.com/j/A1B2C3D4E5",
+   "shortlink": "https://apply.workable.com/j/A1B2C3D4E5",
+   "application_url": "https://apply.workable.com/j/A1B2C3D4E5/apply",
+   "published_on": "2026-12-01",
+   "created_at": "2026-12-01",
+   "country": "Nigeria",
+   "city": "Lagos",
+   "state": "Lagos",
+   "education": "",
+   "experience": "Mid-Senior level",
+   "function": "Analyst",
+   "industry": "Financial Services",
+   "locations": [
+    {
+     "country": "Nigeria",
+     "countryCode": "NG",
+     "city": "Lagos",
+     "region": "Lagos",
+     "hidden": false
+    }
+   ],
+   "description": "<p>We are looking for a <strong>Senior Data Analyst</strong> with SQL and Python.</p>"
+  },
+  {
+   "title": "Lifecycle Marketing Manager",
+   "shortcode": "F6G7H8I9J0",
+   "employment_type": "Full-time",
+   "telecommuting": true,
+   "department": "Marketing",
+   "url": "https://apply.workable.com/j/F6G7H8I9J0",
+   "shortlink": "https://apply.workable.com/j/F6G7H8I9J0",
+   "application_url": "https://apply.workable.com/j/F6G7H8I9J0/apply",
+   "published_on": "2026-12-03",
+   "country": "Nigeria",
+   "city": "",
+   "state": "",
+   "locations": [
+    {
+     "country": "Nigeria",
+     "countryCode": "NG",
+     "city": "",
+     "region": "",
+     "hidden": false
+    }
+   ],
+   "description": "<p>Own email and push campaigns.</p>"
+  }
+ ]
+}

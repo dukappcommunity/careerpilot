@@ -1,0 +1,86 @@
+{
+ "id": "743999924988493",
+ "name": "Credit Sales Officer",
+ "uuid": "c13c7be4-54c2-4cb5-b3f2-fba8c323caf3",
+ "jobId": "1a76da4e-d735-485b-9b72-f0b9e14b1b83",
+ "jobAdId": "0f71b01c-1da7-4353-aca3-73f4dbed95e8",
+ "defaultJobAd": true,
+ "refNumber": "REF2E",
+ "company": {
+  "name": "PalmPay",
+  "identifier": "PalmPay"
+ },
+ "location": {
+  "city": "Lagos",
+  "region": "LA",
+  "country": "ng",
+  "address": "Opebi Road 20",
+  "postalCode": "101233",
+  "remote": false,
+  "hybrid": false,
+  "latitude": "6.593879599999999",
+  "longitude": "3.3572389",
+  "fullLocation": "Lagos, LA, Nigeria"
+ },
+ "customField": [
+  {
+   "fieldId": "COUNTRY",
+   "fieldLabel": "Country/Region",
+   "valueId": "ng",
+   "valueLabel": "Nigeria"
+  },
+  {
+   "fieldId": "64dcc5e26fe254118a4973da",
+   "fieldLabel": "Brands",
+   "valueId": "default",
+   "valueLabel": "PalmPay"
+  }
+ ],
+ "releasedDate": "2023-08-16T16:23:51.391Z",
+ "postingUrl": "https://jobs.smartrecruiters.com/PalmPay/743999924988493-credit-sales-officer",
+ "applyUrl": "https://jobs.smartrecruiters.com/PalmPay/743999924988493-credit-sales-officer?oga=true",
+ "referralUrl": "https://jobs.smartrecruiters.com/external-referrals/company/PalmPay/publication/c13c7be4-54c2-4cb5-b3f2-fba8c323caf3?dcr_ci=PalmPay",
+ "jobAd": {
+  "sections": {
+   "companyDescription": {
+    "title": "Company Description",
+    "text": "<p>PalmPay is a pan-African Fintech company currently operating in Nigeria, Ghana, Kenya, Uganda, and Tanzania and expanding to other markets this year. We are reinventing the payments experience by making it easy and reliable for everyone to transfer money, pay bills and shop online.</p>"
+   },
+   "jobDescription": {
+    "title": "Job Description",
+    "text": "<ul><li><strong>Client Relationship Building:</strong> Foster and maintain lasting relationships with clients, identifying their financial needs and offering appropriate credit solutions.</li><li><strong>Credit Assessment:</strong> Evaluate credit applications, analyze financial data, and utilize credit scoring models to make informed lending decisions.</li><li><strong>Sales Strategy:</strong> Promote and sell credit products to both individual and business clients, exceeding sales targets through strategic outreach.</li><li><strong>Customized Solutions:</strong> Collaborate with clients to understand their unique requirements and recommend credit solutions aligned with their financial goals.</li><li><strong>Negotiation:</strong> Skillfully negotiate terms, interest rates, and repayment schedules to ensure mutually beneficial agreements.</li><li><strong>Documentation &amp; Compliance:</strong> Prepare accurate credit applications, ensuring adherence to legal and regulatory requirements.</li></ul>"
+   },
+   "qualifications": {
+    "title": "Qualifications",
+    "text": "<ul><li>Bachelor's degree in Finance, Business Administration, or a related field.</li><li>3+ years of successful sales experience, preferably in the finance sector.</li><li>Strong understanding of credit products and lending practices.</li><li>Exceptional communication and interpersonal skills.</li><li>Results-oriented mindset with a track record of meeting or exceeding sales targets.</li><li>Proficiency in CRM software, Microsoft Office Suite, and related tools.</li><li>Ethical conduct and a commitment to confidentiality.</li></ul>"
+   },
+   "additionalInformation": {
+    "title": "Additional Information",
+    "text": ""
+   }
+  }
+ },
+ "active": true,
+ "visibility": "PUBLIC",
+ "industry": {
+  "id": "financial_services",
+  "label": "Financial Services"
+ },
+ "function": {
+  "id": "sales",
+  "label": "Sales"
+ },
+ "experienceLevel": {
+  "id": "mid_senior_level",
+  "label": "Mid-Senior Level"
+ },
+ "typeOfEmployment": {
+  "id": "contract",
+  "label": "Contract"
+ },
+ "language": {
+  "code": "en",
+  "label": "English",
+  "labelNative": "English (US)"
+ }
+}

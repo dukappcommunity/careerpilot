@@ -60,7 +60,7 @@ function Sources() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'sources'] }),
     onError: (e) => toast.error(e.message),
   });
-  const run = useMutation({ mutationFn: (id) => admin({ action: 'run_source', source_id: id }), onSuccess: (r) => toast.success(`Run started: ${r.enqueued ?? 0} listings queued`), onError: (e) => toast.error(e.message) });
+  const run = useMutation({ mutationFn: (id) => admin({ action: 'run_source', source_id: id }), onSuccess: (r) => toast.success(r.skipped ? `Not run: source is ${r.skipped}` : `Run started: ${r.enqueued ?? 0} listings queued${r.out_of_scope ? `, ${r.out_of_scope} outside this source's scope skipped` : ''}`), onError: (e) => toast.error(e.message) });
   return (
     <div className="stack">
       <p className="notice notice-info small"><ShieldCheck size={16} aria-hidden="true" /> A source can only be enabled after its terms are reviewed (URL + date). Turning it off stops all fetching immediately. Review every 6 months.</p>
@@ -72,7 +72,8 @@ function Sources() {
             <li key={s.id} className="adm-source" data-enabled={!!s.enabled}>
               <div className="adm-source__main">
                 <div className="row" style={{ gap: 8 }}><strong>{s.name}</strong>{failing && <span className="link-status link-status--bad">Failing</span>}</div>
-                <span className="hint">{s.key} · {s.access_method}{s.allow_structured_data ? '' : ' · no JobPosting markup'} · last run {s.last_run_at ? ago(s.last_run_at) : 'never'}</span>
+                <span className="hint">{s.key} · {s.access_method}{s.connector === 'manual' ? '' : ` · every ${s.schedule_every_hours ?? 24} h`}{s.config?.scope ? ` · ${s.config.scope === 'remote' ? 'remote roles only' : 'Africa and remote roles only'}` : ''}{s.config?.pages ? ` · ${s.config.pages.length} official pages` : ''}{s.allow_structured_data ? '' : ' · no JobPosting markup'} · last run {s.last_run_at ? ago(s.last_run_at) : 'never'}</span>
+                {s.connector === 'reliefweb' && !s.config?.appname && <span className="hint" style={{ color: 'var(--danger)' }}>Needs a ReliefWeb app name: request one at apidoc.reliefweb.int, then add it under Terms.</span>}
                 <div className="row" style={{ gap: 6, marginTop: 4 }}>
                   {!s.tos_reviewed_at ? <span className="link-status link-status--bad">Terms not reviewed</span>
                     : stale ? <span className="app-chip app-chip--soon">Review due · {fmtDate(s.tos_reviewed_at)}</span>
@@ -94,12 +95,21 @@ function Sources() {
           <form className="stack" onSubmit={(e) => {
             e.preventDefault();
             const f = new FormData(e.currentTarget);
-            update.mutate({ id: editing.id, patch: { tos_url: f.get('tos_url'), tos_reviewed_at: f.get('reviewed'), tos_notes: f.get('notes'), attribution: f.get('attribution') || null, republish_allowed: f.get('republish') === 'on', allow_structured_data: f.get('jsonld') === 'on' } }, { onSuccess: () => setEditing(null) });
+            const patch = { tos_url: f.get('tos_url'), tos_reviewed_at: f.get('reviewed'), tos_notes: f.get('notes'), attribution: f.get('attribution') || null, republish_allowed: f.get('republish') === 'on', allow_structured_data: f.get('jsonld') === 'on' };
+            if (f.get('every')) patch.schedule_every_hours = Number(f.get('every'));
+            if (editing.connector === 'reliefweb') patch.config = { ...(editing.config ?? {}), appname: String(f.get('appname') ?? '').trim() || undefined };
+            update.mutate({ id: editing.id, patch }, { onSuccess: () => setEditing(null) });
           }}>
             <Field label="Terms URL"><input name="tos_url" className="input" type="url" required defaultValue={editing.tos_url ?? ''} /></Field>
             <Field label="Reviewed on"><input name="reviewed" className="input" type="date" required defaultValue={editing.tos_reviewed_at ?? new Date().toISOString().slice(0, 10)} /></Field>
             <Field label="What is allowed"><textarea name="notes" className="textarea" defaultValue={editing.tos_notes ?? ''} /></Field>
             <Field label="Attribution text"><input name="attribution" className="input" defaultValue={editing.attribution ?? ''} /></Field>
+            {editing.connector !== 'manual' && (
+              <Field label="Fetch every"><select name="every" className="input" defaultValue={String(editing.schedule_every_hours ?? 24)}>{[1, 2, 3, 4, 6, 8, 12, 24].map((h) => <option key={h} value={h}>{h === 24 ? 'Once a day' : `${h} hours`}</option>)}</select></Field>
+            )}
+            {editing.connector === 'reliefweb' && (
+              <Field label="ReliefWeb app name (approved by ReliefWeb)"><input name="appname" className="input" pattern="[A-Za-z0-9._-]{3,}" defaultValue={editing.config?.appname ?? ''} placeholder="e.g. careerpilot-abc123" /></Field>
+            )}
             <label className="checkbox"><input type="checkbox" name="republish" defaultChecked={editing.republish_allowed} /> Terms allow republishing full descriptions</label>
             <label className="checkbox"><input type="checkbox" name="jsonld" defaultChecked={editing.allow_structured_data} /> Terms allow JobPosting markup (Google Jobs)</label>
             {update.isError && <p className="notice notice-danger small" role="alert"><ShieldAlert size={16} aria-hidden="true" /> Not saved: {update.error?.message}{update.error?.status ? ` (error ${update.error.status})` : ''}</p>}

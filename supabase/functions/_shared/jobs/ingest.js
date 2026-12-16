@@ -11,6 +11,7 @@ import { LlmUnavailable, structured, untrusted } from '../llm.js';
 import { embed, listingText, toVector } from '../embeddings.js';
 import { listingExtract } from '../prompts/index.js';
 import { announce, listingUrl } from '../publish.js';
+import { canonicalUrl, inScope, regionRank } from '../core/region.js';
 
 /** A cached listing not seen in the source for this long leaves the cache (tolerates a failed daily run or two). */
 export const CACHE_TTL_MS = 3 * 86400000;
@@ -30,9 +31,15 @@ export async function runSource(admin, sourceId, { fetchFn } = {}) {
       return { run_id: run.id, notModified: true };
     }
     let enqueued = 0;
+    let outOfScope = 0;
     for (const raw of out.items) {
       try {
         const n = normalizedListingSchema.parse(connector.normalize(raw, source));
+        // Per-source scope, e.g. only a company's Africa and remote roles (sources.config.scope).
+        if (!inScope(n, source.config?.scope)) {
+          outOfScope++;
+          continue;
+        }
         await admin.rpc('enqueue', { p_queue: 'ingest', p_message: { kind: 'listing', source_id: source.id, run_id: run.id, listing: n } });
         enqueued++;
       } catch (e) {
@@ -63,7 +70,7 @@ export async function runSource(admin, sourceId, { fetchFn } = {}) {
     await announce(closedUrls);
     await admin.from('sources').update({ etag: out.etag ?? null, last_modified: out.lastModified ?? null }).eq('id', source.id);
     await finishRun(admin, run.id, source, 'ok');
-    return { run_id: run.id, enqueued, closed };
+    return { run_id: run.id, enqueued, out_of_scope: outOfScope, closed };
   } catch (e) {
     await admin.rpc('add_run_error', { p_run: run.id, p_error: { stage: 'fetch', message: String(e.message).slice(0, 300) } });
     await finishRun(admin, run.id, source, 'failed');
@@ -108,7 +115,7 @@ export async function extractFields(n, admin = null) {
 export async function processListing(admin, msg) {
   const { source_id: sourceId, run_id: runId } = msg;
   const n = normalizedListingSchema.parse(msg.listing);
-  const { data: source } = await admin.from('sources').select('id, enabled, connector').eq('id', sourceId).single();
+  const { data: source } = await admin.from('sources').select('id, enabled, connector, config').eq('id', sourceId).single();
   if (!source?.enabled) return { skipped: 'source disabled' };
   const hash = await contentHash(n);
   const now = new Date().toISOString();
@@ -143,6 +150,9 @@ export async function processListing(admin, msg) {
     apply_email: applyEmail,
     apply_routes: [...new Set([...(n.apply_routes ?? ['link']), ...(applyEmail ? ['email'] : [])])],
   };
+  if (row.type === 'scholarship') row.category = 'scholarships';
+  // Rwanda first, then East Africa, Africa and roles open worldwide (public lists sort by this, then by date).
+  row.region_rank = regionRank(row);
   if (!row.summary) row.summary = null; // no LLM: the public page shows key facts only and stays noindex until reviewed
   if (row.apply_instructions == null && applyEmail) {
     const notes = emailInstructions(raw);
@@ -169,7 +179,21 @@ export async function processListing(admin, msg) {
     return { updated: link.opportunity_id };
   }
 
-  // Cross-source dedupe: same organization, then key or embedding similarity.
+  // Cross-source dedupe 1: the same apply page (ignoring tracking parameters) is the same opportunity.
+  const canon = canonicalUrl(row.application_url ?? row.source_url);
+  if (canon) {
+    const urls = [...new Set([row.application_url, row.source_url, canon, `https://${canon.replace(/^https?:\/\//, '')}`, `https://www.${canon.replace(/^https?:\/\//, '')}`].filter(Boolean))];
+    const { data: sameUrl } = await admin.from('opportunities').select('id, application_url, source_url').eq('type', n.type)
+      .in('status', ['open', 'closing_soon', 'unverified', 'flagged', 'pending_review']).in('application_url', urls).limit(5);
+    const hit = (sameUrl ?? []).find((o) => canonicalUrl(o.application_url) === canon);
+    if (hit) {
+      await admin.from('opportunity_sources').upsert({ opportunity_id: hit.id, source_id: sourceId, external_id: n.external_id, source_url: n.source_url, last_seen: now });
+      await admin.from('opportunities').update({ last_seen_at: now, ...(cacheExpiresAt ? { cache_expires_at: cacheExpiresAt } : {}) }).eq('id', hit.id);
+      return { duplicate_of: hit.id, key: canon };
+    }
+  }
+
+  // Cross-source dedupe 2: same organization, then key or embedding similarity.
   const { data: sameOrg } = await admin.from('opportunities').select('id, type, title, organization, remote_type, locations, embedding')
     .eq('type', n.type).ilike('organization', n.organization.replace(/[%_]/g, '')).in('status', ['open', 'closing_soon', 'unverified', 'flagged']).limit(50);
   const candidate = { ...row, embedding: vec };
@@ -181,13 +205,15 @@ export async function processListing(admin, msg) {
   }
 
   row.status = statusFor(flags, 'open');
+  // Sources whose facts come from reading a page (official_pages) wait for an admin before publication.
+  if (source.config?.review_new && row.status !== 'flagged') row.status = 'pending_review';
   row.slug = listingSlug({ title: n.title, organization: n.organization, remote: n.remote_type === 'fully_remote', externalKey: `${source.connector}:${n.external_id}` });
   const { data: created, error } = await admin.from('opportunities').insert(row).select('id, status, type, slug').single();
   if (error) throw new Error(`insert failed: ${error.message}`);
   await admin.from('opportunity_sources').insert({ opportunity_id: created.id, source_id: sourceId, external_id: n.external_id, source_url: n.source_url });
   await admin.rpc('bump_run', { p_run: runId, p_field: 'new' });
   if (created.status === 'flagged') await admin.rpc('bump_run', { p_run: runId, p_field: 'flagged' });
-  else {
+  else if (created.status !== 'pending_review') {
     await admin.rpc('enqueue', { p_queue: 'match', p_message: { kind: 'listing', opportunity_id: created.id } });
     await announce([listingUrl(created)]);
   }

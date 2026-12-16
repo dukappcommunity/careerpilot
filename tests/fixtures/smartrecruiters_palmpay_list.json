@@ -1,0 +1,70 @@
+{
+ "offset": 0,
+ "limit": 100,
+ "totalFound": 1,
+ "content": [
+  {
+   "id": "743999924988493",
+   "name": "Credit Sales Officer",
+   "uuid": "c13c7be4-54c2-4cb5-b3f2-fba8c323caf3",
+   "jobAdId": "0f71b01c-1da7-4353-aca3-73f4dbed95e8",
+   "defaultJobAd": true,
+   "refNumber": "REF2E",
+   "company": {
+    "identifier": "PalmPay",
+    "name": "PalmPay"
+   },
+   "releasedDate": "2023-08-16T16:23:51.391Z",
+   "location": {
+    "city": "Lagos",
+    "region": "LA",
+    "country": "ng",
+    "address": "Opebi Road 20",
+    "postalCode": "101233",
+    "remote": false,
+    "hybrid": false,
+    "latitude": "6.593879599999999",
+    "longitude": "3.3572389",
+    "fullLocation": "Lagos, LA, Nigeria"
+   },
+   "industry": {
+    "id": "financial_services",
+    "label": "Financial Services"
+   },
+   "department": {},
+   "function": {
+    "id": "sales",
+    "label": "Sales"
+   },
+   "typeOfEmployment": {
+    "id": "contract",
+    "label": "Contract"
+   },
+   "experienceLevel": {
+    "id": "mid_senior_level",
+    "label": "Mid-Senior Level"
+   },
+   "customField": [
+    {
+     "fieldId": "COUNTRY",
+     "fieldLabel": "Country/Region",
+     "valueId": "ng",
+     "valueLabel": "Nigeria"
+    },
+    {
+     "fieldId": "64dcc5e26fe254118a4973da",
+     "fieldLabel": "Brands",
+     "valueId": "default",
+     "valueLabel": "PalmPay"
+    }
+   ],
+   "visibility": "PUBLIC",
+   "ref": "https://api.smartrecruiters.com/v1/companies/palmpay/postings/743999924988493",
+   "language": {
+    "code": "en",
+    "label": "English",
+    "labelNative": "English (US)"
+   }
+  }
+ ]
+}

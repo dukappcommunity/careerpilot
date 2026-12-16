@@ -1,0 +1,69 @@
+[
+ {
+  "last_updated": 1797414007,
+  "legal": "API Terms of Service: Please link back (with follow, and without nofollow!) to the URL on Remote OK and mention Remote OK as a source, so we get traffic back from your site. If you do not we'll have to suspend API access.\n\nPlease don't use the Remote OK logo without written permission as it's a registered trademark, please DO use our name Remote OK though."
+ },
+ {
+  "slug": "remote-talent-acquisition-consultant-browserstack-1138994",
+  "id": "1138994",
+  "epoch": 1797327622,
+  "date": "2026-12-15T09:40:22+00:00",
+  "company": "BrowserStack",
+  "company_logo": "",
+  "position": "Talent Acquisition Consultant",
+  "tags": [
+   "programming"
+  ],
+  "description": "<p><b>Who are we and what do we do?</b></p><p></p><p>BrowserStack is the world's leading software testing platform powering over two million tests every day across 22 global data centers. BrowserStack's products help developers build bug-free software for the 5 billion internet users accessing websites and mobile applications through millions of combinations of digital <span><span><span><span><span><span><span><span>environments\u00e2\u0080\u0094devices,</span></span></span></span></span></span></span></span> browsers, operating systems, and versions. We help Tesco, Shell, NVIDIA, Discovery, Wells Fargo, and over 50,000 customers deliver quality software at speed by moving testing to our Cloud. With BrowserStack, Dev and QA teams can move fast while delivering an amazing experience for every customer.</p><p></p><p>BrowserStack was founded by Ritesh Arora and Nakul Aggarwal in 2011 with the vision of becoming the testing infrastructure for the internet. We recently secured $200 million in Series B funding at a $4 billion valuation in June 2021.</p><p></p><p>At BrowserStack we solve real problems\u00e2\u0080\u0094each day is a unique challenge and an opportunity to make a difference. We strive to be open, transparent, and collaborative, so no feat is too big to achieve. BrowserStack is an extension of its people and a place where they can grow both professionally and personally. To that effect, we\u00e2\u0080\u0099re humbled to be recognized\u00c2\u00a0 by leading organizations around the world:</p><ul><li><p>BrowserStack is Great Place to Work-Certified\u00e2\u0084\u00a2 2020-21</p></li><li><p>Named \u00e2\u0080\u009cSaaS Startup of the Year\u00e2\u0080\u009d in 2022 by SaaSBOOMi</p></li><li><p>Ranked in Forbes Cloud 100 in 2021 - for the second time</p></li><li><p>Featured in LinkedIn Top Startups India 2018</p></li></ul><p></p><p></p><p><b>Location: This is a fully remote position, open to candidates residing anywhere in India.<br /><br />Employment Type:</b> <span>Contractual role for <b>12 months</b>.<br /><br /></span><b>Role In a Nutshell<br /><br /></b>",
+  "location": "Asia",
+  "apply_url": "https://remoteOK.com/remote-jobs/remote-talent-acquisition-consultant-browserstack-1138994",
+  "original": true,
+  "verified": true,
+  "salary_min": 0,
+  "salary_max": 0,
+  "logo": "",
+  "url": "https://remoteOK.com/remote-jobs/remote-talent-acquisition-consultant-browserstack-1138994"
+ },
+ {
+  "slug": "remote-senior-applied-research-scientist-computational-geometry-and-meshing-nvidia-1138992",
+  "id": "1138992",
+  "epoch": 1797325222,
+  "date": "2026-12-15T09:00:22+00:00",
+  "company": "NVIDIA",
+  "company_logo": "",
+  "position": "Senior Applied Research Scientist \u00e2\u0080\u0093 Computational Geometry and Meshing",
+  "tags": [
+   "programming"
+  ],
+  "description": "<p>Industrial simulation depends on turning product and device geometry into valid, efficient discretizations. This role will advance computational geometry, meshing, simulation-ready representations, and AI-native algorithms for NVIDIA GPU platforms.</p><p></p><p>We are looking for an applied researcher who can build methods that move design data reliably from CAD to simulation. You will develop geometry, meshing, and discretization algorithms that improve robustness, numerical accuracy, and end-to-end performance across CAE, EDA, semiconductor, and scientific-computing workflows. Join us in reinventing the geometric foundation of engineering simulation!</p><p></p><p><b>What you'll be doing:</b></p><ul><li><p>Build algorithms for computational geometry, computer-aided engineering and design interoperability, mesh generation, mesh adaptation, spatial data structures, and curved discretization.</p></li><li><p>Investigate differentiable geometry, AI-native geometry processing, learning-based meshing and discretization, and design-to-simulation workflows for inverse design, simulation-ready digital twins, and autonomous engineering workflows.</p></li><li><p>Explore solver- and hardware-aware geometry and discretization methods that jointly optimize mesh quality, numerical accuracy, robustness, and comprehensive simulation efficiency.</p></li><li><p>Define benchmarks for mesh quality, geometry conversion, discretization accuracy, robustness, downstream solver impact, and end-to-end simulation performance.</p></li><li><p>Collaborate with teams across Omniverse, OpenUSD, Warp, solver engineering, NVIDIA Research, universities, and industrial partners involved in computer-aided engineering, electronic design automation, chip manufacturing, electronics, and digital twin workflows.</p></li></ul><p></p><p><b>What we need to see:</b></p><ul><li><p>",
+  "location": "US Only",
+  "apply_url": "https://remoteOK.com/remote-jobs/remote-senior-applied-research-scientist-computational-geometry-and-meshing-nvidia-1138992",
+  "original": true,
+  "verified": true,
+  "salary_min": 0,
+  "salary_max": 0,
+  "logo": "",
+  "url": "https://remoteOK.com/remote-jobs/remote-senior-applied-research-scientist-computational-geometry-and-meshing-nvidia-1138992"
+ },
+ {
+  "slug": "remote-senior-reliability-engineer-dgx-cloud-nvidia-1138991",
+  "id": "1138991",
+  "epoch": 1797324021,
+  "date": "2026-12-15T08:40:21+00:00",
+  "company": "NVIDIA",
+  "company_logo": "",
+  "position": "Senior Reliability Engineer, DGX Cloud",
+  "tags": [
+   "programming"
+  ],
+  "description": "<p>Be a member of NVIDIA dedicated to DGX Cloud's approach to reliability and incident management. We are looking for engineers with a strong background in incident management fundamentals who are interested in operating and enhancing tooling, reporting, automation, and AI to support the operational flywheel across a highly dynamic organization. Our work covers incident response and management throughout the incident life cycle, root cause analysis, AI-supported post-incident reviews, and the processes that help the organization improve after each failure. We are adding operational depth to a strong incident management software team, focused on distributed-system failure, fleet-scale reliability, concurrency, saturation, and resource and hardware constraints.</p><br /><p><span><b>What you'll be doing:</b></span></p><ul><li><span>Lead incident response for high-severity incidents and turn each incident into mechanisms that prevent the class of failure from recurring.</span></li><li>Coordinate engineers and domain experts from multiple teams during incidents, ensuring timely and meaningful communication.</li><li>Partner with engineering teams post-incident to facilitate the retrospective process and shepherd corrective action through to production.</li><li><span>Incorporate incident table top exercises, resilience testing, error simulation, and adaptability evaluation into the group's regular activities.</span></li><li><span>Mentor engineers on operational practices, on-call response, and incident handling.</span></li><li>Contribute to and evolve incident response processes, tools, and training. Help foster a blame-aware, learning-oriented culture around incidents<br /></li></ul><p><span><b>What we need to see:</b></span></p><ul><li><span>8+ years of experience managing extensive operational systems in production environments.</span></li><li><span>BS or MS in Computer Science, Engineering, or a related field, or equivalent experience.</span></li><li><span>",
+  "location": "US Only",
+  "apply_url": "https://remoteOK.com/remote-jobs/remote-senior-reliability-engineer-dgx-cloud-nvidia-1138991",
+  "original": true,
+  "verified": true,
+  "salary_min": 0,
+  "salary_max": 0,
+  "logo": "",
+  "url": "https://remoteOK.com/remote-jobs/remote-senior-reliability-engineer-dgx-cloud-nvidia-1138991"
+ }
+]

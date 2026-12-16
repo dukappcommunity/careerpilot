@@ -10,7 +10,7 @@ import { CATEGORY_LABEL, fmtDate } from '@/lib/format';
 export const FAQ = [
   ['Is CareerPilot free?', 'Yes. Creating a profile, getting matches and preparing applications is free.'],
   ['Will CareerPilot apply to jobs without asking me?', 'No. By default every application and email waits for your approval, and you see exactly what will be sent first. You can optionally set narrow standing rules (for example, jobs scoring 85+ on certain boards, max 5 a day) and pause all automation with one switch.'],
-  ['Where do the listings come from?', 'From official job-board APIs (such as Greenhouse and Lever), public feeds such as Remotive, and official scholarship programme pages added by our editors. We do not scrape LinkedIn, Indeed or Glassdoor.'],
+  ['Where do the listings come from?', 'From employers\' own public job boards (Greenhouse, Lever, Ashby, SmartRecruiters, Workable), NGO and UN listings from ReliefWeb, public remote-job feeds such as Remotive and Remote OK, and official scholarship programme pages. Every listing names its source and links to the official page. Listings in Rwanda and East Africa are shown first. We do not scrape LinkedIn, Indeed or Glassdoor.'],
   ['Does CareerPilot write my essays?', 'For scholarship essays we give an outline and feedback based on your real background, because many programmes forbid AI-written essays. Cover letters and emails are drafted only from facts in your profile, and you review them before sending.'],
   ['How do I know a scholarship is real?', 'Every scholarship is approved by an editor and re-checked daily. We hide listings that ask for fees or bank details, and every page shows when it was last verified and links to the official source.'],
   ['Can I delete my data?', 'Yes. You can export everything or delete your account at any time from Settings. Deleting removes your documents and revokes mailbox access.'],
@@ -163,7 +163,7 @@ export const HowItWorksPage = () => (
     <section aria-labelledby="src-h" className="hw-section hw-two">
       <div className="pl-card">
         <h2 id="src-h" className="hw-step__title">Where listings come from</h2>
-        <p>Official job-board APIs (such as Greenhouse and Lever), public feeds such as Remotive, and official scholarship pages added by our editors. Each source has a recorded terms review. We never scrape sites that forbid it.</p>
+        <p>Employers&apos; own public job boards (Greenhouse, Lever, Ashby, SmartRecruiters, Workable), NGO and UN listings from ReliefWeb, public remote-job feeds such as Remotive and Remote OK, and official scholarship programme pages chosen by our editors. Each source has a recorded terms review, and new scholarship listings are checked by an editor before they appear. We only read pages whose robots.txt allows it and never work around a site that blocks automated access.</p>
         <a className="link" href="/editorial-policy">How we find and verify listings</a>
       </div>
       <div className="pl-card">

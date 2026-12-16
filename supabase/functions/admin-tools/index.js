@@ -7,6 +7,8 @@ import { detectFlags } from '../_shared/core/scam.js';
 import { extractFields, mergeExtraction } from '../_shared/jobs/ingest.js';
 import { embed, listingText, toVector } from '../_shared/embeddings.js';
 import { runSource } from '../_shared/jobs/ingest.js';
+import { CONNECTORS } from '../_shared/connectors/index.js';
+import { regionRank } from '../_shared/core/region.js';
 
 const UA = 'CareerPilotBot/1.0 (+https://careerpilot.app/editorial-policy)';
 
@@ -15,10 +17,11 @@ const Body = z.discriminatedUnion('action', [
   z.object({ action: z.literal('update_source'), source_id: z.uuid(), patch: z.object({
     enabled: z.boolean().optional(), tos_url: z.url().optional(), tos_reviewed_at: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), tos_notes: z.string().max(2000).optional(),
     republish_allowed: z.boolean().optional(), allow_structured_data: z.boolean().optional(), attribution: z.string().max(300).nullable().optional(),
-    schedule_hour: z.number().int().min(0).max(23).optional(), schedule_minute: z.number().int().min(0).max(59).optional(), rate_limit_per_min: z.number().int().min(1).max(600).optional(),
+    schedule_hour: z.number().int().min(0).max(23).optional(), schedule_minute: z.number().int().min(0).max(59).optional(), schedule_every_hours: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(6), z.literal(8), z.literal(12), z.literal(24)]).optional(),
+    config: z.record(z.string(), z.any()).optional(), rate_limit_per_min: z.number().int().min(1).max(600).optional(),
   }) }),
   z.object({ action: z.literal('create_source'), source: z.object({
-    key: z.string().regex(/^[a-z0-9:_-]+$/), connector: z.enum(['greenhouse', 'lever', 'remotive', 'manual']), name: z.string().min(2).max(120),
+    key: z.string().regex(/^[a-z0-9:_-]+$/), connector: z.string().refine((c) => c in CONNECTORS, 'Unknown connector'), name: z.string().min(2).max(120),
     type: z.enum(['job', 'scholarship', 'mixed']), access_method: z.enum(['official_api', 'feed', 'licensed_provider', 'permitted_crawl', 'manual_curation']),
     config: z.record(z.string(), z.any()).default({}), tos_url: z.url().optional(), attribution: z.string().max(300).optional(),
   }) }),
@@ -85,6 +88,7 @@ serve(async (req) => {
         ...Object.fromEntries(Object.entries(merged).filter(([k, v]) => v !== undefined && k !== 'category')),
         slug: listingSlug({ title: body.title, organization: body.organization, externalKey: body.url }), posted_at: new Date().toISOString(), last_verified: new Date().toISOString(),
       };
+      row.region_rank = regionRank(row);
       row.flags = detectFlags({ ...row, description_md: md }); // the page text is used for checks, then discarded
       row.apply_routes = row.apply_email ? ['email', 'link'] : ['link'];
       const [vec] = await embed([listingText({ ...row, description_md: md })]);
@@ -115,7 +119,8 @@ serve(async (req) => {
     case 'review_listing': {
       const patch = Object.fromEntries(Object.entries(body.patch ?? {}).filter(([k]) => EDITABLE.includes(k)));
       const status = body.decision === 'publish' ? 'open' : 'closed';
-      const update = { ...patch, status, last_verified: new Date().toISOString(), ...(status === 'closed' ? { closed_at: new Date().toISOString() } : { flags: [] }) };
+      const { data: current } = await admin.from('opportunities').select('locations, eligible_countries, host_country, remote_type').eq('id', body.opportunity_id).single();
+      const update = { ...patch, region_rank: regionRank({ ...current, ...patch }), status, last_verified: new Date().toISOString(), ...(status === 'closed' ? { closed_at: new Date().toISOString() } : { flags: [] }) };
       const { error } = await admin.from('opportunities').update(update).eq('id', body.opportunity_id);
       if (error) throw new HttpError(400, error.message);
       if (status === 'open') await admin.rpc('enqueue', { p_queue: 'match', p_message: { kind: 'listing', opportunity_id: body.opportunity_id } });

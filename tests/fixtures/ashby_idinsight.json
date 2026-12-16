@@ -1,0 +1,167 @@
+{
+ "jobs": [
+  {
+   "id": "37625d71-3859-401f-9d7d-ddec218db3b8",
+   "title": "Economist (Consultant)",
+   "department": "Client Facing",
+   "team": "Southeast Asia",
+   "employmentType": "PartTime",
+   "location": "Manila, Philippines",
+   "shouldDisplayCompensationOnJobPostings": false,
+   "secondaryLocations": [],
+   "publishedAt": "2026-09-28T09:48:05.214+00:00",
+   "isListed": true,
+   "isRemote": true,
+   "workplaceType": "Hybrid",
+   "address": {
+    "postalAddress": {
+     "postalCode": "1229",
+     "addressRegion": "Metro Manila",
+     "streetAddress": "Deck 2, Medical Plaza Makati, 100 Amorsolo Street, Legazpi Village",
+     "addressCountry": "Philippines",
+     "addressLocality": "Makati City"
+    }
+   },
+   "jobUrl": "https://jobs.ashbyhq.com/idinsight/37625d71-3859-401f-9d7d-ddec218db3b8",
+   "applyUrl": "https://jobs.ashbyhq.com/idinsight/37625d71-3859-401f-9d7d-ddec218db3b8/application",
+   "descriptionHtml": "<h1><strong>About IDinsight</strong></h1><p style=\"min-height:1.5em\"></p><p style=\"min-height:1.5em\"><em>We're a global data and evidence advisory, working with governments, philanthropies, and non-profits to improve lives at scale, using technology and AI where they can deliver the most impact.</em></p><p style=\"min-height:1.5em\"></p><p style=\"min-height:1.5em\">IDinsight is a global nonprofit that equips leaders with the data, evidence and technology to improve lives at scale. We partner with governments, NGOs, multilaterals, and funders to support decisions at every stage of their impact journey \u2013 from bold pilots to nationwide scale-ups. Our teams bring rigorous evidence and practical insights so leaders can make informed decisions that truly change lives. With our partners, we are pioneering the next frontier of social impact, where data and technology accelerate progress for millions. We help leaders overcome the three main barriers to impact:</p><ol style=\"min-height:1.5em\"><li><p style=\"min-height:1.5em\">Figuring out what works</p></li><li><p style=\"min-height:1.5em\">Learning and improving</p></li><li><p style=\"min-height:1.5em\">Reaching and operating at scale</p></li></ol><p style=\"min-height:1.5em\">We work in multiple countries across Asia and Africa. Our work spans a wide range of sectors, including agriculture, education, health, governance, sanitation, financial inclusion, and other areas.</p><p style=\"min-height:1.5em\">We have expertise in a variety of rigorous approaches and methodologies, which we tailor to each client depending on their needs and constraints. To achieve a positive social impact we:</p><ul style=\"min-height:1.5em\"><li><p style=\"min-height:1.5em\">Support our partners with the full \u2018data and evidence\u2019 value chain \u2013 from primary data collection to data systems, monitoring evaluation and learning tools, and data science</p></li><li><p style=\"min-height:1.5em\">Inform funding decisions \u2013 toward high-impact initiatives and away from less effective programs or approaches</p></li><li><p style=\"min-height:1.5em\">Create cutting-edge AI-for-good products that make the delivery of social interventions and learning tools more cost-effective and scalable</p></li></ul><p style=\"min-height:1.5em\">Our diverse, growing team of roughly 250 outstanding colleagues operate in nearly two dozen countries around the world.  Learn more about our mission, values, and principles at <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"http://www.IDinsight.org\"><u>www.IDinsight.org</u></a>.</p><p style=\"min-height:1.5em\"></p><h2><strong>Joining IDinsight at this moment</strong></h2><p style=\"min-height:1.5em\">IDinsight is entering an exciting new phase of growth. As demand for rigorous evidence and AI-enabled solutions accelerates across the sectors and geographies we work in, we are actively investing in our teams, deepening our regional footprint, and expanding the frontier of what data and technology can do for social impact. This is a",
+   "descriptionPlain": "ABOUT IDINSIGHT\n\n\n\nWe're a global data and evidence advisory, working with governments, philanthropies, and non-profits to improve lives at scale, using technology and AI where they can deliver the most impact.\n\n\n\nIDinsight is a global nonprofit that equips leaders with the data, evidence and technology to improve lives at scale. We partner with governments, NGOs, multilaterals, and funders to support decisions at every stage of their impact journey \u2013 from bold pilots to nationwide scale-ups. Our teams bring rigorous evidence and practical insights so leaders can make informed decisions that truly change lives. With our partners, we are pioneering the next frontier of social impact, where data and technology accelerate progress for millions. We help leaders overcome the three main barriers to impact:\n\n 1. Figuring out what works\n\n 2. Learning and improving\n\n 3. Reaching and operating at scale\n\nWe work in multiple countries across Asia and Africa. Our work spans a wide range of sectors, including agriculture, education, health, governance, sanitation, financial inclusion, and other areas.\n\nWe have expertise in a variety of rigorous approaches and methodologies, which we tailor to each client depending on their needs and constraints. To achieve a positive social impact we:\n\n - Support our partners with the full \u2018data and evidence\u2019 value chain \u2013 from primary data collection to data systems, monitoring evaluation and learning tools, and data science\n\n - Inform funding decisions \u2013",
+   "compensation": {
+    "compensationTierSummary": null,
+    "scrapeableCompensationSalarySummary": null,
+    "compensationTiers": [],
+    "summaryComponents": []
+   }
+  },
+  {
+   "id": "6d7836f2-abb0-4974-a192-3ee642a32373",
+   "title": "Field Manager (Philippines)",
+   "department": "Client Facing",
+   "team": "Southeast Asia",
+   "employmentType": "FullTime",
+   "location": "Manila, Philippines",
+   "shouldDisplayCompensationOnJobPostings": false,
+   "secondaryLocations": [],
+   "publishedAt": "2026-10-13T04:33:32.808+00:00",
+   "isListed": true,
+   "isRemote": false,
+   "workplaceType": "OnSite",
+   "address": {
+    "postalAddress": {
+     "postalCode": "1229",
+     "addressRegion": "Metro Manila",
+     "streetAddress": "Deck 2, Medical Plaza Makati, 100 Amorsolo Street, Legazpi Village",
+     "addressCountry": "Philippines",
+     "addressLocality": "Makati City"
+    }
+   },
+   "jobUrl": "https://jobs.ashbyhq.com/idinsight/6d7836f2-abb0-4974-a192-3ee642a32373",
+   "applyUrl": "https://jobs.ashbyhq.com/idinsight/6d7836f2-abb0-4974-a192-3ee642a32373/application",
+   "descriptionHtml": "<h1><strong>About this Opportunity</strong></h1><p style=\"min-height:1.5em\">This is an <strong>evergreen role</strong> at IDinsight. We accept applications on a <em>rolling basis</em> and review them as suitable opportunities open. Applying is an expression of interest in future roles. It is not an offer or a guarantee of consideration for this/any specific role.</p><p style=\"min-height:1.5em\"></p><p style=\"min-height:1.5em\">When a suitable opening arises, shortlisted candidates from our pool are invited into our standard competitive hiring process alongside any new applicants. This process typically includes interviews, exercises, and reference checks. Final selection is based on fit and merit as assessed throughout this process.</p><p style=\"min-height:1.5em\"></p><p style=\"min-height:1.5em\"></p><h1><strong>About IDinsight</strong></h1><p style=\"min-height:1.5em\"><em>We're a global data and evidence advisory, working with governments, philanthropies, and non-profits to improve lives at scale, using technology and AI where they can deliver the most impact.</em></p><p style=\"min-height:1.5em\"></p><p style=\"min-height:1.5em\">IDinsight is a global nonprofit that equips leaders with the data, evidence and technology to improve lives at scale. We partner with governments, NGOs, multilaterals, and funders to support decisions at every stage of their impact journey \u2013 from bold pilots to nationwide scale-ups. Our teams bring rigorous evidence and practical insights so leaders can make informed decisions that truly change lives. With our partners, we are pioneering the next frontier of social impact, where data and technology accelerate progress for millions. We help leaders overcome the three main barriers to impact:</p><ol style=\"min-height:1.5em\"><li><p style=\"min-height:1.5em\">Figuring out what works</p></li><li><p style=\"min-height:1.5em\">Learning and improving</p></li><li><p style=\"min-height:1.5em\">Reaching and operating at scale</p></li></ol><p style=\"min-height:1.5em\">We work in multiple countries across Asia and Africa. Our work spans a wide range of sectors, including agriculture, education, health, governance, sanitation, financial inclusion, and other areas.</p><p style=\"min-height:1.5em\">We have expertise in a variety of rigorous approaches and methodologies, which we tailor to each client depending on their needs and constraints. To achieve a positive social impact we:</p><ul style=\"min-height:1.5em\"><li><p style=\"min-height:1.5em\">Support our partners with the full \u2018data and evidence\u2019 value chain \u2013 from primary data collection to data systems, monitoring evaluation and learning tools, and data science</p></li><li><p style=\"min-height:1.5em\">Inform funding decisions \u2013 toward high-impact initiatives and away from less effective programs or approaches</p></li><li><p style=\"min-height:1.5em\">Create cutting-edge AI-for-good products that make the delivery of social interventions and learning tools more cost-effective and scalable</p></li></ul><",
+   "descriptionPlain": "ABOUT THIS OPPORTUNITY\n\nThis is an evergreen role at IDinsight. We accept applications on a rolling basis and review them as suitable opportunities open. Applying is an expression of interest in future roles. It is not an offer or a guarantee of consideration for this/any specific role.\n\n\n\nWhen a suitable opening arises, shortlisted candidates from our pool are invited into our standard competitive hiring process alongside any new applicants. This process typically includes interviews, exercises, and reference checks. Final selection is based on fit and merit as assessed throughout this process.\n\n\n\n\n\n\nABOUT IDINSIGHT\n\nWe're a global data and evidence advisory, working with governments, philanthropies, and non-profits to improve lives at scale, using technology and AI where they can deliver the most impact.\n\n\n\nIDinsight is a global nonprofit that equips leaders with the data, evidence and technology to improve lives at scale. We partner with governments, NGOs, multilaterals, and funders to support decisions at every stage of their impact journey \u2013 from bold pilots to nationwide scale-ups. Our teams bring rigorous evidence and practical insights so leaders can make informed decisions that truly change lives. With our partners, we are pioneering the next frontier of social impact, where data and technology accelerate progress for millions. We help leaders overcome the three main barriers to impact:\n\n 1. Figuring out what works\n\n 2. Learning and improving\n\n 3. Reaching and operat",
+   "compensation": {
+    "compensationTierSummary": null,
+    "scrapeableCompensationSalarySummary": null,
+    "compensationTiers": [],
+    "summaryComponents": []
+   }
+  },
+  {
+   "id": "edb1b0fd-fe02-453d-8a47-10337c2e4507",
+   "title": "Cost-Effectiveness Unit Lead & Economist I/II",
+   "department": "Research & Evaluation",
+   "team": "Research & Evaluation",
+   "employmentType": "FullTime",
+   "location": "Remote, United States",
+   "shouldDisplayCompensationOnJobPostings": false,
+   "secondaryLocations": [
+    {
+     "location": "Lusaka, Zambia",
+     "address": {
+      "postalAddress": {
+       "postalCode": "10101",
+       "addressRegion": "Lusaka",
+       "streetAddress": "118 Kudu Rd, Kabulonga",
+       "addressCountry": "Zambia",
+       "addressLocality": "Lusaka"
+      }
+     }
+    },
+    {
+     "location": "Delhi, India",
+     "address": {
+      "postalAddress": {
+       "addressCountry": "India"
+      }
+     }
+    },
+    {
+     "location": "Dakar, Senegal",
+     "address": {
+      "postalAddress": {
+       "addressRegion": "Dakar",
+       "streetAddress": "IDinsight West Africa, Route de l'a\u00e9roport, Rue NG 89, Ngor",
+       "addressCountry": "Senegal",
+       "addressLocality": "Dakar"
+      }
+     }
+    },
+    {
+     "location": "Nairobi, Kenya",
+     "address": {
+      "postalAddress": {
+       "postalCode": "00100",
+       "addressRegion": "Nairobi County",
+       "streetAddress": "Raphta Heights, 5th Floor Rhapta Road",
+       "addressCountry": "Kenya",
+       "addressLocality": "Nairobi"
+      }
+     }
+    },
+    {
+     "location": "Rabat, Morocco",
+     "address": {
+      "postalAddress": {
+       "addressRegion": "Rabat-Sal\u00e9-K\u00e9nitra",
+       "streetAddress": "Appartement 5, 3\u1d49 \u00e9tage, Immeuble 74, Rue Oued Ziz, Agdal",
+       "addressCountry": "Morocco",
+       "addressLocality": "Rabat"
+      }
+     }
+    },
+    {
+     "location": "Manila, Philippines",
+     "address": {
+      "postalAddress": {
+       "postalCode": "1229",
+       "addressRegion": "Metro Manila",
+       "streetAddress": "Deck 2, Medical Plaza Makati, 100 Amorsolo Street, Legazpi Village",
+       "addressCountry": "Philippines",
+       "addressLocality": "Makati City"
+      }
+     }
+    }
+   ],
+   "publishedAt": "2026-09-24T16:34:28.262+00:00",
+   "isListed": true,
+   "isRemote": false,
+   "workplaceType": "OnSite",
+   "address": {
+    "postalAddress": {
+     "addressCountry": "United States"
+    }
+   },
+   "jobUrl": "https://jobs.ashbyhq.com/idinsight/edb1b0fd-fe02-453d-8a47-10337c2e4507",
+   "applyUrl": "https://jobs.ashbyhq.com/idinsight/edb1b0fd-fe02-453d-8a47-10337c2e4507/application",
+   "descriptionHtml": "<h1><strong>Cost-Effectiveness Unit Lead &amp; Economist I/II </strong></h1><p style=\"min-height:1.5em\"><strong>Locations: Flexible</strong></p><h2></h2><h2>About IDinsight</h2><p style=\"min-height:1.5em\">We're a global data and evidence advisory, working with governments, philanthropies, and non-profits to improve lives at scale, using technology and AI where they can deliver the most impact.</p><p style=\"min-height:1.5em\"></p><p style=\"min-height:1.5em\">IDinsight is a global nonprofit that equips leaders with the data, evidence and technology to improve lives at scale. We partner with governments, NGOs, multilaterals, and funders to support decisions at every stage of their impact journey \u2013 from bold pilots to nationwide scale-ups. Our teams bring rigorous evidence and practical insights so leaders can make informed decisions that truly change lives. With our partners, we are pioneering the next frontier of social impact, where data and technology accelerate progress for millions. We help leaders overcome the three main barriers to impact:</p><ul style=\"min-height:1.5em\"><li><p style=\"min-height:1.5em\">Figuring out what works</p></li><li><p style=\"min-height:1.5em\">Learning and improving</p></li><li><p style=\"min-height:1.5em\">Reaching and operating at scale</p></li></ul><p style=\"min-height:1.5em\"></p><p style=\"min-height:1.5em\">We work in multiple countries across Asia and Africa. Our work spans a wide range of sectors, including agriculture, education, health, governance, sanitation, financial inclusion, and other areas. </p><p style=\"min-height:1.5em\"></p><p style=\"min-height:1.5em\">We have expertise in a variety of rigorous approaches and methodologies, which we tailor to each client depending on their needs and constraints. To achieve a positive social impact we:</p><ul style=\"min-height:1.5em\"><li><p style=\"min-height:1.5em\">Support our partners with the full \u2018data and evidence\u2019 value chain \u2013 from primary data collection to data systems, monitoring evaluation and learning tools, and data science</p></li><li><p style=\"min-height:1.5em\">Inform funding decisions \u2013 toward high-impact initiatives and away from less effective programs or approaches</p></li><li><p style=\"min-height:1.5em\">Create cutting-edge AI-for-good products that make the delivery of social interventions and learning tools more cost-effective and scalable</p></li></ul><p style=\"min-height:1.5em\"></p><p style=\"min-height:1.5em\">Our diverse, growing team of roughly 250 outstanding colleagues operate in nearly two dozen countries around the world.  Learn more about our mission, values, and principles at <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"http://www.IDinsight.org\">www.IDinsight.org</a>.   </p><p style=\"min-height:1.5em\"></p><p style=\"min-height:1.5em\"><strong>Joining IDinsight at this moment</strong></p><p style=\"min-height:1.5em\">IDinsight is entering an exciting new phase of growth. As demand for rigorous evidence and AI-enabled solutions accelerates ",
+   "descriptionPlain": "COST-EFFECTIVENESS UNIT LEAD & ECONOMIST I/II \n\nLocations: Flexible\n\n\n\n\n\nABOUT IDINSIGHT\n\nWe're a global data and evidence advisory, working with governments, philanthropies, and non-profits to improve lives at scale, using technology and AI where they can deliver the most impact.\n\n\n\nIDinsight is a global nonprofit that equips leaders with the data, evidence and technology to improve lives at scale. We partner with governments, NGOs, multilaterals, and funders to support decisions at every stage of their impact journey \u2013 from bold pilots to nationwide scale-ups. Our teams bring rigorous evidence and practical insights so leaders can make informed decisions that truly change lives. With our partners, we are pioneering the next frontier of social impact, where data and technology accelerate progress for millions. We help leaders overcome the three main barriers to impact:\n\n - Figuring out what works\n\n - Learning and improving\n\n - Reaching and operating at scale\n\n\n\nWe work in multiple countries across Asia and Africa. Our work spans a wide range of sectors, including agriculture, education, health, governance, sanitation, financial inclusion, and other areas. \n\n\n\nWe have expertise in a variety of rigorous approaches and methodologies, which we tailor to each client depending on their needs and constraints. To achieve a positive social impact we:\n\n - Support our partners with the full \u2018data and evidence\u2019 value chain \u2013 from primary data collection to data systems, monitoring evalu",
+   "compensation": {
+    "compensationTierSummary": null,
+    "scrapeableCompensationSalarySummary": null,
+    "compensationTiers": [],
+    "summaryComponents": []
+   }
+  }
+ ],
+ "apiVersion": "1"
+}

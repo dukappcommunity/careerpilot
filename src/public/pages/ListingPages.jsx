@@ -101,6 +101,8 @@ export function ListingPage({ data }) {
   const pay = o.type === 'job' ? payLabel(o)?.base : o.funding_type === 'full' ? 'Fully funded' : o.funding_type === 'partial' ? 'Partially funded' : null;
   const where = o.type === 'job' ? REMOTE_LABEL[o.remote_type] : countryName(o.host_country);
   const apply = o.application_url || o.source_url;
+  // Some sources (Remote OK) require a followed link back; others get nofollow.
+  const rel = o.source_follow_links ? 'noopener noreferrer' : 'noopener noreferrer nofollow';
   return (
     <PublicLayout crumbs={crumbs}>
       {closed && (
@@ -139,7 +141,7 @@ export function ListingPage({ data }) {
             <section className="pl-card"><h2 className="pl-card__h">Documents you need</h2><ul className="pl-checks">{o.required_documents.map((d) => <li key={d}><Check size={15} aria-hidden="true" />{d.replace(/_/g, ' ')}</li>)}</ul></section>
           )}
           <p className="small muted">
-            Source: <a className="link" href={o.source_url} rel="noopener noreferrer nofollow" target="_blank">{o.source_name ?? 'official page'}</a>
+            Source: <a className="link" href={o.source_url} rel={rel} target="_blank">{o.source_name ?? 'official page'}</a>
             {o.source_attribution ? ` · ${o.source_attribution}` : ''} · Last verified {o.last_verified ? fmtDate(o.last_verified, 'UTC') : 'not yet'}. Summary written by CareerPilot from the listing; check the official page before applying. CareerPilot never asks for fees.
           </p>
         </article>
@@ -155,7 +157,7 @@ export function ListingPage({ data }) {
               </>
             ) : (
               <>
-                {apply && <a className="btn btn-primary pl-apply__btn" href={apply} rel="noopener noreferrer nofollow" target="_blank">Apply on the official site <ExternalLink size={15} aria-hidden="true" /></a>}
+                {apply && <a className="btn btn-primary pl-apply__btn" href={apply} rel={rel} target="_blank">Apply on the official site <ExternalLink size={15} aria-hidden="true" /></a>}
                 <a className="btn pl-apply__btn" href="/signup">See how well you match</a>
               </>
             )}

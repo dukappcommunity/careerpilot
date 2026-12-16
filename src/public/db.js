@@ -21,14 +21,21 @@ export function createPublicDb({ url, anonKey, fetchFn = globalThis.fetch }) {
   return {
     listingBySlug: async (slug) => (await get(`public_opportunities?slug=eq.${enc(slug)}&select=*&limit=1`))[0] ?? null,
     similar: (id) => rpc('similar_open', { p_id: id, p_limit: 6 }),
-    listings: ({ type, category, country, level, limit = 24, offset = 0, q }) => {
+    listings: async ({ type, category, country, level, limit = 24, offset = 0, q }) => {
       // Every active listing, including ones whose details we could not fully verify yet (shown with a tag).
-      const f = [`type=eq.${type}`, 'status=in.(open,closing_soon,unverified)', `select=${CARD}`, 'order=posted_at.desc.nullslast', `limit=${limit}`, `offset=${offset}`];
+      // Rwanda first, then East Africa, Africa and roles open worldwide; newest first within each group.
+      const f = [`type=eq.${type}`, 'status=in.(open,closing_soon,unverified)', `select=${CARD}`, `limit=${limit}`, `offset=${offset}`];
       if (category) f.push(`category=eq.${enc(category)}`);
       if (country) f.push(`host_country=eq.${enc(country)}`);
       if (level) f.push(`degree_levels=cs.{${enc(level)}}`);
       if (q) f.push(`or=(title.ilike.*${enc(q.replace(/[*,()]/g, ' '))}*,organization.ilike.*${enc(q.replace(/[*,()]/g, ' '))}*)`);
-      return get(`public_opportunities?${f.join('&')}`);
+      try {
+        return await get(`public_opportunities?${[...f, 'order=region_rank.desc,posted_at.desc.nullslast'].join('&')}`);
+      } catch (e) {
+        // Before the region_rank migration is applied the column does not exist (400): fall back to date order.
+        if (!/DB 400/.test(e.message)) throw e;
+        return get(`public_opportunities?${[...f, 'order=posted_at.desc.nullslast'].join('&')}`);
+      }
     },
     guide: async (slug) => (await get(`guides?slug=eq.${enc(slug)}&published=is.true&select=*&limit=1`))[0] ?? null,
     guides: () => get('guides?published=is.true&select=slug,title,description,updated_at&order=updated_at.desc'),

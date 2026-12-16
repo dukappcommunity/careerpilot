@@ -265,4 +265,19 @@ console.log('✓ account deletion cascades; audit log kept without the user link
   assert.equal(recent.length, 0, 'saved-search alerts only see listings first seen after the last alert');
   console.log('✓ support grants (max 7 days, private), new notification types, AI cost and job monitoring, saved-search filter');
 }
+{
+  // More sources: all added disabled; a guest reads region order and link policy from the public view; service_role
+  // (Edge Functions) can read and write tables.
+  const added = await all(`select key, enabled, follow_links, schedule_every_hours from public.sources where key in ('greenhouse:alu', 'reliefweb:eastafrica', 'remoteok', 'official:scholarships')`);
+  assert.equal(added.length, 4);
+  assert.ok(added.every((s) => !s.enabled), 'new sources start disabled');
+  assert.equal(added.find((s) => s.key === 'remoteok').follow_links, true);
+  await denied(db.query(`update public.sources set enabled = true where key = 'official:scholarships'`));
+  const rows = await as(null, () => all(`select region_rank, source_follow_links from public.public_opportunities limit 5`), { role: 'anon' });
+  assert.ok(Array.isArray(rows), 'guests can read the public view with the new columns');
+  await db.query('set role service_role');
+  await db.query(`select id from public.users limit 1`);
+  await db.query('reset role');
+  console.log('✓ new sources disabled until reviewed, public view readable by guests, service_role table access');
+}
 console.log('\nAll database tests passed.');

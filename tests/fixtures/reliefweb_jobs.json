@@ -1,0 +1,93 @@
+{
+ "totalCount": 2,
+ "count": 2,
+ "data": [
+  {
+   "id": "4123456",
+   "score": 1,
+   "fields": {
+    "id": 4123456,
+    "title": "Monitoring and Evaluation Officer",
+    "status": "published",
+    "url": "https://api.reliefweb.int/v2/jobs/4123456",
+    "url_alias": "https://reliefweb.int/job/4123456/monitoring-and-evaluation-officer",
+    "source": [
+     {
+      "id": 1,
+      "name": "World Food Programme",
+      "shortname": "WFP",
+      "homepage": "https://www.wfp.org"
+     }
+    ],
+    "country": [
+     {
+      "id": 201,
+      "name": "Rwanda",
+      "iso3": "rwa"
+     }
+    ],
+    "city": [
+     {
+      "name": "Kigali"
+     }
+    ],
+    "type": [
+     {
+      "id": 263,
+      "name": "Job"
+     }
+    ],
+    "experience": [
+     {
+      "id": 259,
+      "name": "3-4 years"
+     }
+    ],
+    "career_categories": [
+     {
+      "id": 6867,
+      "name": "Monitoring and Evaluation"
+     }
+    ],
+    "date": {
+     "created": "2026-12-10T00:00:00+00:00",
+     "changed": "2026-12-10T08:00:00+00:00",
+     "closing": "2027-01-05T00:00:00+00:00"
+    },
+    "body": "<p>Support data collection and reporting for refugee programmes.</p>",
+    "body-html": "<p>Support data collection and reporting for refugee programmes.</p>",
+    "how_to_apply": "<p>Apply on the WFP careers site.</p>"
+   }
+  },
+  {
+   "id": "4123460",
+   "score": 1,
+   "fields": {
+    "id": 4123460,
+    "title": "Programme Intern (home-based)",
+    "url_alias": "https://reliefweb.int/job/4123460/programme-intern",
+    "source": [
+     {
+      "name": "UNICEF"
+     }
+    ],
+    "country": [
+     {
+      "name": "Kenya",
+      "iso3": "ken"
+     }
+    ],
+    "city": [],
+    "type": [
+     {
+      "name": "Internship"
+     }
+    ],
+    "date": {
+     "created": "2026-12-12T00:00:00+00:00"
+    },
+    "body": "<p>Six-month internship.</p>"
+   }
+  }
+ ]
+}

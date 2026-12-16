@@ -4,8 +4,15 @@ import * as greenhouse from './greenhouse.js';
 import * as lever from './lever.js';
 import * as remotive from './remotive.js';
 import * as manual from './manual.js';
+import * as ashby from './ashby.js';
+import * as smartrecruiters from './smartrecruiters.js';
+import * as workable from './workable.js';
+import * as reliefweb from './reliefweb.js';
+import * as remoteok from './remoteok.js';
+import * as arbeitnow from './arbeitnow.js';
+import * as official_pages from './official_pages.js';
 
-export const CONNECTORS = { greenhouse, lever, remotive, manual };
+export const CONNECTORS = { greenhouse, lever, remotive, manual, ashby, smartrecruiters, workable, reliefweb, remoteok, arbeitnow, official_pages };
 
 export function getConnector(name) {
   const c = CONNECTORS[name];
