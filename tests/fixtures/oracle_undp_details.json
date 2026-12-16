@@ -1,0 +1,500 @@
+{
+ "38391": {
+  "items": [
+   {
+    "Id": "38391",
+    "Title": "Project Manager - CBIT II [Open to all applicants]",
+    "Category": null,
+    "RequisitionType": "National PSA- Regular",
+    "JobGrade": null,
+    "RequisitionId": 300004239429574,
+    "ExternalPostedStartDate": "2026-12-16T06:58:53+00:00",
+    "JobLevel": null,
+    "JobSchedule": "Full time",
+    "JobShift": null,
+    "StudyLevel": null,
+    "InternationalTravelRequired": null,
+    "ContractType": null,
+    "ExternalPostedEndDate": "2026-12-24T04:59:00+00:00",
+    "JobFamilyId": null,
+    "GeographyId": 300000130025460,
+    "GeographyNodeId": 100162789126324,
+    "ExternalDescriptionStr": "<div>\n <p><strong>Tiered Approach</strong></p>\n <p>In line with the commitment to safeguard capacity and support personnel already in the Organization, a majority of UNDP UNCDF/UNV vacancies are advertised using a tiered application process whereby:</p>\n <ul>\n  <li><strong>Tier 0</strong>: UNDP/UNCDF/UNV IP staff holding permanent (PA) and fixed-term (FTA) appointments, whose posts will be abolished, or contracts will be terminated or not renewed during 2026.</li>\n  <li><strong>Tier 1</strong>: Other UNDP/UNCDF/UNV staff holding permanent (PA) and fixed-term (FTA) appointments</li>\n  <li><strong>Tier 2</strong>: UNDP/UNCDF/UNV staff holding temporary appointments (TA), personnel on regular PSA contracts, and Expert and Specialist UN Volunteers</li>\n  <li><strong>Tier 3 or no tier indicated</strong>: All other contract types from UNDP/UNCDF/UNV and other agencies, and other external candidates</li>\n </ul>\n <p>Please make note of the Tier(s) indicated in the vacancy title, if any, and ensure that you satisfy the eligibility to apply.</p>\n <p><strong>Background</strong></p>\n <p>Climate change presents a significant challenge to Ethiopia\u2019s sustainable development and its efforts to achieve resilient, low-emission development. Ethiopia has established an ambitious climate policy framework, including its Nationally Determined Contribution (NDC), Climate Resilient Green Economy (CRGE) Strategy, Long-Term Low-Emission Development Strategy (LT-LEDS), National Adaptation Plan (NAP), and other national climate-related policies and strategies.</p>\n <p>Under Article 13 of the Paris Agreement, the Enhanced Transparency Framework (ETF) establishes requirements for Parties to provide transparent and consistent information on climate action and support. Effective implementation of the ETF requires robust institutional arrangements, reliable data and information systems, strengthened technical capacities, and sustainable mechanisms for coordination, reporting and knowledge management.</p>\n <p>The Capacity-building Program to Comply with the Paris Agreement and Implement its Transparency Requirements at the National Level \u2013 Phase II (CBIT II) will support Ethiopia in implementing the Enhanced Transparency Framework of the Paris Agreement under the United Nations Framework Convention on Climate Change (UNFCCC). The project builds on the achievements and lessons learned from the first phase of the CBIT project and addresses key remaining barriers preventing Ethiopia from fully meeting the requirements of the ETF.&nbsp;</p>\n <p>Specifically, the project seeks to:</p>\n <ol>\n  <li>Develop a strengthened legal and institutional framework for climate transparency in Ethiopia;</li>\n  <li>Improve the quality of Ethiopia\u2019s greenhouse gas (GHG) inventory, including through the development of country-specific emission factors;</li>\n  <li>Improve the national transparency platform to support climate action planning and reporting to the UNFCCC;</li>\n  <li>",
+    "CorporateDescriptionStr": "",
+    "OrganizationDescriptionStr": "",
+    "ShortDescriptionStr": "Duties and Responsibilities",
+    "ContentLocale": "en",
+    "PrimaryLocation": "Addis Ababa, Ethiopia",
+    "PrimaryLocationCountry": "ET",
+    "ObjectVerNumberProfile": null,
+    "ApplyWhenNotPostedFlag": false,
+    "ExternalQualificationsStr": "",
+    "InternalQualificationsStr": "",
+    "InternalResponsibilitiesStr": "",
+    "ExternalResponsibilitiesStr": "",
+    "JobFunctionCode": null,
+    "HotJobFlag": false,
+    "TrendingFlag": false,
+    "BeFirstToApplyFlag": false,
+    "WorkplaceTypeCode": null,
+    "WorkplaceType": "",
+    "OtherRequisitionTitle": null,
+    "NumberOfOpenings": null,
+    "Organization": null,
+    "BusinessUnitId": 300000127715271,
+    "LegalEmployerId": 300000002438696,
+    "OrganizationId": 300000002438696,
+    "WorkerType": null,
+    "JobType": null,
+    "WorkMonths": null,
+    "WorkYears": null,
+    "WorkHours": null,
+    "WorkDays": null,
+    "LegalEmployer": null,
+    "BusinessUnit": null,
+    "Department": null,
+    "DomesticTravelRequired": null,
+    "JobFunction": null,
+    "secondaryLocations": [],
+    "workLocation": [
+     {
+      "LocationId": null,
+      "LocationName": null,
+      "AddressLine1": null,
+      "AddressLine2": null,
+      "AddressLine3": null,
+      "AddressLine4": null,
+      "Building": null,
+      "TownOrCity": null,
+      "PostalCode": null,
+      "Country": null,
+      "Region1": null,
+      "Region2": null,
+      "Region3": null,
+      "Longitude": "",
+      "Latitude": ""
+     }
+    ],
+    "otherWorkLocations": [],
+    "requisitionFlexFields": [
+     {
+      "Prompt": "Agency",
+      "Value": "UNDP",
+      "ControlType": "SingleChoiceList",
+      "SequenceNumber": 2
+     },
+     {
+      "Prompt": "Grade",
+      "Value": "NPSA-9",
+      "ControlType": "SingleChoiceList",
+      "SequenceNumber": 3
+     },
+     {
+      "Prompt": "Vacancy Type",
+      "Value": "National Personnel Service Agreement",
+      "ControlType": "SingleChoiceList",
+      "SequenceNumber": 4
+     },
+     {
+      "Prompt": "Practice Area",
+      "Value": "Nature, Climate and Energy",
+      "ControlType": "SingleChoiceList",
+      "SequenceNumber": 5
+     },
+     {
+      "Prompt": "Bureau",
+      "Value": "Regional Bureau for Africa",
+      "ControlType": "SingleChoiceList",
+      "SequenceNumber": 9
+     },
+     {
+      "Prompt": "Contract Duration",
+      "Value": "1 Year",
+      "ControlType": "SingleChoiceList",
+      "SequenceNumber": 11
+     },
+     {
+      "Prompt": "Education & Work Experience",
+      "Value": "Master's  Degree - 2 year(s) experience OR Bachelor's  Degree - 4 year(s) experience",
+      "ControlType": "SingleChoiceList",
+      "SequenceNumber": 13
+     },
+     {
+      "Prompt": "Required Languages",
+      "Value": "English",
+      "ControlType": "TextArea",
+      "SequenceNumber": 15
+     },
+     {
+      "Prompt": "Desired Languages",
+      "Value": "Local language",
+      "ControlType": "TextArea",
+      "SequenceNumber": 16
+     },
+     {
+      "Prompt": "Vacancy Timeline",
+      "Value": "1 Week",
+      "ControlType": "SingleChoiceList",
+      "SequenceNumber": 19
+     }
+    ],
+    "primaryLocationCoordinates": [
+     {
+      "GeographyNodeId": 100162789126324,
+      "GeographyId": 300000130025460,
+      "Latitude": "9.01358",
+      "Longitude": "38.76286",
+      "CountryCode": "ET"
+     }
+    ],
+    "skills": []
+   }
+  ],
+  "count": 1,
+  "hasMore": false,
+  "limit": 499,
+  "offset": 0,
+  "links": [
+   {
+    "rel": "self",
+    "href": "https://estm.fa.em2.oraclecloud.com:443/hcmRestApi/resources/11.13.18.05/recruitingCEJobRequisitionDetails",
+    "name": "recruitingCEJobRequisitionDetails",
+    "kind": "collection"
+   }
+  ]
+ },
+ "38606": {
+  "items": [
+   {
+    "Id": "38606",
+    "Title": "Protocol/Security Assistant",
+    "Category": null,
+    "RequisitionType": "National PSA- Regular",
+    "JobGrade": null,
+    "RequisitionId": 300004272787733,
+    "ExternalPostedStartDate": "2026-12-16T08:51:41+00:00",
+    "JobLevel": null,
+    "JobSchedule": "Full time",
+    "JobShift": null,
+    "StudyLevel": null,
+    "InternationalTravelRequired": null,
+    "ContractType": null,
+    "ExternalPostedEndDate": "2026-12-23T04:59:00+00:00",
+    "JobFamilyId": null,
+    "GeographyId": 300000103189696,
+    "GeographyNodeId": 100165080651930,
+    "ExternalDescriptionStr": "<div>\n <p><b>Tiered Approach</b></p>\n <p>In line with the commitment to safeguard capacity and support personnel already in the Organization, a majority of UNDP UNCDF/UNV vacancies are advertised using a tiered application process whereby:</p>\n <ul>\n  <li><b>Tier 0</b>: UNDP/UNCDF/UNV IP staff holding permanent (PA) and fixed-term (FTA) appointments, whose posts will be abolished, or contracts will be terminated or not renewed during 2026.</li>\n  <li><b>Tier 1</b>: Other UNDP/UNCDF/UNV staff holding permanent (PA) and fixed-term (FTA) appointments</li>\n  <li><b>Tier 2</b>: UNDP/UNCDF/UNV staff holding temporary appointments (TA), personnel on regular PSA contracts, and Expert and Specialist UN Volunteers</li>\n  <li><b>Tier 3 or no tier indicated</b>: All other contract types from UNDP/UNCDF/UNV and other agencies, and other external candidates</li>\n </ul>\n <p>Please make note of the Tier(s) indicated in the vacancy title, if any, and ensure that you satisfy the eligibility to apply.</p>\n <p><b>Background</b></p>\n <p>Under the guidance and supervision of the Administrative Assistant and support from Field Security Specialist, the Protocol and Security Assistant (PSA) provides vital support in implementing protocol, security and safety management within the country of assignments. Recognizing that the success of UNDP programme delivery is fundamentally dependent on an adequate Protocol and security framework, the PSA plays a key role in protecting personnel, property, and operations while minimizing operational risks while providing a facilitative role in the settlement of UNDP international personnel and clearance and shipment of UNDP and affiliates goods.</p>\n <p>Protocol support:</p>\n <p>The COPSA provides arrival and departure related services to all UN Agencies at the airports and their visiting missions ensuring high quality and efficient services. He/She will support the Operations Unit to provide timely services to clients and promotes a collaborative, client-focused, quality and results-oriented approach in the delivery of protocol, visa and residency services.\u202f\u202fHe/She also supports the Operations Unit in collaborations with other UN Agencies protocol and visa support staff, UNDSS and other Agencies in Kenya&nbsp; to ensure consistent service delivery.</p>\n <p>Security support:&nbsp;</p>\n <p>While the Host Government retains primary responsibility for the security and protection of United Nations Security Management System (UNSMS) personnel, eligible family members, and property, the Country Office security team\u2014in collaboration with the UNDP Security Office and regional security staff\u2014actively reinforces and supplements these national capacities. Specifically, the security team ensures that security risk management is fully integrated and mainstreamed into Country Office operations, embedding critical security considerations into the design, implementation, monitoring, and evaluation of all country office projects and programmes.</p>\n <p>",
+    "CorporateDescriptionStr": "",
+    "OrganizationDescriptionStr": "",
+    "ShortDescriptionStr": "Duties and Responsibilities",
+    "ContentLocale": "en",
+    "PrimaryLocation": "Nairobi, Kenya",
+    "PrimaryLocationCountry": "KE",
+    "ObjectVerNumberProfile": null,
+    "ApplyWhenNotPostedFlag": false,
+    "ExternalQualificationsStr": "",
+    "InternalQualificationsStr": "",
+    "InternalResponsibilitiesStr": "",
+    "ExternalResponsibilitiesStr": "",
+    "JobFunctionCode": null,
+    "HotJobFlag": false,
+    "TrendingFlag": false,
+    "BeFirstToApplyFlag": true,
+    "WorkplaceTypeCode": null,
+    "WorkplaceType": "",
+    "OtherRequisitionTitle": null,
+    "NumberOfOpenings": null,
+    "Organization": null,
+    "BusinessUnitId": 300000277848212,
+    "LegalEmployerId": 300000002438696,
+    "OrganizationId": 300000002438696,
+    "WorkerType": null,
+    "JobType": null,
+    "WorkMonths": null,
+    "WorkYears": null,
+    "WorkHours": null,
+    "WorkDays": null,
+    "LegalEmployer": null,
+    "BusinessUnit": null,
+    "Department": null,
+    "DomesticTravelRequired": null,
+    "JobFunction": null,
+    "secondaryLocations": [],
+    "workLocation": [
+     {
+      "LocationId": null,
+      "LocationName": null,
+      "AddressLine1": null,
+      "AddressLine2": null,
+      "AddressLine3": null,
+      "AddressLine4": null,
+      "Building": null,
+      "TownOrCity": null,
+      "PostalCode": null,
+      "Country": null,
+      "Region1": null,
+      "Region2": null,
+      "Region3": null,
+      "Longitude": "",
+      "Latitude": ""
+     }
+    ],
+    "otherWorkLocations": [],
+    "requisitionFlexFields": [
+     {
+      "Prompt": "Agency",
+      "Value": "UNDP",
+      "ControlType": "SingleChoiceList",
+      "SequenceNumber": 2
+     },
+     {
+      "Prompt": "Grade",
+      "Value": "NPSA-4",
+      "ControlType": "SingleChoiceList",
+      "SequenceNumber": 3
+     },
+     {
+      "Prompt": "Vacancy Type",
+      "Value": "National Personnel Service Agreement",
+      "ControlType": "SingleChoiceList",
+      "SequenceNumber": 4
+     },
+     {
+      "Prompt": "Practice Area",
+      "Value": "Management",
+      "ControlType": "SingleChoiceList",
+      "SequenceNumber": 5
+     },
+     {
+      "Prompt": "Bureau",
+      "Value": "Regional Bureau for Africa",
+      "ControlType": "SingleChoiceList",
+      "SequenceNumber": 9
+     },
+     {
+      "Prompt": "Contract Duration",
+      "Value": "1 Year with Possibility for extension",
+      "ControlType": "SingleChoiceList",
+      "SequenceNumber": 11
+     },
+     {
+      "Prompt": "Education & Work Experience",
+      "Value": "Bachelor's Degree - 1 year(s) experience OR High School certificate- 4 year(s) experience",
+      "ControlType": "SingleChoiceList",
+      "SequenceNumber": 13
+     },
+     {
+      "Prompt": "Other Criteria",
+      "Value": "Experience in support services in diplomatic, government, international organizations, or hospitality industry",
+      "ControlType": "TextArea",
+      "SequenceNumber": 14
+     },
+     {
+      "Prompt": "Required Languages",
+      "Value": "English",
+      "ControlType": "TextArea",
+      "SequenceNumber": 15
+     },
+     {
+      "Prompt": "Desired Languages",
+      "Value": "Swahili",
+      "ControlType": "TextArea",
+      "SequenceNumber": 16
+     },
+     {
+      "Prompt": "Vacancy Timeline",
+      "Value": "1 Week",
+      "ControlType": "SingleChoiceList",
+      "SequenceNumber": 19
+     }
+    ],
+    "primaryLocationCoordinates": [
+     {
+      "GeographyNodeId": 100165080651930,
+      "GeographyId": 300000103189696,
+      "Latitude": "-1.26036",
+      "Longitude": "36.81498",
+      "CountryCode": "KE"
+     }
+    ],
+    "skills": []
+   }
+  ],
+  "count": 1,
+  "hasMore": false,
+  "limit": 499,
+  "offset": 0,
+  "links": [
+   {
+    "rel": "self",
+    "href": "https://estm.fa.em2.oraclecloud.com:443/hcmRestApi/resources/11.13.18.05/recruitingCEJobRequisitionDetails",
+    "name": "recruitingCEJobRequisitionDetails",
+    "kind": "collection"
+   }
+  ]
+ },
+ "37945": {
+  "items": [
+   {
+    "Id": "37945",
+    "Title": "Project Manager [Open to internal and external applicants]",
+    "Category": null,
+    "RequisitionType": "National PSA- Regular",
+    "JobGrade": null,
+    "RequisitionId": 300004169966917,
+    "ExternalPostedStartDate": "2026-12-16T11:22:46+00:00",
+    "JobLevel": null,
+    "JobSchedule": "Full time",
+    "JobShift": null,
+    "StudyLevel": null,
+    "InternationalTravelRequired": null,
+    "ContractType": null,
+    "ExternalPostedEndDate": "2026-12-31T04:59:00+00:00",
+    "JobFamilyId": null,
+    "GeographyId": 300000109328483,
+    "GeographyNodeId": 100149994587951,
+    "ExternalDescriptionStr": "<div>\n <p><b>Tiered Approach</b></p>\n <p>In line with the commitment to safeguard capacity and support personnel already in the Organization, a majority of UNDP UNCDF/UNV vacancies are advertised using a tiered application process whereby:</p>\n <ul>\n  <li><b>Tier 0</b>: UNDP/UNCDF/UNV IP staff holding permanent (PA) and fixed-term (FTA) appointments, whose posts will be abolished, or contracts will be terminated or not renewed during 2026.</li>\n  <li><b>Tier 1</b>: Other UNDP/UNCDF/UNV staff holding permanent (PA) and fixed-term (FTA) appointments</li>\n  <li><b>Tier 2</b>: UNDP/UNCDF/UNV staff holding temporary appointments (TA), personnel on regular PSA contracts, and Expert and Specialist UN Volunteers</li>\n  <li><b>Tier 3 or no tier indicated</b>: All other contract types from UNDP/UNCDF/UNV and other agencies, and other external candidates</li>\n </ul>\n <p>Please make note of the Tier(s) indicated in the vacancy title, if any, and ensure that you satisfy the eligibility to apply.</p>\n <p><b>Background</b></p>\n <p>UNDP is the knowledge frontier organization for sustainable development in the UN Development System and serves as the integrator for collective action to realize the Sustainable Development Goals (SDGs). UNDP\u2019s policy work is carried out through a network of advisors and specialists located at HQ, Regional and Country Office levels, to ensure that local knowledge and context specific expertise is linked to cutting-edge global perspectives and advocacy. UNDP's 2026-2029 Strategic Plan highlights our continued commitment to eradicating poverty, accompanying countries in their pathways towards the SDGs and working towards the Paris Agreement. Built around four core objectives\u2014prosperity for all, effective governance, crisis resilience, and a healthy planet\u2014the plan is powered by three accelerators: digital and AI transformation, gender equality, and sustainable finance. UNDP promotes and scales up integrated whole-of-governance approaches and nature-based solutions that reduce poverty and inequalities, strengthen livelihoods and inclusive growth, mitigate conflict, forced migration and displacement, and promote more resilient governance systems that advance linked peace and security agendas.<br>\n   &nbsp;&nbsp;&nbsp;&nbsp;<br>",
+    "CorporateDescriptionStr": "",
+    "OrganizationDescriptionStr": "",
+    "ShortDescriptionStr": "Duties and Responsibilities",
+    "ContentLocale": "en",
+    "PrimaryLocation": "Kuala Lumpur, Malaysia",
+    "PrimaryLocationCountry": "MY",
+    "ObjectVerNumberProfile": null,
+    "ApplyWhenNotPostedFlag": false,
+    "ExternalQualificationsStr": "",
+    "InternalQualificationsStr": "",
+    "InternalResponsibilitiesStr": "",
+    "ExternalResponsibilitiesStr": "",
+    "JobFunctionCode": null,
+    "HotJobFlag": false,
+    "TrendingFlag": false,
+    "BeFirstToApplyFlag": false,
+    "WorkplaceTypeCode": null,
+    "WorkplaceType": "",
+    "OtherRequisitionTitle": null,
+    "NumberOfOpenings": null,
+    "Organization": null,
+    "BusinessUnitId": 300000280678022,
+    "LegalEmployerId": 300000002438696,
+    "OrganizationId": 300000002438696,
+    "WorkerType": null,
+    "JobType": null,
+    "WorkMonths": null,
+    "WorkYears": null,
+    "WorkHours": null,
+    "WorkDays": null,
+    "LegalEmployer": null,
+    "BusinessUnit": null,
+    "Department": null,
+    "DomesticTravelRequired": null,
+    "JobFunction": null,
+    "secondaryLocations": [],
+    "workLocation": [
+     {
+      "LocationId": null,
+      "LocationName": null,
+      "AddressLine1": null,
+      "AddressLine2": null,
+      "AddressLine3": null,
+      "AddressLine4": null,
+      "Building": null,
+      "TownOrCity": null,
+      "PostalCode": null,
+      "Country": null,
+      "Region1": null,
+      "Region2": null,
+      "Region3": null,
+      "Longitude": "",
+      "Latitude": ""
+     }
+    ],
+    "otherWorkLocations": [],
+    "requisitionFlexFields": [
+     {
+      "Prompt": "Agency",
+      "Value": "UNDP",
+      "ControlType": "SingleChoiceList",
+      "SequenceNumber": 2
+     },
+     {
+      "Prompt": "Grade",
+      "Value": "NPSA-9",
+      "ControlType": "SingleChoiceList",
+      "SequenceNumber": 3
+     },
+     {
+      "Prompt": "Vacancy Type",
+      "Value": "National Personnel Service Agreement",
+      "ControlType": "SingleChoiceList",
+      "SequenceNumber": 4
+     },
+     {
+      "Prompt": "Practice Area",
+      "Value": "Nature, Climate and Energy",
+      "ControlType": "SingleChoiceList",
+      "SequenceNumber": 5
+     },
+     {
+      "Prompt": "Bureau",
+      "Value": "Regional Bureau for Asia and the Pacific",
+      "ControlType": "SingleChoiceList",
+      "SequenceNumber": 9
+     },
+     {
+      "Prompt": "Contract Duration",
+      "Value": "1 Year",
+      "ControlType": "SingleChoiceList",
+      "SequenceNumber": 11
+     },
+     {
+      "Prompt": "Education & Work Experience",
+      "Value": "Master's  Degree - 2 year(s) experience OR Bachelor's  Degree - 4 year(s) experience",
+      "ControlType": "SingleChoiceList",
+      "SequenceNumber": 13
+     },
+     {
+      "Prompt": "Required Languages",
+      "Value": "English and Malay",
+      "ControlType": "TextArea",
+      "SequenceNumber": 15
+     },
+     {
+      "Prompt": "Vacancy Timeline",
+      "Value": "2 Weeks",
+      "ControlType": "SingleChoiceList",
+      "SequenceNumber": 19
+     },
+     {
+      "Prompt": "Mobility required/no mobility",
+      "Value": "no mobility required",
+      "ControlType": "SingleChoiceList",
+      "SequenceNumber": 20
+     }
+    ],
+    "primaryLocationCoordinates": [
+     {
+      "GeographyNodeId": 100149994587951,
+      "GeographyId": 300000109328483,
+      "Latitude": "3.07927",
+      "Longitude": "101.74738",
+      "CountryCode": "MY"
+     }
+    ],
+    "skills": []
+   }
+  ],
+  "count": 1,
+  "hasMore": false,
+  "limit": 499,
+  "offset": 0,
+  "links": [
+   {
+    "rel": "self",
+    "href": "https://estm.fa.em2.oraclecloud.com:443/hcmRestApi/resources/11.13.18.05/recruitingCEJobRequisitionDetails",
+    "name": "recruitingCEJobRequisitionDetails",
+    "kind": "collection"
+   }
+  ]
+ }
+}

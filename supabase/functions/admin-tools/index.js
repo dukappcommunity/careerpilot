@@ -9,6 +9,7 @@ import { embed, listingText, toVector } from '../_shared/embeddings.js';
 import { runSource } from '../_shared/jobs/ingest.js';
 import { CONNECTORS } from '../_shared/connectors/index.js';
 import { regionRank } from '../_shared/core/region.js';
+import { detectPortal, portalsInHtml } from '../_shared/core/portal.js';
 
 const UA = 'CareerPilotBot/1.0 (+https://careerpilot.app/editorial-policy)';
 
@@ -27,6 +28,9 @@ const Body = z.discriminatedUnion('action', [
   }) }),
   z.object({ action: z.literal('run_source'), source_id: z.uuid() }),
   z.object({ action: z.literal('reprocess_listings') }),
+  z.object({ action: z.literal('discover_portal'), url: z.url({ protocol: /^https$/ }) }),
+  z.object({ action: z.literal('add_portal'), connector: z.enum(['greenhouse', 'lever', 'ashby', 'smartrecruiters', 'workable', 'workday', 'oracle_hcm', 'un_careers']),
+    config: z.record(z.string(), z.any()), name: z.string().min(2).max(120), company: z.string().min(2).max(120), scope: z.enum(['', 'africa_or_remote', 'remote']).default('') }),
   z.object({ action: z.literal('curate_url'), url: z.url({ protocol: /^https$/ }), type: z.enum(['job', 'scholarship']).default('scholarship'), organization: z.string().min(2).max(200), title: z.string().min(2).max(300) }),
   z.object({ action: z.literal('support_documents'), email: z.email() }),
   z.object({ action: z.literal('review_listing'), opportunity_id: z.uuid(), decision: z.enum(['publish', 'reject', 'close']), patch: z.record(z.string(), z.any()).optional() }),
@@ -68,6 +72,32 @@ serve(async (req) => {
       if (error) throw new HttpError(400, error.message);
       await log('source.created', data.id, body.source);
       return json(req, { id: data.id });
+    }
+    case 'discover_portal': {
+      // Which recruitment platform runs this organization's careers site? The URL itself, else links on the page.
+      const direct = detectPortal(body.url);
+      if (direct) return json(req, { portals: [direct], checked: body.url });
+      const u = new URL(body.url);
+      const robots = await fetch(`${u.origin}/robots.txt`, { headers: { 'User-Agent': UA } }).then((r) => (r.ok ? r.text() : '')).catch(() => '');
+      if (!isAllowed(parseRobots(robots), u.pathname, 'CareerPilotBot')) throw new HttpError(403, 'robots.txt does not allow automated access to this page.');
+      const res = await fetch(body.url, { headers: { 'User-Agent': UA }, redirect: 'follow', signal: AbortSignal.timeout(15000) }).catch(() => null);
+      if (!res?.ok) throw new HttpError(400, `The page could not be read${res ? ` (HTTP ${res.status})` : ''}.`);
+      const portals = [detectPortal(res.url), ...portalsInHtml((await res.text()).slice(0, 3_000_000))].filter(Boolean);
+      return json(req, { portals: [...new Map(portals.map((p) => [p.key, p])).values()], checked: res.url });
+    }
+    case 'add_portal': {
+      // A new source for an organization's official portal: disabled until an admin records the terms review.
+      const key = `${body.connector}:${Object.values(body.config).filter((v) => typeof v === 'string').join(':')}`.toLowerCase().replace(/[^a-z0-9:_-]/g, '-').slice(0, 80);
+      const config = { ...body.config, company: body.company, ...(body.scope ? { scope: body.scope } : {}) };
+      const docs = CONNECTORS[body.connector]?.meta?.docs ?? null;
+      const { data, error } = await admin.from('sources').insert({
+        key, connector: body.connector, name: body.name, type: 'job', access_method: 'official_api', config, enabled: false,
+        tos_url: docs, tos_notes: 'Official recruitment portal of the organization (public job list used by its own career site). Check its terms before enabling.',
+        rate_limit_per_min: 10, schedule_every_hours: body.connector === 'workday' ? 24 : 12, schedule_minute: Math.floor(Math.random() * 60), schedule_hour: 1, allow_structured_data: false,
+      }).select('id').single();
+      if (error) throw new HttpError(400, /duplicate key/.test(error.message) ? 'This portal is already a source.' : error.message);
+      await log('source.created', data.id, { key, connector: body.connector });
+      return json(req, { id: data.id, key });
     }
     case 'reprocess_listings': {
       // Re-read every open listing of every enabled source on its next run (AI step again: description sections,

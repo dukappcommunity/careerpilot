@@ -11,8 +11,12 @@ import * as reliefweb from './reliefweb.js';
 import * as remoteok from './remoteok.js';
 import * as arbeitnow from './arbeitnow.js';
 import * as official_pages from './official_pages.js';
+import * as oracle_hcm from './oracle_hcm.js';
+import * as workday from './workday.js';
+import * as un_careers from './un_careers.js';
+import * as jsonld_sitemap from './jsonld_sitemap.js';
 
-export const CONNECTORS = { greenhouse, lever, remotive, manual, ashby, smartrecruiters, workable, reliefweb, remoteok, arbeitnow, official_pages };
+export const CONNECTORS = { greenhouse, lever, remotive, manual, ashby, smartrecruiters, workable, reliefweb, remoteok, arbeitnow, official_pages, oracle_hcm, workday, un_careers, jsonld_sitemap };
 
 export function getConnector(name) {
   const c = CONNECTORS[name];

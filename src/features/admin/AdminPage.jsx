@@ -61,6 +61,45 @@ export function failureHint(message = '') {
   return '';
 }
 
+const PLATFORM = { greenhouse: 'Greenhouse', lever: 'Lever', ashby: 'Ashby', smartrecruiters: 'SmartRecruiters', workable: 'Workable', workday: 'Workday', oracle_hcm: 'Oracle Recruiting', un_careers: 'UN Careers' };
+
+/** Paste an organization's careers page: find the recruitment platform behind it and add it as a (disabled) source. */
+function AddPortal() {
+  const qc = useQueryClient();
+  const [url, setUrl] = useState('');
+  const discover = useMutation({ mutationFn: () => admin({ action: 'discover_portal', url: url.trim() }), onError: (e) => toast.error(e.message) });
+  const add = useMutation({
+    mutationFn: (body) => admin({ action: 'add_portal', ...body }),
+    onSuccess: () => { toast.success('Source added. Record its terms review, then switch it on.'); qc.invalidateQueries({ queryKey: ['admin', 'sources'] }); discover.reset(); setUrl(''); },
+    onError: (e) => toast.error(e.message),
+  });
+  return (
+    <section className="pf-card stack" aria-labelledby="add-portal-h">
+      <div>
+        <h2 id="add-portal-h" className="pf-card__title">Add a career portal</h2>
+        <p className="hint">Paste an organization&apos;s careers page (an NGO, UN agency, development bank, embassy or company). CareerPilot finds the recruitment platform behind it (Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Workday, Oracle Recruiting or UN Careers) and reads vacancies straight from that official portal.</p>
+      </div>
+      <form className="link-add" onSubmit={(e) => { e.preventDefault(); discover.mutate(); }}>
+        <div className="link-add__field"><input className="link-add__input" type="url" required aria-label="Careers page URL" placeholder="https://www.example.org/careers" value={url} onChange={(e) => setUrl(e.target.value)} /></div>
+        <button className="btn btn-primary" disabled={discover.isPending || !url}>{discover.isPending ? 'Checking…' : 'Find portal'}</button>
+      </form>
+      {discover.data && !discover.data.portals.length && <p className="notice notice-warn small" role="status">No supported recruitment platform found on that page. Try the page that lists the vacancies, or add single vacancies under Add a listing.</p>}
+      {discover.data?.portals.map((p) => (
+        <form key={p.key} className="adm-portal" onSubmit={(e) => {
+          e.preventDefault();
+          const f = new FormData(e.currentTarget);
+          add.mutate({ connector: p.connector, config: p.config, name: `${f.get('company')} (${PLATFORM[p.connector]})`, company: f.get('company'), scope: f.get('scope') });
+        }}>
+          <div><strong>{PLATFORM[p.connector]}</strong><span className="hint" style={{ display: 'block' }}>{Object.entries(p.config).map(([k, v]) => `${k}: ${v}`).join(' · ') || 'all openings'}</span></div>
+          <Field label="Organization name"><input name="company" className="input" required minLength={2} defaultValue={p.connector === 'un_careers' ? 'United Nations' : ''} /></Field>
+          <Field label="Keep"><select name="scope" className="input" defaultValue="africa_or_remote"><option value="africa_or_remote">Africa and remote roles</option><option value="">All roles</option><option value="remote">Remote roles only</option></select></Field>
+          <button className="btn btn-sm" disabled={add.isPending}>Add source</button>
+        </form>
+      ))}
+    </section>
+  );
+}
+
 function Sources() {
   const qc = useQueryClient();
   const { data: sources } = useQuery({ queryKey: ['admin', 'sources'], queryFn: async () => unwrap(await supabase.from('sources').select('*').order('name')) });
@@ -81,6 +120,7 @@ function Sources() {
         <p className="hint" style={{ margin: 0, flex: 1, minWidth: 220 }}>Rebuild descriptions re-reads every open listing on its source&apos;s next run, so the AI step adds the four description sections and work arrangement. It uses AI credits for each listing.</p>
         <button className="btn btn-sm" disabled={reprocess.isPending} onClick={() => { if (window.confirm('Re-read every open listing on the next runs? This uses AI credits for each listing.')) reprocess.mutate(); }}>{reprocess.isPending ? 'Marking…' : 'Rebuild descriptions'}</button>
       </div>
+      <AddPortal />
       <p className="notice notice-info small"><ShieldCheck size={16} aria-hidden="true" /> A source can only be enabled after its terms are reviewed (URL + date). Turning it off stops all fetching immediately. Review every 6 months.</p>
       <ul className="list-plain stack-sm">
         {(sources ?? []).map((s) => {

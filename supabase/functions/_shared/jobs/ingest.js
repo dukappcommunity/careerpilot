@@ -25,13 +25,19 @@ export async function runSource(admin, sourceId, { fetchFn } = {}) {
   const { data: run } = await admin.from('ingestion_runs').insert({ source_id: source.id }).select('id').single();
 
   try {
-    const out = await connector.fetch({ source, fetch: fetchFn }, source.last_run_at);
+    // Sources that discover pages (sitemaps) skip pages we already have.
+    let knownIds;
+    if (connector.meta?.skipKnown) {
+      const { data: known } = await admin.from('opportunity_sources').select('external_id').eq('source_id', source.id);
+      knownIds = (known ?? []).map((k) => k.external_id);
+    }
+    const out = await connector.fetch({ source, fetch: fetchFn, knownIds }, source.last_run_at);
     if (out.notModified) {
       await finishRun(admin, run.id, source, 'ok');
       return { run_id: run.id, notModified: true };
     }
     let enqueued = 0;
-    let outOfScope = 0;
+    let outOfScope = Number(out.outOfScope ?? 0); // connectors that filter before fetching details report it
     for (const raw of out.items) {
       try {
         const n = normalizedListingSchema.parse(connector.normalize(raw, source));
@@ -54,6 +60,13 @@ export async function runSource(admin, sourceId, { fetchFn } = {}) {
     if (Array.isArray(out.allIds)) {
       const { data: known } = await admin.from('opportunity_sources').select('external_id, opportunity_id').eq('source_id', source.id);
       const live = new Set(out.allIds);
+      // Still listed at the source: keep these in the cache (connectors may skip re-reading postings we already have).
+      const stillListed = (known ?? []).filter((k) => live.has(k.external_id)).map((k) => k.opportunity_id);
+      const seenAt = new Date().toISOString();
+      for (let i = 0; i < stillListed.length; i += 200) {
+        await admin.from('opportunities').update({ last_seen_at: seenAt, cache_expires_at: new Date(Date.now() + CACHE_TTL_MS).toISOString() })
+          .in('id', stillListed.slice(i, i + 200)).not('cache_expires_at', 'is', null);
+      }
       for (const k of known ?? []) {
         if (live.has(k.external_id)) continue;
         const { count } = await admin.from('opportunity_sources').select('*', { count: 'exact', head: true }).eq('opportunity_id', k.opportunity_id);
@@ -120,7 +133,12 @@ export async function processListing(admin, msg) {
   const hash = await contentHash(n);
   const now = new Date().toISOString();
   // The listing cache keeps a row only while the source keeps listing it (refreshed on every daily run).
-  const cacheExpiresAt = source.connector === 'manual' ? null : new Date(Date.now() + CACHE_TTL_MS).toISOString();
+  // Sources that cannot say what is still listed (sitemaps keep old pages) keep a listing until 30 days after its
+  // deadline, or 45 days without one; the daily link check closes pages that disappear sooner.
+  const noAllIds = getConnector(source.connector).meta?.noAllIds;
+  const cacheExpiresAt = source.connector === 'manual' ? null
+    : noAllIds ? new Date((n.deadline ? Date.parse(n.deadline) + 30 * 86400000 : Date.now() + 45 * 86400000)).toISOString()
+    : new Date(Date.now() + CACHE_TTL_MS).toISOString();
   const seen = { last_seen_at: now, last_verified: now, cache_expires_at: cacheExpiresAt };
 
   const { data: link } = await admin.from('opportunity_sources').select('opportunity_id').eq('source_id', sourceId).eq('external_id', n.external_id).maybeSingle();

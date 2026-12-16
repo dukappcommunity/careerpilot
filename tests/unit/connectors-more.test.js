@@ -111,3 +111,93 @@ describe('region ranking and scope', () => {
     expect(canonicalUrl('https://example.org/jobs/1?id=2')).not.toBe(canonicalUrl('https://example.org/jobs/1?id=3'));
   });
 });
+
+// Recorded 2026-12-16 from the live public endpoints (UNDP on Oracle Recruiting, UN Careers, KigaliStore).
+const text = (f) => readFileSync(`${process.cwd()}/tests/fixtures/${f}`, 'utf8'); // eslint-disable-line security/detect-non-literal-fs-filename
+
+describe('official NGO / UN portals', () => {
+  it('Oracle Recruiting (UNDP): keeps Africa roles when scoped, with description, deadline and the official job page', async () => {
+    const list = fixture('oracle_undp_list.json');
+    const details = fixture('oracle_undp_details.json');
+    const fetch = vi.fn(async (url) => {
+      const id = decodeURIComponent(String(url)).match(/Id="(\d+)"/)?.[1];
+      return json(id ? details[id] : list);
+    });
+    const source = { name: 'UNDP', config: { host: 'estm.fa.em2.oraclecloud.com', site: 'CX_1', company: 'UNDP', scope: 'africa_or_remote' } };
+    const c = getConnector('oracle_hcm');
+    const out = await c.fetch({ source, fetch, backoffBaseMs: 1 });
+    expect(out.items).toHaveLength(2); // Addis Ababa and Nairobi; Kuala Lumpur is out of scope
+    expect(out.outOfScope).toBe(1);
+    expect(out.allIds).toHaveLength(3);
+    const n = normalizedListingSchema.parse(c.normalize(out.items[0], source));
+    expect(n.organization).toBe('UNDP');
+    expect(n.source_url).toMatch(/^https:\/\/estm\.fa\.em2\.oraclecloud\.com\/hcmUI\/CandidateExperience\/en\/sites\/CX_1\/job\/\d+$/);
+    expect(n.locations[0]).toMatch(/Ethiopia/);
+    expect(n.description_md.length).toBeGreaterThan(50);
+    expect(n.deadline).toMatch(/^20\d\d-/);
+    await expect(c.fetch({ source: { config: { host: 'evil.example.com', site: 'CX_1' } }, fetch })).rejects.toThrow(/oraclecloud/);
+  });
+
+  it('UN Careers: each opening with its UN department, duty station and closing date', async () => {
+    const c = getConnector('un_careers');
+    const out = await c.fetch({ source: { config: {} }, fetch: async () => json(fixture('un_careers.json')) });
+    expect(out.items.length).toBeGreaterThanOrEqual(3);
+    const n = normalizedListingSchema.parse(c.normalize(out.items[0]));
+    expect(n.organization).toBe('United Nations: Economic Commission for Africa');
+    expect(n.locations).toEqual(['Addis Ababa']);
+    expect(n.source_url).toMatch(/^https:\/\/careers\.un\.org\/jobSearchDescription\/\d+\?language=en$/);
+    expect(n.deadline).toMatch(/^20\d\d-/);
+    expect(regionRank(n)).toBe(2);
+  });
+
+  it('JobPosting pages from a sitemap (KigaliStore): new job pages only, employer and deadline from the markup', async () => {
+    const c = getConnector('jsonld_sitemap');
+    const fetched = [];
+    const fetch = vi.fn(async (url) => {
+      fetched.push(String(url));
+      if (String(url).endsWith('/robots.txt')) return new Response('User-agent: *\nAllow: /', { status: 200 });
+      if (String(url).endsWith('.xml')) return new Response(text('kigalistore_sitemap.xml'), { status: 200 });
+      return new Response(text('kigalistore_job.html'), { status: 200 });
+    });
+    const source = { name: 'KigaliStore', config: { sitemap: 'https://kigalistore.com/sitemap-opportunities.xml', include: ['/jobs/'], days: 36500, max_new: 10, via: 'KigaliStore' } };
+    const out = await c.fetch({ source, fetch, knownIds: [] });
+    expect(fetched.some((u) => u.includes('/tender/'))).toBe(false); // only job pages
+    expect(out.items.length).toBeGreaterThan(0);
+    expect(out.allIds).toBeUndefined(); // the sitemap keeps old pages: absence never closes a listing
+    const n = normalizedListingSchema.parse(c.normalize(out.items[0], source));
+    expect(n.organization).toBe('Inades-Formation Rwanda');
+    expect(n.locations).toEqual(['Kigali, Rwanda']);
+    expect(n.deadline).toBe('2027-01-08T00:00:00.000Z');
+    expect(n.employment_type).toBe('full_time');
+    expect(n.source_url).toMatch(/^https:\/\/kigalistore\.com\/jobs\//);
+    expect(regionRank(n)).toBe(3);
+    // A page we already have is not fetched again.
+    fetched.length = 0;
+    await c.fetch({ source, fetch, knownIds: [new URL(n.source_url).pathname] });
+    expect(fetched.filter((u) => u.includes('/jobs/directeur'))).toHaveLength(0);
+  });
+
+  it('Workday: rejects hosts that are not Workday career sites', async () => {
+    const c = getConnector('workday');
+    await expect(c.fetch({ source: { config: { host: 'example.com', tenant: 'x', site: 'y' } }, fetch: vi.fn() })).rejects.toThrow(/myworkdayjobs/);
+  });
+});
+
+describe('career portal discovery', async () => {
+  const { detectPortal, portalsInHtml } = await import('../../supabase/functions/_shared/core/portal.js');
+  it('recognizes the official recruitment platforms from their URLs', () => {
+    expect(detectPortal('https://job-boards.greenhouse.io/alu/jobs/8239119')).toMatchObject({ connector: 'greenhouse', config: { board: 'alu' } });
+    expect(detectPortal('https://estm.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2003/job/35200/?utm_medium=jobshare')).toMatchObject({ connector: 'oracle_hcm', config: { host: 'estm.fa.em2.oraclecloud.com', site: 'CX_2003' } });
+    expect(detectPortal('https://path.wd1.myworkdayjobs.com/External')).toMatchObject({ connector: 'workday', config: { host: 'path.wd1.myworkdayjobs.com', tenant: 'path', site: 'External' } });
+    expect(detectPortal('https://gatesfoundation.wd1.myworkdayjobs.com/en-US/Gates?source=x')).toMatchObject({ config: { site: 'Gates' } });
+    expect(detectPortal('https://careers.un.org/jobopening?language=en')).toMatchObject({ connector: 'un_careers' });
+    expect(detectPortal('https://jobs.lever.co/kepler/abc')).toMatchObject({ connector: 'lever', config: { site: 'kepler' } });
+    expect(detectPortal('https://www.example.org/careers')).toBeNull();
+  });
+  it('finds the portal a careers page links to', () => {
+    const html = '<a href="https://fhi.wd1.myworkdayjobs.com/FHI_360_External_Career_Portal">Jobs</a> <a href="https://fhi.wd1.myworkdayjobs.com/FHI_360_External_Career_Portal/job/1">x</a>';
+    const found = portalsInHtml(html);
+    expect(found).toHaveLength(1);
+    expect(found[0].config).toEqual({ host: 'fhi.wd1.myworkdayjobs.com', tenant: 'fhi', site: 'FHI_360_External_Career_Portal' });
+  });
+});

@@ -24,17 +24,18 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
  * GET JSON with conditional request headers, a polite User-Agent, timeout and exponential backoff on 429/5xx.
  * Never bypasses blocks: a 401/403 stops the run.
  */
-export async function getJson(ctx, url, { etag, lastModified, retries = 3, timeoutMs = 20000 } = {}) {
+export async function getJson(ctx, url, { etag, lastModified, retries = 3, timeoutMs = 20000, method = 'GET', body } = {}) {
   const fetchFn = ctx.fetch ?? globalThis.fetch;
   for (let attempt = 0; ; attempt++) {
     const headers = { Accept: 'application/json', 'User-Agent': ctx.userAgent ?? 'CareerPilotBot/1.0 (+https://careerpilot.app/editorial-policy)' };
     if (etag) headers['If-None-Match'] = etag;
     if (lastModified) headers['If-Modified-Since'] = lastModified;
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), timeoutMs);
     let res;
     try {
-      res = await fetchFn(url, { headers, signal: ctrl.signal });
+      res = await fetchFn(url, { method, headers, signal: ctrl.signal, ...(body !== undefined ? { body: JSON.stringify(body) } : {}) });
     } catch (e) {
       clearTimeout(timer);
       if (attempt < retries) {

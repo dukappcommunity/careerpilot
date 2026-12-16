@@ -1,0 +1,134 @@
+{
+ "status": 1,
+ "message": "Success.",
+ "data": {
+  "list": [
+   {
+    "_id": "6b221efadca68dcf001ba6cb",
+    "jobId": 290276,
+    "language": "EN",
+    "categoryCode": "CON",
+    "jobTitle": "Medical Officer",
+    "postingTitle": "Medical Officer",
+    "jobCodeTitle": "",
+    "jobDescription": "<div class='jobPostingDetail'>\n\r<div class='jobPostingItem'><div class='jobPostingItemTitle'>Result of Service</div><div class='jobPostingItemContent'>This job is an opportunity to contribute to the health and well-being of the UN community in Ethiopia. The position offers a platform to originate and implement approaches in primary health care, lead emergency response efforts, and influence public health programs within an international organization. The ultimate result of the incumbent includes:  Managing stand-by duties and referrals  Ensuring emergency stabilization of patients  Arranging patient transport as necessary. Emergency and Ambulance Services including coordinating both ground and air ambulance services and taking action during mass casualty incidents. Delivery of emergency care Patient Care Coordination: Periodic medical examinations Pre-employment medical checkup Health Education and Training: Implementing health promotion programs with a focus on first aid, occupational safety, and disease outbreak</div></div>\n\r<div class='jobPostingItem'><div class='jobPostingItemTitle'>Work Location</div><div class='jobPostingItemContent'>Addis Ababa and (Multiple Duty Station) Field of Work</div></div>\n\r<div class='jobPostingItem'><div class='jobPostingItemTitle'>Expected duration</div><div class='jobPostingItemContent'>6 months or 180 days</div></div>\n\r<div class='jobPostingItem'><div class='jobPostingItemTitle'>Duties and Responsibilities</div><div class='jobPostingItemContent'>",
+    "jobFamilyCode": "MED",
+    "jobLevel": "CON",
+    "dutyStation": [
+     {
+      "code": "1410",
+      "description": "ADDIS ABABA",
+      "_id": "6b22734e19a87692690da182"
+     }
+    ],
+    "recruitmentType": "H",
+    "startDate": "2026-12-16T05:00:00.000Z",
+    "endDate": "2026-12-23T04:59:59.000Z",
+    "jf": {
+     "Code": "MED",
+     "Name": "Medical"
+    },
+    "jc": {
+     "code": "CON",
+     "name": "Affiliate Personnel \u2013 Consultants/Individual Contractors"
+    },
+    "jl": {
+     "code": "CON",
+     "name": "CON"
+    },
+    "recrttype": {
+     "code": "I",
+     "name": "Individual Contractor"
+    },
+    "dept": {
+     "code": "07020702",
+     "name": "Economic Commission for Africa"
+    },
+    "totalCount": 411
+   },
+   {
+    "_id": "6b227343dca68d8c911a6ca6",
+    "jobId": 290471,
+    "language": "EN",
+    "categoryCode": "CON",
+    "jobTitle": "Digital Policy and AI Consultant",
+    "postingTitle": "Digital Policy and AI Consultant",
+    "jobCodeTitle": "",
+    "jobDescription": "<div class='jobPostingDetail'>\n\r<div class='jobPostingItem'><div class='jobPostingItemTitle'>Result of Service</div><div class='jobPostingItemContent'>The ultimate result of the consultancy is strengthened implementation of UNEP\u2019s work on environmentally sustainable artificial intelligence and related digital transformation initiatives through coordinated stakeholder engagement, high-quality policy and research support, effective information management and strengthened AI products and communications.  This includes: \u2022 Implementation activities under the UNEA resolution on environmentally sustainable AI supported through research, coordination and multistakeholder engagement; \u2022 A structured and regularly maintained CRM system supporting the tracking of partners, engagements, commitments and implementation activities related to the resolution; \u2022 High-quality research, policy and briefing materials produced to support UNEP engagement on sustainable AI and digital policy; \u2022 CODES and sustainable AI communications and knowledge products developed and maintained; \u2022 Environment GPT and other relevant AI tools supported through user analysis, product-management activities and identification or implementation of improvements; and \u2022 Relevant knowledge, documentation and institutional information systematically organized to support continuity of implementation.</div></div>\n\r<div class='jobPostingItem'><div class='jobPostingItemTitle'>Work Location</div><div class='jobPostingItemContent'>In person, in Nairobi</div></div>\n\r<div class='jobPostingItem'><div class='jobPostingItemTitle'>Expected duration</div><div class='jobPostingItemContent'>12 months</div></div>\n\r<div class='jobPostingItem'><div class='jobPostingItemTitle'>Duties and Responsibilities</div><div class='jobPostingItemContent'>",
+    "jobFamilyCode": "PGM",
+    "jobLevel": "CON",
+    "dutyStation": [
+     {
+      "code": "2400",
+      "description": "NAIROBI",
+      "_id": "6b227343549087efbc7c619e"
+     }
+    ],
+    "recruitmentType": "C",
+    "startDate": "2026-12-16T05:00:00.000Z",
+    "endDate": "2026-12-26T04:59:59.000Z",
+    "jf": {
+     "Code": "PGM",
+     "Name": "Programme Management"
+    },
+    "jc": {
+     "code": "CON",
+     "name": "Affiliate Personnel \u2013 Consultants/Individual Contractors"
+    },
+    "jl": {
+     "code": "CON",
+     "name": "CON"
+    },
+    "recrttype": {
+     "code": "C",
+     "name": "Consultant"
+    },
+    "dept": {
+     "code": "22302230",
+     "name": "United Nations Environment Programme"
+    },
+    "totalCount": 411
+   },
+   {
+    "_id": "6b227344dca68d902b527ee6",
+    "jobId": 290071,
+    "language": "EN",
+    "categoryCode": "RLG",
+    "jobTitle": "Chef TC - Siblin Training Center (Internally for UNRWA Staff Only)",
+    "postingTitle": "Chef TC - Siblin Training Center (Internally for UNRWA Staff Only), 05",
+    "jobCodeTitle": "Chef TC",
+    "jobDescription": "<div class='jobPostingDetail'>\n\r<div class='jobPostingItem'><div class='jobPostingItemTitle'>Org. Setting and Reporting</div><div class='jobPostingItemContent'>UNRWA is a United Nations agency established by the General Assembly in 1949 and is mandated to provide assistance and protection to a population of some 5.8 million registered Palestine refugees. Its mission is to help Palestine refugees in Jordan, Lebanon, Syria, West Bank and the Gaza Strip to achieve their full potential in human development, pending a just solution to their plight. UNRWA's services encompass education, health care, relief and social services, camp infrastructure and improvement, microfinance, and emergency assistance.   UNRWA is the largest UN operation in the Middle East with more than 30,000 staff.UNRWA is funded almost entirely by voluntary contributions. If you are looking for a rewarding opportunity to make a tangible difference for one of the most vulnerable communities in the world, UNRWA would like to hear from you.  The incumbent reports to the Steward or the Associate Administrative Officer at VTC or Faculty (as applicable).  The incumbent may directly supervise kitchen staff including Cooks and Kitchen Workers</div></div>\n\r<div class='jobPostingItem'><div class='jobPostingItemTitle'>Responsibilities</div><div class='jobPostingItemContent'>Assists in the planning and preparation of daily menus to ensure they are appealing, nutritionally balanced, and within the allocated budget and cost limits. Prepares and directs the preparation and serving of all meals or food at the Centre ensuring adherence to the established feeding schedule and maintaining high sanitary standards at all times. Ensures that all equipment, tools, or supplies are properly functioning and reports on required maintenance. Organizes and supervises the kitchen staff and feeding services, assigns specific responsibilities and tasks to individual staff and follows up ensuring that all assigned staff are sufficiently trained and preforming their duties effectively. Conducts training as necessary. Sets out and develops kitchen routine and procedures. Is responsible for the receipt of all food items issued to the kitchen from stores. Performs other duties as may be assigned by the supervisor</div></div>\n\r<div class='jobPostingItem'><div class='jobPostingItemTitle'>Competencies</div><div class='jobPostingItemContent'>",
+    "jobFamilyCode": "EDU",
+    "jobLevel": "05",
+    "dutyStation": [
+     {
+      "code": "R002",
+      "description": "Sidon",
+      "_id": "6b227344549087efbc7c61f2"
+     }
+    ],
+    "recruitmentType": "R",
+    "startDate": "2026-12-16T05:00:00.000Z",
+    "endDate": "2026-12-30T04:59:59.000Z",
+    "jn": {
+     "code": "DEVNET",
+     "name": "Economic, Social and Development"
+    },
+    "jf": {
+     "Code": "EDU",
+     "Name": "Education"
+    },
+    "recrttype": {
+     "code": "F",
+     "name": "Position Specific Job Openings - Fixed Term Limited"
+    },
+    "dept": {
+     "code": "U10013243",
+     "name": "United Nations Relief and Works Agency (UNRWA)"
+    },
+    "totalCount": 411
+   }
+  ],
+  "count": 3
+ }
+}

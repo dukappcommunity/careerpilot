@@ -1,0 +1,399 @@
+{
+ "items": [
+  {
+   "SearchId": 1,
+   "Keyword": null,
+   "CorrectedKeyword": null,
+   "UseExactKeywordFlag": false,
+   "SuggestedKeyword": null,
+   "ExecuteSpellCheckFlag": true,
+   "Location": null,
+   "LocationId": null,
+   "Radius": 0,
+   "RadiusUnit": "MI",
+   "SelectedTitlesFacet": null,
+   "SelectedCategoriesFacet": null,
+   "SelectedPostingDatesFacet": null,
+   "SelectedLocationsFacet": null,
+   "LastSelectedFacet": null,
+   "Facets": "TITLES;LOCATIONS;LOCATION_LEVEL1;LOCATION_LEVEL2;LOCATION_LEVEL3;CATEGORIES;POSTING_DATES;WORK_LOCATIONS;FLEX_FIELDS;ORGANIZATIONS;WORKPLACE_TYPES",
+   "Offset": 0,
+   "Limit": 25,
+   "SortBy": "POSTING_DATES_DESC",
+   "TotalJobsCount": 3,
+   "Latitude": null,
+   "Longitude": null,
+   "SiteNumber": "CX_1",
+   "JobFamilyId": null,
+   "PostingStartDate": null,
+   "PostingEndDate": null,
+   "SelectedWorkLocationsFacet": null,
+   "RequisitionId": null,
+   "CandidateNumber": null,
+   "WorkLocationZipCode": null,
+   "WorkLocationCountryCode": null,
+   "SelectedFlexFieldsFacets": null,
+   "OrganizationId": null,
+   "SelectedOrganizationsFacet": null,
+   "UserTargetFacetName": null,
+   "UserTargetFacetInputTerm": null,
+   "HotJobFlag": null,
+   "WorkplaceType": null,
+   "SelectedWorkplaceTypesFacet": null,
+   "BotQRShortCode": null,
+   "requisitionList": [
+    {
+     "Id": "38391",
+     "Title": "Project Manager - CBIT II [Open to all applicants]",
+     "PostedDate": "2026-12-16",
+     "PostingEndDate": null,
+     "Language": "US",
+     "PrimaryLocationCountry": "ET",
+     "GeographyId": 300000130025460,
+     "HotJobFlag": false,
+     "WorkplaceTypeCode": null,
+     "JobFamily": null,
+     "JobFunction": null,
+     "WorkerType": null,
+     "ContractType": null,
+     "ManagerLevel": null,
+     "JobSchedule": null,
+     "JobShift": null,
+     "JobType": null,
+     "StudyLevel": null,
+     "DomesticTravelRequired": null,
+     "InternationalTravelRequired": null,
+     "WorkDurationYears": null,
+     "WorkDurationMonths": null,
+     "WorkHours": null,
+     "WorkDays": null,
+     "LegalEmployer": null,
+     "BusinessUnit": null,
+     "Department": null,
+     "Organization": null,
+     "BusinessUnitId": 300000127715271,
+     "LegalEmployerId": 300000002438696,
+     "OrganizationId": 300000002438696,
+     "MediaThumbURL": null,
+     "ShortDescriptionStr": "Duties and Responsibilities",
+     "PrimaryLocation": "Addis Ababa, Ethiopia",
+     "Distance": 1797379200000.0,
+     "TrendingFlag": false,
+     "BeFirstToApplyFlag": false,
+     "Relevancy": 10.0,
+     "WorkplaceType": "",
+     "ExternalQualificationsStr": null,
+     "ExternalResponsibilitiesStr": null,
+     "secondaryLocations": []
+    },
+    {
+     "Id": "38606",
+     "Title": "Protocol/Security Assistant",
+     "PostedDate": "2026-12-16",
+     "PostingEndDate": null,
+     "Language": "US",
+     "PrimaryLocationCountry": "KE",
+     "GeographyId": 300000103189696,
+     "HotJobFlag": false,
+     "WorkplaceTypeCode": null,
+     "JobFamily": null,
+     "JobFunction": null,
+     "WorkerType": null,
+     "ContractType": null,
+     "ManagerLevel": null,
+     "JobSchedule": null,
+     "JobShift": null,
+     "JobType": null,
+     "StudyLevel": null,
+     "DomesticTravelRequired": null,
+     "InternationalTravelRequired": null,
+     "WorkDurationYears": null,
+     "WorkDurationMonths": null,
+     "WorkHours": null,
+     "WorkDays": null,
+     "LegalEmployer": null,
+     "BusinessUnit": null,
+     "Department": null,
+     "Organization": null,
+     "BusinessUnitId": 300000277848212,
+     "LegalEmployerId": 300000002438696,
+     "OrganizationId": 300000002438696,
+     "MediaThumbURL": null,
+     "ShortDescriptionStr": "Duties and Responsibilities",
+     "PrimaryLocation": "Nairobi, Kenya",
+     "Distance": 1797379200000.0,
+     "TrendingFlag": false,
+     "BeFirstToApplyFlag": true,
+     "Relevancy": 10.0,
+     "WorkplaceType": "",
+     "ExternalQualificationsStr": null,
+     "ExternalResponsibilitiesStr": null,
+     "secondaryLocations": []
+    },
+    {
+     "Id": "37945",
+     "Title": "Project Manager [Open to internal and external applicants]",
+     "PostedDate": "2026-12-16",
+     "PostingEndDate": null,
+     "Language": "US",
+     "PrimaryLocationCountry": "MY",
+     "GeographyId": 300000109328483,
+     "HotJobFlag": false,
+     "WorkplaceTypeCode": null,
+     "JobFamily": null,
+     "JobFunction": null,
+     "WorkerType": null,
+     "ContractType": null,
+     "ManagerLevel": null,
+     "JobSchedule": null,
+     "JobShift": null,
+     "JobType": null,
+     "StudyLevel": null,
+     "DomesticTravelRequired": null,
+     "InternationalTravelRequired": null,
+     "WorkDurationYears": null,
+     "WorkDurationMonths": null,
+     "WorkHours": null,
+     "WorkDays": null,
+     "LegalEmployer": null,
+     "BusinessUnit": null,
+     "Department": null,
+     "Organization": null,
+     "BusinessUnitId": 300000280678022,
+     "LegalEmployerId": 300000002438696,
+     "OrganizationId": 300000002438696,
+     "MediaThumbURL": null,
+     "ShortDescriptionStr": "Duties and Responsibilities",
+     "PrimaryLocation": "Kuala Lumpur, Malaysia",
+     "Distance": 1797379200000.0,
+     "TrendingFlag": false,
+     "BeFirstToApplyFlag": false,
+     "Relevancy": 10.0,
+     "WorkplaceType": "",
+     "ExternalQualificationsStr": null,
+     "ExternalResponsibilitiesStr": null,
+     "secondaryLocations": []
+    }
+   ],
+   "categoriesFacet": [],
+   "locationsFacet": [
+    {
+     "Id": 300000000447046,
+     "Name": "Ukraine",
+     "TotalCount": 7
+    },
+    {
+     "Id": 300000000440425,
+     "Name": "Bangladesh",
+     "TotalCount": 6
+    },
+    {
+     "Id": 300000000440728,
+     "Name": "Republic of Korea",
+     "TotalCount": 6
+    },
+    {
+     "Id": 300000000440833,
+     "Name": "Mexico",
+     "TotalCount": 6
+    },
+    {
+     "Id": 300000104820384,
+     "Name": "Seoul, Republic of Korea",
+     "TotalCount": 6
+    },
+    {
+     "Id": 300000130025296,
+     "Name": "Dhaka, Bangladesh",
+     "TotalCount": 6
+    },
+    {
+     "Id": 300000000440539,
+     "Name": "Denmark",
+     "TotalCount": 5
+    },
+    {
+     "Id": 300000163333200,
+     "Name": "Copenhagen, Denmark",
+     "TotalCount": 5
+    },
+    {
+     "Id": 300000000440836,
+     "Name": "Malaysia",
+     "TotalCount": 4
+    },
+    {
+     "Id": 300000109328483,
+     "Name": "Kuala Lumpur, Malaysia",
+     "TotalCount": 4
+    }
+   ],
+   "postingDatesFacet": [
+    {
+     "Id": 7,
+     "Name": "Less than 7 days",
+     "TotalCount": 65
+    },
+    {
+     "Id": 30,
+     "Name": "Less than 30 days",
+     "TotalCount": 105
+    },
+    {
+     "Id": 31,
+     "Name": "Greater than 30 days",
+     "TotalCount": 2
+    }
+   ],
+   "titlesFacet": [],
+   "workLocationsFacet": [
+    {
+     "Id": 300000491408588,
+     "Name": "DS - Dhaka, Bangladesh",
+     "TotalCount": 6
+    },
+    {
+     "Id": 300000491409428,
+     "Name": "DS - Seoul, Republic of Korea",
+     "TotalCount": 5
+    },
+    {
+     "Id": 300000491414208,
+     "Name": "DS - Kyiv, Ukraine",
+     "TotalCount": 5
+    },
+    {
+     "Id": 300000491406878,
+     "Name": "DS - Kuala Lumpur, Malaysia",
+     "TotalCount": 4
+    },
+    {
+     "Id": 300000491402750,
+     "Name": "DS - Tashkent, Uzbekistan",
+     "TotalCount": 3
+    },
+    {
+     "Id": 300000491405124,
+     "Name": "DS - Copenhagen, Denmark",
+     "TotalCount": 3
+    },
+    {
+     "Id": 300000491409706,
+     "Name": "DS - Addis Ababa, Ethiopia",
+     "TotalCount": 3
+    },
+    {
+     "Id": 300000491410948,
+     "Name": "DS - Nairobi, Kenya",
+     "TotalCount": 3
+    },
+    {
+     "Id": 300000491412616,
+     "Name": "DS - Suva, Fiji",
+     "TotalCount": 3
+    },
+    {
+     "Id": 300000491377388,
+     "Name": "DS - La Paz, Bolivia (Plurinational State of)",
+     "TotalCount": 2
+    }
+   ],
+   "flexFieldsFacet": [
+    {
+     "Name": "AttributeChar4",
+     "Label": "Agency"
+    },
+    {
+     "Name": "AttributeChar7",
+     "Label": "Grade"
+    },
+    {
+     "Name": "AttributeChar22",
+     "Label": "Vacancy Type"
+    },
+    {
+     "Name": "AttributeChar9",
+     "Label": "Practice Area"
+    },
+    {
+     "Name": "AttributeChar12",
+     "Label": "Bureau"
+    },
+    {
+     "Name": "AttributeChar13",
+     "Label": "Independent office"
+    },
+    {
+     "Name": "AttributeChar10",
+     "Label": "Contract Duration"
+    },
+    {
+     "Name": "AttributeChar17",
+     "Label": "Education & Work Experience"
+    },
+    {
+     "Name": "AttributeChar1",
+     "Label": "Vacancy Timeline"
+    },
+    {
+     "Name": "AttributeChar19",
+     "Label": "Mobility required/no mobility"
+    },
+    {
+     "Name": "AttributeChar21",
+     "Label": "Functional Areas"
+    },
+    {
+     "Name": "AttributeChar20",
+     "Label": "Roster-Single Job Code"
+    },
+    {
+     "Name": "AttributeChar29",
+     "Label": "Mobility Designation"
+    },
+    {
+     "Name": "AttributeChar30",
+     "Label": "IARC Practice Area"
+    }
+   ],
+   "organizationsFacet": [
+    {
+     "Id": 300000002438696,
+     "Name": "United Nations Development Programme",
+     "TotalCount": 107
+    }
+   ],
+   "workplaceTypesFacet": [
+    {
+     "Id": "ORA_ON_SITE",
+     "Name": "On-site",
+     "TotalCount": 107
+    }
+   ]
+  }
+ ],
+ "count": 1,
+ "hasMore": false,
+ "limit": 200,
+ "offset": 0,
+ "links": [
+  {
+   "rel": "self",
+   "href": "https://estm.fa.em2.oraclecloud.com:443/hcmRestApi/resources/11.13.18.05/recruitingCEJobRequisitions",
+   "name": "recruitingCEJobRequisitions",
+   "kind": "collection"
+  },
+  {
+   "rel": "action",
+   "href": "https://estm.fa.em2.oraclecloud.com:443/hcmRestApi/resources/11.13.18.05/recruitingCEJobRequisitions/action/getRequisitionsLocationCoordinates",
+   "name": "getRequisitionsLocationCoordinates",
+   "kind": "other"
+  },
+  {
+   "rel": "action",
+   "href": "https://estm.fa.em2.oraclecloud.com:443/hcmRestApi/resources/11.13.18.05/recruitingCEJobRequisitions/action/getRequisitionDetailsForMap",
+   "name": "getRequisitionDetailsForMap",
+   "kind": "other"
+  }
+ ]
+}
