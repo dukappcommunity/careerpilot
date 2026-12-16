@@ -3,7 +3,7 @@
 import { X, ArrowRight, BadgeCheck, BookOpen, Briefcase, CalendarCheck, CalendarX, Check, ChevronDown, ExternalLink, Eye, FileText, GraduationCap, Home, Lock, Mail, Route, Scale, ScrollText, Search, Send, ShieldCheck, Sparkles } from 'lucide-react';
 import MiniMarkdown from '../MiniMarkdown';
 import PublicLayout from '../PublicLayout';
-import { Pager, PublicCard } from './ListingPages';
+import { Pager, PublicCard, WorkFilter } from './ListingPages';
 import { CATEGORY_TO_SLUG } from '../taxonomy';
 import { CATEGORY_LABEL, fmtDate } from '@/lib/format';
 
@@ -17,7 +17,7 @@ export const FAQ = [
 ];
 
 export function LandingPage({ data = {} }) {
-  const { items = [], page = 1, hasNext = false, q, show = 'jobs' } = data;
+  const { items = [], page = 1, hasNext = false, total = null, q, show = 'jobs', work } = data;
   const sch = show === 'scholarships';
   const tabHref = (s) => { const p = new URLSearchParams(); if (s === 'scholarships') p.set('show', s); if (q) p.set('q', q); const qs = p.toString(); return qs ? `/?${qs}#listings` : '/#listings'; };
   return (
@@ -52,8 +52,9 @@ export function LandingPage({ data = {} }) {
           <h2 id="jobs-h" className="pub-h2" style={{ margin: 0 }}>{sch ? (q ? `Open scholarships matching “${q}”` : 'Open scholarships') : (q ? `Open jobs matching “${q}”` : 'Open jobs')}</h2>
           <a className="link" href={sch ? '/scholarships' : '/jobs'}>{sch ? 'Filter by level and country' : 'Filter by field'}</a>
         </div>
+        {!sch && <WorkFilter base="/" work={work} q={q} />}
         {items.length ? <div className="grid-3">{items.map((o) => <PublicCard key={o.id} o={o} />)}</div> : <p className="muted">{q ? `No open ${sch ? 'scholarships' : 'jobs'} match that search. Try another word.` : `No open ${sch ? 'scholarships' : 'jobs'} right now. New listings are added as sources are checked.`}</p>}
-        <Pager base="/" page={page} hasNext={hasNext} q={q} extra={sch ? { show: 'scholarships' } : {}} />
+        <Pager base="/" page={page} hasNext={hasNext} total={total} q={q} extra={sch ? { show: 'scholarships' } : { work }} />
       </section>
       <section className="pub-cta" style={{ margin: '40px 0 24px' }}>
         <h2 className="pub-cta__h">Want to know which ones fit you?</h2>

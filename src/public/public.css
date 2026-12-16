@@ -218,3 +218,5 @@
 .hw-control svg.lucide-x { color: var(--pink); }
 @media (max-width: 680px) { .ep-checks { grid-template-columns: minmax(0, 1fr); } }
 .tag--unverified { border-style: dashed; }
+.pub-tabs--work { display: flex; flex-wrap: wrap; width: fit-content; max-width: 100%; }
+.pub-tabs--work a { min-height: 36px; padding: 0 14px; font-size: 14px; }

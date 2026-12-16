@@ -4,12 +4,13 @@ import { useTranslation } from 'react-i18next';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
 import { BellPlus, Check, LayoutGrid, List, Search, SearchX, SlidersHorizontal, X } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
-import { useOpportunitySearch, usePrefetchOpportunity, useRates } from '@/hooks/useOpportunities';
+import { PAGE_SIZE, useOpportunityPage, usePrefetchOpportunity, useRates } from '@/hooks/useOpportunities';
+import { lastPage, pageNumbers } from '@/lib/pagination';
 import { useSetMatchState } from '@/hooks/useMatches';
 import { useSaveSearch } from '@/hooks/useDashboard';
 import { OpportunityCard } from '@/components/OpportunityCard';
 import { CardSkeleton, EmptyState, ErrorState } from '@/components/ui';
-import { CATEGORY_LABEL, EMPLOYMENT_LABEL, LEVEL_LABEL, REMOTE_LABEL } from '@/lib/format';
+import { CATEGORY_LABEL, EMPLOYMENT_LABEL, LEVEL_LABEL, REMOTE_LABEL, WORK_LABEL } from '@/lib/format';
 import SalaryRange from './SalaryRange';
 import DismissDialog from './DismissDialog';
 
@@ -22,6 +23,8 @@ function useUrlFilters() {
   const get = (k) => params.get(k) ?? '';
   const set = (patch) => {
     const next = new URLSearchParams(params);
+    // Any change other than the page itself starts again at page 1.
+    if (!('page' in patch)) next.delete('page');
     for (const [k, v] of Object.entries(patch)) {
       const val = Array.isArray(v) ? v.join(',') : v;
       if (val === '' || val == null) next.delete(k);
@@ -57,7 +60,7 @@ const LEVELS = ['intern', 'junior', 'mid', 'senior', 'lead', 'executive'];
 const POSTED = [['', 'Any time'], ['1', '24 hours'], ['7', '7 days'], ['30', '30 days']];
 const SCORES = [['', 'Any'], ['50', '50+'], ['70', '70+'], ['85', '85+']];
 const DEGREES = ['bachelors', 'masters', 'phd', 'postdoc'];
-const FILTER_KEYS = ['emp', 'remote', 'level', 'cat', 'period', 'tz', 'smin', 'smax', 'posted', 'degree', 'country', 'funding', 'before', 'min_score'];
+const FILTER_KEYS = ['work', 'emp', 'remote', 'level', 'cat', 'period', 'tz', 'smin', 'smax', 'posted', 'degree', 'country', 'funding', 'before', 'min_score'];
 
 export default function FindPage({ type }) {
   const { t } = useTranslation();
@@ -73,6 +76,7 @@ export default function FindPage({ type }) {
     if (get('q')) q.q = get('q');
     if (get('min_score')) q.min_score = Number(get('min_score'));
     if (isJob) {
+      if (list(get('work')).length) q.work = list(get('work'));
       if (list(get('emp')).length) q.employment_types = list(get('emp'));
       if (list(get('remote')).length) q.remote_types = list(get('remote'));
       if (list(get('level')).length) q.seniority = list(get('level'));
@@ -91,9 +95,15 @@ export default function FindPage({ type }) {
     return q;
   }, [params.toString(), type]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const search = useOpportunitySearch(query);
-  const rows = useMemo(() => search.data?.pages.flat() ?? [], [search.data]);
-  const total = rows[0]?.total ?? 0;
+  const page = Math.max(1, Number.parseInt(get('page') || '1', 10) || 1);
+  const search = useOpportunityPage(query, page);
+  const rows = useMemo(() => search.data ?? [], [search.data]);
+  const total = Number(rows[0]?.total ?? 0);
+  const last = lastPage(total, PAGE_SIZE);
+  const goTo = (n) => {
+    set({ page: n > 1 ? n : '' });
+    document.getElementById('results-h')?.scrollIntoView({ block: 'start' });
+  };
   const prefetch = usePrefetchOpportunity();
   const setState = useSetMatchState();
   const saveSearch = useSaveSearch();
@@ -113,6 +123,7 @@ export default function FindPage({ type }) {
   const fmtK = (v) => new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 0 }).format(v);
   // Active filters as removable chips: [key(s) to clear, label].
   const active = [
+    ...list(get('work')).map((v) => [{ work: list(get('work')).filter((x) => x !== v) }, WORK_LABEL[v]]),
     ...list(get('level')).map((v) => [{ level: list(get('level')).filter((x) => x !== v) }, v[0].toUpperCase() + v.slice(1)]),
     ...list(get('emp')).map((v) => [{ emp: list(get('emp')).filter((x) => x !== v) }, EMPLOYMENT_LABEL[v]]),
     ...list(get('remote')).map((v) => [{ remote: list(get('remote')).filter((x) => x !== v) }, REMOTE_LABEL[v]]),
@@ -150,9 +161,19 @@ export default function FindPage({ type }) {
         <button className="btn btn-primary">Search</button>
       </form>
 
+      {isJob && (
+        <div className="choice-chips find-work" role="group" aria-label="Work arrangement">
+          <button type="button" className="choice-chip" aria-pressed={!list(get('work')).length} onClick={() => set({ work: '' })}>All jobs</button>
+          {Object.entries(WORK_LABEL).map(([k, label]) => (
+            <button key={k} type="button" className="choice-chip" aria-pressed={list(get('work')).includes(k)} onClick={() => set({ work: list(get('work')).length === 1 && list(get('work'))[0] === k ? '' : [k] })}>{label}</button>
+          ))}
+        </div>
+      )}
+
       <div id="find-filters" className="pf-card find-panel" hidden={!showFilters}>
         {isJob ? (
           <>
+            <FilterRow label="Work arrangement"><Chips options={Object.entries(WORK_LABEL)} selected={list(get('work'))} onChange={(v) => set({ work: v })} /></FilterRow>
             <FilterRow label="Experience"><Chips options={LEVELS.map((l) => [l, l[0].toUpperCase() + l.slice(1)])} selected={list(get('level'))} onChange={(v) => set({ level: v })} /></FilterRow>
             <FilterRow label="Employment"><Chips options={Object.entries(EMPLOYMENT_LABEL)} selected={list(get('emp'))} onChange={(v) => set({ emp: v })} /></FilterRow>
             <FilterRow label="Remote"><Chips options={Object.entries(REMOTE_LABEL).filter(([k]) => k !== 'onsite')} selected={list(get('remote'))} onChange={(v) => set({ remote: v })} /></FilterRow>
@@ -231,10 +252,16 @@ export default function FindPage({ type }) {
               ))}
             </div>
           )}
-          {search.hasNextPage && (
-            <div className="row" style={{ justifyContent: 'center', marginTop: 24 }}>
-              <button className="btn" onClick={() => search.fetchNextPage()} disabled={search.isFetchingNextPage}>{search.isFetchingNextPage ? 'Loading…' : t('find.loadMore')}</button>
-            </div>
+          {last > 1 && (
+            <nav aria-label="Pages" className="pager">
+              <button type="button" className="pager__step" disabled={page <= 1} onClick={() => goTo(page - 1)}>← Previous</button>
+              <ol className="pager__nums">
+                {pageNumbers(page, last).map((n, i) => (n === '…'
+                  ? <li key={`gap-${i}`} className="pager__gap" aria-hidden="true">…</li>
+                  : <li key={n}><button type="button" className="pager__num" aria-current={n === page ? 'page' : undefined} aria-label={`Page ${n}`} onClick={() => n !== page && goTo(n)}>{n}</button></li>))}
+              </ol>
+              <button type="button" className="pager__step" disabled={page >= last} onClick={() => goTo(page + 1)}>Next →</button>
+            </nav>
           )}
         </section>
       </div>

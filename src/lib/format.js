@@ -45,6 +45,17 @@ export function payLabel(o, { currency, period, rates } = {}) {
 }
 
 export const REMOTE_LABEL = { fully_remote: 'Fully remote', remote_regions: 'Remote (regions)', hybrid: 'Hybrid', onsite: 'On-site' };
+/** Work arrangement (database column work_arrangement): hybrid is its own category, never remote or on-site. */
+export const WORK_LABEL = { remote: 'Remote', hybrid: 'Hybrid', onsite: 'On-site (full-time)', part_time: 'Part-time' };
+export const WORK_KEYS = Object.keys(WORK_LABEL);
+/** Short card label, from the same rules as the database column (works before the column exists too). */
+export function workLabel(o = {}) {
+  if (o.employment_type === 'part_time') return o.remote_type === 'fully_remote' || o.remote_type === 'remote_regions' ? 'Part-time · Remote' : 'Part-time';
+  if (o.remote_type === 'fully_remote' || o.remote_type === 'remote_regions') return 'Remote';
+  if (o.remote_type === 'hybrid') return 'Hybrid';
+  if (o.remote_type === 'onsite') return o.employment_type === 'full_time' ? 'Full-time · On-site' : 'On-site';
+  return null;
+}
 export const EMPLOYMENT_LABEL = { full_time: 'Full-time', part_time: 'Part-time', contract: 'Contract', freelance: 'Freelance', internship: 'Internship', temporary: 'Temporary' };
 export const LEVEL_LABEL = { bachelors: "Bachelor's", masters: "Master's", phd: 'PhD', postdoc: 'Postdoc', diploma: 'Diploma', certificate: 'Certificate', secondary: 'Secondary', other: 'Other' };
 export const CATEGORY_LABEL = {

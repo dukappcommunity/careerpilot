@@ -2,12 +2,12 @@
 import { memo } from 'react';
 import { Link } from 'react-router';
 import { Bookmark, BookmarkCheck, MapPin, X } from 'lucide-react';
-import { CATEGORY_LABEL, EMPLOYMENT_LABEL, LEVEL_LABEL, REMOTE_LABEL, countryName, fmtDate, initials, payLabel } from '@/lib/format';
+import { CATEGORY_LABEL, EMPLOYMENT_LABEL, LEVEL_LABEL, countryName, fmtDate, initials, payLabel, workLabel } from '@/lib/format';
 import { DeadlineChip, ScoreBadge } from './ui';
 
 function tagsFor(o) {
   if (o.type === 'scholarship') return [o.funding_type === 'full' ? 'Fully funded' : o.funding_type === 'partial' ? 'Partially funded' : null, ...(o.degree_levels ?? []).map((l) => LEVEL_LABEL[l])].filter(Boolean).slice(0, 4);
-  return [EMPLOYMENT_LABEL[o.employment_type], REMOTE_LABEL[o.remote_type], o.seniority && o.seniority[0].toUpperCase() + o.seniority.slice(1), ...(o.skills ?? []).slice(0, 2)].filter(Boolean).slice(0, 4);
+  return [workLabel(o), ['full_time', 'part_time'].includes(o.employment_type) ? null : EMPLOYMENT_LABEL[o.employment_type], o.seniority && o.seniority[0].toUpperCase() + o.seniority.slice(1), ...(o.skills ?? []).slice(0, 2)].filter(Boolean).slice(0, 4);
 }
 
 export const OpportunityCard = memo(function OpportunityCard({ o, score, reasons, matchState, onBookmark, onDismiss, onPrefetch, variant = 'grid', rates, currency }) {

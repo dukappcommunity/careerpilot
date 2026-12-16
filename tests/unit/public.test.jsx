@@ -165,3 +165,41 @@ describe('guided steps', () => {
     expect(g.unsure).toContain('We have no verified notes for this application site yet.');
   });
 });
+
+describe('numbered pages and work arrangement', () => {
+  it('shows page numbers with gaps, always the first and last page', async () => {
+    const { pageNumbers, lastPage } = await import('@/lib/pagination');
+    expect(pageNumbers(1, 1)).toEqual([1]);
+    expect(pageNumbers(1, 5)).toEqual([1, 2, 3, 4, 5]);
+    expect(pageNumbers(6, 12)).toEqual([1, '…', 4, 5, 6, 7, 8, '…', 12]);
+    expect(lastPage(270, 24)).toBe(12);
+    expect(lastPage(0, 24)).toBe(1);
+  });
+  it('links every page number and keeps the search and filters', async () => {
+    const { Pager } = await import('@/public/pages/ListingPages');
+    const html = renderToString(<Pager base="/jobs" page={2} hasNext total={270} q="data" extra={{ work: 'remote' }} />);
+    expect(html).toContain('href="/jobs?work=remote&amp;q=data&amp;page=3"');
+    expect(html).toContain('href="/jobs?work=remote&amp;q=data"'); // page 1
+    expect(html).toContain('aria-current="page">2<');
+    expect(html).toContain('>12<');
+  });
+  it('asks the database for the chosen work arrangement and reads the total', async () => {
+    const { createPublicDb } = await import('@/public/db');
+    const urls = [];
+    const fetchFn = async (u) => { urls.push(decodeURIComponent(u)); return new Response('[]', { status: 200, headers: { 'content-range': '0-23/57' } }); };
+    const db = createPublicDb({ url: 'https://x.supabase.co', anonKey: 'sb_publishable_x', fetchFn });
+    const rows = await db.listings({ type: 'job', work: 'onsite', q: 'nurse' });
+    expect(rows.total).toBe(57);
+    expect(urls[0]).toContain('remote_type=eq.onsite');
+    expect(urls[0]).toContain('and=(or(title.ilike.*nurse*,organization.ilike.*nurse*),or(employment_type.is.null,employment_type.neq.part_time))');
+    await db.listings({ type: 'job', work: 'hybrid' });
+    expect(urls[1]).toContain('remote_type=eq.hybrid');
+  });
+  it('labels hybrid on its own, never as remote or on-site', async () => {
+    const { workLabel } = await import('@/lib/format');
+    expect(workLabel({ remote_type: 'hybrid', employment_type: 'full_time' })).toBe('Hybrid');
+    expect(workLabel({ remote_type: 'remote_regions' })).toBe('Remote');
+    expect(workLabel({ remote_type: 'onsite', employment_type: 'full_time' })).toBe('Full-time · On-site');
+    expect(workLabel({ remote_type: 'fully_remote', employment_type: 'part_time' })).toBe('Part-time · Remote');
+  });
+});

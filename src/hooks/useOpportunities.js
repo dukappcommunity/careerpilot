@@ -14,6 +14,15 @@ export function useOpportunitySearch(params) {
   });
 }
 
+/** One numbered page of search results (page is 1-based). Each row carries `total` for the page count. */
+export function useOpportunityPage(params, page = 1) {
+  return useQuery({
+    queryKey: ['search', params, page],
+    queryFn: async () => unwrap(await supabase.rpc('search_opportunities', { p: { ...params, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE } })),
+    placeholderData: (prev) => prev,
+  });
+}
+
 const DETAIL_COLUMNS =
   'id, type, slug, title, organization, organization_domain, logo_url, category, source_url, application_url, apply_email, apply_routes, apply_instructions, summary, external_id, requirements, posted_at, deadline, deadline_tz, locations, eligible_countries, languages, last_verified, link_ok, status, flags, remote_type, allowed_timezones, employment_type, seniority, min_years_experience, salary_min, salary_max, salary_currency, salary_period, skills, preferred_skills, visa_sponsorship, degree_levels, fields_of_study, host_country, host_institution, funding_type, coverage, eligibility, required_documents, number_of_awards, ai_essay_policy, source:sources(name, attribution, connector)';
 

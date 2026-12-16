@@ -140,3 +140,13 @@ legend { font-weight: 600; margin-bottom: 8px; }
 .keyfacts { width: 100%; border-collapse: collapse; }
 .keyfacts th { text-align: left; width: 38%; color: var(--ink-2); font-weight: 500; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 .keyfacts td { padding: 10px 0; border-bottom: 1px solid var(--line); }
+
+/* Numbered pagination (public site and app): ← Previous  1 … 4 [5] 6 … 12  Next → */
+.pager { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+.pager__nums { display: flex; align-items: center; gap: 4px; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; justify-content: center; }
+.pager__num, .pager__step { display: inline-grid; place-items: center; min-width: 40px; height: 40px; padding: 0 12px; border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; }
+.pager__num:hover, .pager__step:hover { border-color: var(--ink-2); }
+.pager__num[aria-current='page'] { background: var(--ink); color: var(--bg); border-color: var(--ink); cursor: default; }
+.pager__step[aria-disabled='true'], .pager__step:disabled { opacity: 0.4; cursor: default; pointer-events: none; }
+.pager__gap { min-width: 24px; text-align: center; color: var(--ink-2); }
+@media (max-width: 480px) { .pager__step { padding: 0 10px; } .pager__num { min-width: 36px; height: 36px; padding: 0 8px; } }

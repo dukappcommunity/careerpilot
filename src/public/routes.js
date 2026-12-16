@@ -17,11 +17,12 @@ const STATIC_META = {
 const DAY = 86400000;
 export const PAGE_SIZE = 24;
 
-/** One page of open listings (newest first). Fetches one extra row to know whether a next page exists. */
+/** One page of open listings. Fetches one extra row to know whether a next page exists; `total` when the DB counts. */
 async function listingPage(db, filter, page) {
   const rows = await db.listings({ ...filter, limit: PAGE_SIZE + 1, offset: (page - 1) * PAGE_SIZE });
-  return { items: rows.slice(0, PAGE_SIZE), page, hasNext: rows.length > PAGE_SIZE };
+  return { items: rows.slice(0, PAGE_SIZE), page, hasNext: rows.length > PAGE_SIZE, total: Number.isFinite(rows.total) ? rows.total : null };
 }
+export const WORK_PARAM = ['remote', 'hybrid', 'onsite', 'part_time'];
 
 /**
  * @returns {{ page: string, status: number, data: object, head: string, cache: string }}
@@ -30,6 +31,7 @@ export async function resolve(pathname, { db, siteUrl, search = '' }) {
   const path = pathname.replace(/\/+$/, '') || '/';
   const params = new URLSearchParams(search);
   const q = params.get('q')?.slice(0, 80) || undefined;
+  const work = WORK_PARAM.includes(params.get('work')) ? params.get('work') : undefined;
   const page = Math.min(Math.max(Number.parseInt(params.get('page') ?? '1', 10) || 1, 1), 500);
   const seg = path.split('/').filter(Boolean);
   const base = { db, siteUrl };
@@ -39,8 +41,8 @@ export async function resolve(pathname, { db, siteUrl, search = '' }) {
   if (path === '/') {
     const show = params.get('show') === 'scholarships' ? 'scholarships' : 'jobs';
     const type = show === 'scholarships' ? 'scholarship' : 'job';
-    const list = db ? await listingPage(db, { type, q }, page).catch(() => ({ items: [], page, hasNext: false })) : { items: [], page: 1, hasNext: false };
-    return { page: 'landing', status: 200, data: { ...list, q, show }, head: head({ title: 'CareerPilot: remote jobs and funded scholarships matched to you', description: 'Browse open remote jobs and funded scholarships, no sign-up needed. Create a free profile to see why each one fits and apply under your control.', path: '/', siteUrl, noindex: !!q || page > 1 || show !== 'jobs', jsonLd: [organizationLd(siteUrl), websiteLd(siteUrl)] }), cache: 'edge' };
+    const list = db ? await listingPage(db, { type, q, work: type === 'job' ? work : undefined }, page).catch(() => ({ items: [], page, hasNext: false })) : { items: [], page: 1, hasNext: false };
+    return { page: 'landing', status: 200, data: { ...list, q, show, work: type === 'job' ? work : undefined }, head: head({ title: 'CareerPilot: remote jobs and funded scholarships matched to you', description: 'Browse open remote jobs and funded scholarships, no sign-up needed. Create a free profile to see why each one fits and apply under your control.', path: '/', siteUrl, noindex: !!q || page > 1 || show !== 'jobs' || !!work, jsonLd: [organizationLd(siteUrl), websiteLd(siteUrl)] }), cache: 'edge' };
   }
   if (STATIC_META[path]) {
     const [t, d] = STATIC_META[path];
@@ -51,13 +53,14 @@ export async function resolve(pathname, { db, siteUrl, search = '' }) {
   if (seg[0] === 'jobs' || seg[0] === 'scholarships') {
     const type = seg[0] === 'jobs' ? 'job' : 'scholarship';
     const root = `/${seg[0]}`;
-    const rootName = type === 'job' ? 'Remote jobs' : 'Scholarships';
+    const rootName = type === 'job' ? 'Jobs' : 'Scholarships';
     if (seg.length === 1) {
-      const { items, hasNext } = await listingPage(db, { type, q }, page);
+      const w = type === 'job' ? work : undefined;
+      const { items, hasNext, total } = await listingPage(db, { type, q, work: w }, page);
       return {
         page: 'index', status: 200, cache: 'edge',
-        data: { kind: type, q, items, page, hasNext, base: root, filters: filtersFor(type), crumbs: [['Home', '/'], [rootName, root]], title: type === 'job' ? 'Remote jobs, checked daily' : 'Funded scholarships worldwide', intro: type === 'job' ? 'Remote and online jobs from official job boards, with pay, time zones and deadlines in one place.' : "Fully and partially funded bachelor's, master's and PhD scholarships, with eligibility and deadlines in plain language." },
-        head: head({ title: type === 'job' ? 'Remote jobs worldwide' : 'Funded scholarships worldwide', description: type === 'job' ? 'Browse remote jobs from official job boards, checked daily, with pay and time zones.' : 'Browse fully and partially funded scholarships with eligibility, coverage and deadlines.', path: root, siteUrl, noindex: !!q || page > 1, jsonLd: [breadcrumbLd([['Home', '/'], [rootName, root]], siteUrl)] }),
+        data: { kind: type, q, work: w, items, page, hasNext, total, base: root, filters: filtersFor(type), crumbs: [['Home', '/'], [rootName, root]], title: type === 'job' ? 'Jobs in Rwanda, East Africa and remote' : 'Funded scholarships worldwide', intro: type === 'job' ? 'Jobs from official employer boards, NGOs and international organizations, Rwanda first, checked daily. Filter by remote, hybrid, on-site or part-time.' : "Fully and partially funded bachelor's, master's and PhD scholarships, with eligibility and deadlines in plain language." },
+        head: head({ title: type === 'job' ? 'Jobs in Rwanda, East Africa and remote' : 'Funded scholarships worldwide', description: type === 'job' ? 'Browse jobs in Rwanda, East Africa and remote roles from official employer boards, NGOs and international organizations, checked daily.' : 'Browse fully and partially funded scholarships with eligibility, coverage and deadlines.', path: root, siteUrl, noindex: !!q || page > 1 || !!work, jsonLd: [breadcrumbLd([['Home', '/'], [rootName, root]], siteUrl)] }),
       };
     }
     if (seg.length !== 2) return notFound(base);
@@ -67,13 +70,14 @@ export async function resolve(pathname, { db, siteUrl, search = '' }) {
     const level = type === 'scholarship' ? LEVEL_SLUGS[key] : null;
     const country = type === 'scholarship' ? COUNTRY_SLUGS[key] : null;
     if (category || level || country) {
-      const label = category ? `Remote ${CATEGORY_LABEL[category].toLowerCase()} jobs` : level ? `Funded ${LEVEL_LABEL[level]} scholarships` : `Scholarships in ${countryName(country)}`;
-      const { items, hasNext } = await listingPage(db, { type, category, level, country }, page);
+      const label = category ? `${CATEGORY_LABEL[category]} jobs` : level ? `Funded ${LEVEL_LABEL[level]} scholarships` : `Scholarships in ${countryName(country)}`;
+      const w = type === 'job' ? work : undefined;
+      const { items, hasNext, total } = await listingPage(db, { type, category, level, country, work: w }, page);
       const crumbs = [['Home', '/'], [rootName, root], [label, path]];
       return {
         page: 'index', status: 200, cache: 'edge',
-        data: { kind: type, items, page, hasNext, base: path, crumbs, title: label, intro: `${items.length ? `${hasNext || page > 1 ? 'Open listings' : `${items.length} open listing${items.length === 1 ? '' : 's'}`}` : 'No open listings right now'}, re-checked daily. Each one links to its official source.`, filters: filtersFor(type, category ?? level ?? country) },
-        head: head({ title: label, description: `${label}: open listings with deadlines, eligibility and official links, verified daily.`, path, siteUrl, noindex: items.length < 3 || page > 1, jsonLd: [breadcrumbLd(crumbs, siteUrl)] }),
+        data: { kind: type, q, work: w, items, page, hasNext, total, base: path, crumbs, title: label, intro: `${items.length ? `${hasNext || page > 1 ? 'Open listings' : `${items.length} open listing${items.length === 1 ? '' : 's'}`}` : 'No open listings right now'}, re-checked daily. Each one links to its official source.`, filters: filtersFor(type, category ?? level ?? country) },
+        head: head({ title: label, description: `${label}: open listings with deadlines, eligibility and official links, verified daily.`, path, siteUrl, noindex: items.length < 3 || page > 1 || !!work, jsonLd: [breadcrumbLd(crumbs, siteUrl)] }),
       };
     }
     // One page per listing.

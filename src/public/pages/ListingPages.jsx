@@ -1,14 +1,15 @@
 // Public listing pages (edge-rendered): index, category / country / level pages and one page per listing.
 import { CalendarClock, CalendarX, Check, ExternalLink, Search, Globe2, ShieldCheck, Sparkles, Wallet } from 'lucide-react';
 import KeyFacts, { eligibilityText } from '@/components/KeyFacts';
-import { CATEGORY_LABEL, EMPLOYMENT_LABEL, LEVEL_LABEL, REMOTE_LABEL, countryName, deadlineLabel, fmtDate, initials, payLabel } from '@/lib/format';
+import { CATEGORY_LABEL, EMPLOYMENT_LABEL, LEVEL_LABEL, REMOTE_LABEL, WORK_LABEL, countryName, deadlineLabel, fmtDate, initials, payLabel, workLabel } from '@/lib/format';
+import { lastPage, pageNumbers } from '@/lib/pagination';
 import PublicLayout from '../PublicLayout';
 import { CATEGORY_TO_SLUG, COUNTRY_TO_SLUG, LEVEL_SLUGS } from '../taxonomy';
 
 export function PublicCard({ o }) {
   const href = `/${o.type === 'job' ? 'jobs' : 'scholarships'}/${o.slug}`;
   const pay = o.type === 'job' ? payLabel(o)?.base : o.funding_type === 'full' ? 'Fully funded' : o.funding_type === 'partial' ? 'Partially funded' : null;
-  const tags = o.type === 'job' ? [EMPLOYMENT_LABEL[o.employment_type], REMOTE_LABEL[o.remote_type]] : (o.degree_levels ?? []).map((l) => LEVEL_LABEL[l]);
+  const tags = o.type === 'job' ? [workLabel(o), o.employment_type !== 'part_time' && o.employment_type !== 'full_time' ? EMPLOYMENT_LABEL[o.employment_type] : null] : (o.degree_levels ?? []).map((l) => LEVEL_LABEL[l]);
   return (
     <article className={`opp-card cat-${o.category}`}>
       <div className="opp-card__top">
@@ -31,26 +32,49 @@ export function PublicCard({ o }) {
 }
 
 /** Previous / next links for paged listing lists (plain links: works without JavaScript and for crawlers). */
-export function Pager({ base, page = 1, hasNext, q, extra = {} }) {
+/** Numbered pages (1 2 3 … 12) that keep the search and filters. Falls back to "next" when the total is unknown. */
+export function Pager({ base, page = 1, hasNext, total = null, size = 24, q, extra = {} }) {
   if (page <= 1 && !hasNext) return null;
   const href = (n) => {
-    const p = new URLSearchParams(extra);
+    const p = new URLSearchParams(Object.entries(extra).filter(([, v]) => v));
     if (q) p.set('q', q);
     if (n > 1) p.set('page', String(n));
     const qs = p.toString();
     return qs ? `${base}?${qs}` : base;
   };
+  const last = total != null ? lastPage(total, size) : hasNext ? page + 1 : page;
   return (
-    <nav aria-label="Pages" className="row" style={{ marginTop: 24, justifyContent: 'center', alignItems: 'center' }}>
-      {page > 1 && <a className="btn" rel="prev" href={href(page - 1)}>← Newer</a>}
-      <span className="muted small">Page {page}</span>
-      {hasNext && <a className="btn" rel="next" href={href(page + 1)}>Older →</a>}
+    <nav aria-label="Pages" className="pager">
+      {page > 1 ? <a className="pager__step" rel="prev" href={href(page - 1)}>← Previous</a> : <span className="pager__step" aria-disabled="true">← Previous</span>}
+      <ol className="pager__nums">
+        {pageNumbers(page, last).map((n, i) => (n === '…'
+          ? <li key={`gap-${i}`} className="pager__gap" aria-hidden="true">…</li>
+          : <li key={n}>{n === page ? <span className="pager__num" aria-current="page">{n}</span> : <a className="pager__num" href={href(n)} aria-label={`Page ${n}`}>{n}</a>}</li>))}
+      </ol>
+      {page < last ? <a className="pager__step" rel="next" href={href(page + 1)}>Next →</a> : <span className="pager__step" aria-disabled="true">Next →</span>}
+    </nav>
+  );
+}
+
+/** Remote / Hybrid / On-site / Part-time links for job lists (keeps the search; resets to page 1). */
+export function WorkFilter({ base, work, q, extra = {} }) {
+  const href = (w) => {
+    const p = new URLSearchParams(Object.entries(extra).filter(([, v]) => v));
+    if (q) p.set('q', q);
+    if (w) p.set('work', w);
+    const qs = p.toString();
+    return qs ? `${base}?${qs}` : base;
+  };
+  return (
+    <nav className="pub-tabs pub-tabs--work" aria-label="Work arrangement">
+      <a href={href('')} aria-current={!work ? 'page' : undefined}>All</a>
+      {Object.entries(WORK_LABEL).map(([k, label]) => <a key={k} href={href(k)} aria-current={work === k ? 'page' : undefined}>{label}</a>)}
     </nav>
   );
 }
 
 export function IndexPage({ data }) {
-  const { kind, title, intro, items, filters, crumbs, q, page, hasNext } = data;
+  const { kind, title, intro, items, filters, crumbs, q, work, page, hasNext, total } = data;
   const base = kind === 'job' ? '/jobs' : '/scholarships';
   return (
     <PublicLayout crumbs={crumbs}>
@@ -67,8 +91,10 @@ export function IndexPage({ data }) {
           {filters.map(([label, href, active]) => <a key={href} href={href} className="pill" aria-current={active ? 'page' : undefined} style={active ? { background: 'var(--ink)', color: 'var(--bg)' } : undefined}>{label}</a>)}
         </nav>
       </section>
+      {kind === 'job' && <WorkFilter base={data.base ?? base} work={work} q={q} />}
+      {total != null && <p className="muted small" style={{ margin: '0 0 12px' }}>{total} open {kind === 'job' ? (total === 1 ? 'job' : 'jobs') : total === 1 ? 'scholarship' : 'scholarships'}</p>}
       {items.length ? <div className="grid-3">{items.map((o) => <PublicCard key={o.id} o={o} />)}</div> : <p className="muted">No open listings here right now. New listings arrive daily: <a className="link" href="/signup">get matched by email</a>.</p>}
-      <Pager base={data.base ?? base} page={page} hasNext={hasNext} q={q} />
+      <Pager base={data.base ?? base} page={page} hasNext={hasNext} total={total} q={q} extra={{ work }} />
       <section className="pub-cta">
         <h2 className="pub-cta__h">Get matched, not spammed</h2>
         <p>Create a free profile and CareerPilot scores every new {kind === 'job' ? 'remote job' : 'scholarship'} against your skills and eligibility, explains each match, and prepares applications that you approve before anything is sent.</p>
@@ -79,7 +105,7 @@ export function IndexPage({ data }) {
 }
 
 export function filtersFor(kind, active) {
-  if (kind === 'job') return [['All remote jobs', '/jobs', !active], ...Object.entries(CATEGORY_TO_SLUG).map(([c, s]) => [CATEGORY_LABEL[c], `/jobs/${s}`, active === c])];
+  if (kind === 'job') return [['All jobs', '/jobs', !active], ...Object.entries(CATEGORY_TO_SLUG).map(([c, s]) => [CATEGORY_LABEL[c], `/jobs/${s}`, active === c])];
   return [['All scholarships', '/scholarships', !active], ...Object.keys(LEVEL_SLUGS).map((l) => [LEVEL_LABEL[l], `/scholarships/${l}`, active === l]),
     ...['GB', 'DE', 'US', 'CA', 'AU', 'JP', 'KR', 'CN', 'NL', 'SE'].map((c) => [countryName(c), `/scholarships/${COUNTRY_TO_SLUG[c]}`, active === c])];
 }

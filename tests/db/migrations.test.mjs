@@ -280,4 +280,19 @@ console.log('✓ account deletion cascades; audit log kept without the user link
   await db.query('reset role');
   console.log('✓ new sources disabled until reviewed, public view readable by guests, service_role table access');
 }
+{
+  // Work arrangement: computed for every job; hybrid is its own category; the search filter matches any chosen one.
+  const mk = (slug, remote, emp) => one(`insert into public.opportunities (type, slug, title, organization, status, remote_type, employment_type) values ('job', $1, $1, 'Org', 'open', $2, $3) returning work_arrangement`, [slug, remote, emp]);
+  assert.equal((await mk('w-remote', 'fully_remote', 'full_time')).work_arrangement, 'remote');
+  assert.equal((await mk('w-hybrid', 'hybrid', null)).work_arrangement, 'hybrid');
+  assert.equal((await mk('w-onsite', 'onsite', null)).work_arrangement, 'onsite');
+  assert.equal((await mk('w-part', 'fully_remote', 'part_time')).work_arrangement, 'part_time');
+  const slugs = async (work) => (await as(null, () => all(`select slug from public.search_opportunities($1::jsonb)`, [JSON.stringify({ type: 'job', work, limit: 48 })]), { role: 'anon' })).map((r) => r.slug).filter((x) => x.startsWith('w-')).sort();
+  assert.deepEqual(await slugs(['remote']), ['w-part', 'w-remote'], 'remote includes part-time remote');
+  assert.deepEqual(await slugs(['hybrid']), ['w-hybrid'], 'hybrid is never remote or on-site');
+  assert.deepEqual(await slugs(['onsite', 'part_time']), ['w-onsite', 'w-part']);
+  const pub = await as(null, () => all(`select work_arrangement, description_sections from public.public_opportunities where slug like 'w-%'`), { role: 'anon' });
+  assert.equal(pub.length, 4, 'guests see the category');
+  console.log('✓ work arrangement categories and filter');
+}
 console.log('\nAll database tests passed.');
