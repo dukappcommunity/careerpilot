@@ -51,16 +51,29 @@ function Health() {
   );
 }
 
+/** Plain advice for the usual source failures. */
+export function failureHint(message = '') {
+  if (/HTTP 404/.test(message)) return 'The board was not found at the source: it may have moved or closed. Switch this source off.';
+  if (/HTTP 40[13]/.test(message)) return 'The source refused access. Switch it off and check its terms; we never work around blocks.';
+  if (/HTTP 429/.test(message)) return 'The source is rate-limiting us. Fetch less often (Terms → Fetch every).';
+  if (/HTTP 5\d\d|Network error/.test(message)) return 'The source had a temporary problem. It will retry on the next run.';
+  if (/appname|config\./.test(message)) return 'This source needs a setting before it can run (see Terms).';
+  return '';
+}
+
 function Sources() {
   const qc = useQueryClient();
   const { data: sources } = useQuery({ queryKey: ['admin', 'sources'], queryFn: async () => unwrap(await supabase.from('sources').select('*').order('name')) });
   const [editing, setEditing] = useState(null);
+  // Latest failed run per source, to say why a source is failing.
+  const { data: failedRuns } = useQuery({ queryKey: ['admin', 'failed-runs'], queryFn: async () => unwrap(await supabase.from('ingestion_runs').select('source_id, errors, started_at').eq('status', 'failed').order('started_at', { ascending: false }).limit(100)) });
+  const lastError = (id) => (failedRuns ?? []).find((r) => r.source_id === id)?.errors?.at(-1)?.message;
   const update = useMutation({
     mutationFn: ({ id, patch }) => admin({ action: 'update_source', source_id: id, patch }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'sources'] }),
     onError: (e) => toast.error(e.message),
   });
-  const run = useMutation({ mutationFn: (id) => admin({ action: 'run_source', source_id: id }), onSuccess: (r) => toast.success(r.skipped ? `Not run: source is ${r.skipped}` : `Run started: ${r.enqueued ?? 0} listings queued${r.out_of_scope ? `, ${r.out_of_scope} outside this source's scope skipped` : ''}`), onError: (e) => toast.error(e.message) });
+  const run = useMutation({ mutationFn: (id) => admin({ action: 'run_source', source_id: id }), onSettled: () => qc.invalidateQueries({ queryKey: ['admin'] }), onSuccess: (r) => toast.success(r.skipped ? `Not run: source is ${r.skipped}` : `Run started: ${r.enqueued ?? 0} listings queued${r.out_of_scope ? `, ${r.out_of_scope} outside this source's scope skipped` : ''}`), onError: (e) => toast.error(e.message) });
   return (
     <div className="stack">
       <p className="notice notice-info small"><ShieldCheck size={16} aria-hidden="true" /> A source can only be enabled after its terms are reviewed (URL + date). Turning it off stops all fetching immediately. Review every 6 months.</p>
@@ -73,6 +86,7 @@ function Sources() {
               <div className="adm-source__main">
                 <div className="row" style={{ gap: 8 }}><strong>{s.name}</strong>{failing && <span className="link-status link-status--bad">Failing</span>}</div>
                 <span className="hint">{s.key} · {s.access_method}{s.connector === 'manual' ? '' : ` · every ${s.schedule_every_hours ?? 24} h`}{s.config?.scope ? ` · ${s.config.scope === 'remote' ? 'remote roles only' : 'Africa and remote roles only'}` : ''}{s.config?.pages ? ` · ${s.config.pages.length} official pages` : ''}{s.allow_structured_data ? '' : ' · no JobPosting markup'} · last run {s.last_run_at ? ago(s.last_run_at) : 'never'}</span>
+                {failing && lastError(s.id) && <span className="hint" style={{ color: 'var(--danger)' }}>Last error: {lastError(s.id)}. {failureHint(lastError(s.id))}</span>}
                 {s.connector === 'reliefweb' && !s.config?.appname && <span className="hint" style={{ color: 'var(--danger)' }}>Needs a ReliefWeb app name: request one at apidoc.reliefweb.int, then add it under Terms.</span>}
                 <div className="row" style={{ gap: 6, marginTop: 4 }}>
                   {!s.tos_reviewed_at ? <span className="link-status link-status--bad">Terms not reviewed</span>
