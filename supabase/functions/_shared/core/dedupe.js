@@ -21,14 +21,27 @@ export function cosine(a, b) {
   return na && nb ? dot / Math.sqrt(na * nb) : 0;
 }
 
+/** Share of title words in common (0..1), after normalizing "Sr." -> "senior", "(Remote)" etc. */
+export function titleSimilarity(a, b) {
+  const A = new Set(normalizeTitle(a).split(' ').filter(Boolean));
+  const B = new Set(normalizeTitle(b).split(' ').filter(Boolean));
+  if (!A.size || !B.size) return 0;
+  let common = 0;
+  for (const w of A) if (B.has(w)) common++;
+  return common / (A.size + B.size - common);
+}
+
 /**
  * Is `candidate` the same opportunity as `existing`?
- * Same org required; then either the exact key matches or titles are near-identical by embedding.
+ * Same org required; then either the exact key matches, or the titles largely agree AND the texts are
+ * near-identical by embedding. (Text alone is not enough: one employer's postings share long "About us" and
+ * benefits sections, so different jobs at the same organization look alike.)
  */
 export function isDuplicate(candidate, existing, threshold = SIMILARITY_THRESHOLD) {
   if (candidate.type !== existing.type) return false;
   if (normalizeOrg(candidate.organization) !== normalizeOrg(existing.organization)) return false;
   if (dedupeKey(candidate) === dedupeKey(existing)) return true;
+  if (titleSimilarity(candidate.title, existing.title) < 0.5) return false;
   if (candidate.embedding && existing.embedding) return cosine(candidate.embedding, existing.embedding) >= threshold;
   return false;
 }

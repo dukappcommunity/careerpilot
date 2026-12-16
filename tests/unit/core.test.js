@@ -79,6 +79,8 @@ describe('dedupe', () => {
     expect(isDuplicate({ ...a, title: 'Data Analyst III', embedding: [1, 0, 0] }, { ...a, embedding: [0.99, 0.05, 0] })).toBe(true);
     expect(isDuplicate({ ...a, title: 'Designer', embedding: [1, 0, 0] }, { ...a, embedding: [0, 1, 0] })).toBe(false);
     expect(isDuplicate({ ...a, organization: 'Other' }, a)).toBe(false);
+    // Same employer, near-identical text (shared "About us"), different jobs: not duplicates.
+    expect(isDuplicate({ ...a, title: 'Grants Manager', embedding: [1, 0, 0] }, { ...a, title: 'Senior Software Engineer', embedding: [1, 0, 0] })).toBe(false);
     expect(cosine([1, 0], [1, 0])).toBe(1);
   });
 });

@@ -179,13 +179,17 @@ export async function processListing(admin, msg) {
     return { updated: link.opportunity_id };
   }
 
+  // Listings this source already has: a source never duplicates itself (its own board says they are different jobs).
+  const { data: ownLinks } = await admin.from('opportunity_sources').select('opportunity_id').eq('source_id', sourceId);
+  const own = new Set((ownLinks ?? []).map((l) => l.opportunity_id));
+
   // Cross-source dedupe 1: the same apply page (ignoring tracking parameters) is the same opportunity.
   const canon = canonicalUrl(row.application_url ?? row.source_url);
   if (canon) {
     const urls = [...new Set([row.application_url, row.source_url, canon, `https://${canon.replace(/^https?:\/\//, '')}`, `https://www.${canon.replace(/^https?:\/\//, '')}`].filter(Boolean))];
     const { data: sameUrl } = await admin.from('opportunities').select('id, application_url, source_url').eq('type', n.type)
       .in('status', ['open', 'closing_soon', 'unverified', 'flagged', 'pending_review']).in('application_url', urls).limit(5);
-    const hit = (sameUrl ?? []).find((o) => canonicalUrl(o.application_url) === canon);
+    const hit = (sameUrl ?? []).find((o) => !own.has(o.id) && canonicalUrl(o.application_url) === canon);
     if (hit) {
       await admin.from('opportunity_sources').upsert({ opportunity_id: hit.id, source_id: sourceId, external_id: n.external_id, source_url: n.source_url, last_seen: now });
       await admin.from('opportunities').update({ last_seen_at: now, ...(cacheExpiresAt ? { cache_expires_at: cacheExpiresAt } : {}) }).eq('id', hit.id);
@@ -197,7 +201,7 @@ export async function processListing(admin, msg) {
   const { data: sameOrg } = await admin.from('opportunities').select('id, type, title, organization, remote_type, locations, embedding')
     .eq('type', n.type).ilike('organization', n.organization.replace(/[%_]/g, '')).in('status', ['open', 'closing_soon', 'unverified', 'flagged']).limit(50);
   const candidate = { ...row, embedding: vec };
-  const dup = (sameOrg ?? []).find((o) => isDuplicate(candidate, { ...o, embedding: typeof o.embedding === 'string' ? JSON.parse(o.embedding) : o.embedding }));
+  const dup = (sameOrg ?? []).filter((o) => !own.has(o.id)).find((o) => isDuplicate(candidate, { ...o, embedding: typeof o.embedding === 'string' ? JSON.parse(o.embedding) : o.embedding }));
   if (dup) {
     await admin.from('opportunity_sources').upsert({ opportunity_id: dup.id, source_id: sourceId, external_id: n.external_id, source_url: n.source_url, last_seen: now });
     await admin.from('opportunities').update({ last_seen_at: now, ...(cacheExpiresAt ? { cache_expires_at: cacheExpiresAt } : {}) }).eq('id', dup.id);
