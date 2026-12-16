@@ -34,10 +34,13 @@ export async function resolve(pathname, { db, siteUrl, search = '' }) {
   const seg = path.split('/').filter(Boolean);
   const base = { db, siteUrl };
 
-  // Home: every open job, newest first, browsable as a guest (no account needed). Rendered live at the edge.
+  // Home: every open job (or, with ?show=scholarships, every open scholarship), newest first, browsable as a guest
+  // (no account needed). Rendered live at the edge.
   if (path === '/') {
-    const jobs = db ? await listingPage(db, { type: 'job', q }, page).catch(() => ({ items: [], page, hasNext: false })) : { items: [], page: 1, hasNext: false };
-    return { page: 'landing', status: 200, data: { ...jobs, q }, head: head({ title: 'CareerPilot: remote jobs and funded scholarships matched to you', description: 'Browse open remote jobs and funded scholarships, no sign-up needed. Create a free profile to see why each one fits and apply under your control.', path: '/', siteUrl, noindex: !!q || page > 1, jsonLd: [organizationLd(siteUrl), websiteLd(siteUrl)] }), cache: 'edge' };
+    const show = params.get('show') === 'scholarships' ? 'scholarships' : 'jobs';
+    const type = show === 'scholarships' ? 'scholarship' : 'job';
+    const list = db ? await listingPage(db, { type, q }, page).catch(() => ({ items: [], page, hasNext: false })) : { items: [], page: 1, hasNext: false };
+    return { page: 'landing', status: 200, data: { ...list, q, show }, head: head({ title: 'CareerPilot: remote jobs and funded scholarships matched to you', description: 'Browse open remote jobs and funded scholarships, no sign-up needed. Create a free profile to see why each one fits and apply under your control.', path: '/', siteUrl, noindex: !!q || page > 1 || show !== 'jobs', jsonLd: [organizationLd(siteUrl), websiteLd(siteUrl)] }), cache: 'edge' };
   }
   if (STATIC_META[path]) {
     const [t, d] = STATIC_META[path];

@@ -17,7 +17,9 @@ export const FAQ = [
 ];
 
 export function LandingPage({ data = {} }) {
-  const { items = [], page = 1, hasNext = false, q } = data;
+  const { items = [], page = 1, hasNext = false, q, show = 'jobs' } = data;
+  const sch = show === 'scholarships';
+  const tabHref = (s) => { const p = new URLSearchParams(); if (s === 'scholarships') p.set('show', s); if (q) p.set('q', q); const qs = p.toString(); return qs ? `/?${qs}#listings` : '/#listings'; };
   return (
     <PublicLayout>
       <section className="pub-hero">
@@ -25,7 +27,8 @@ export function LandingPage({ data = {} }) {
         <h1 className="pub-title pub-title--xl">Remote jobs and funded scholarships, matched to you.</h1>
         <p className="pub-lead">Browse every open listing below, no account needed. Create a free profile when you want matches explained and applications prepared. Nothing is ever sent without your approval.</p>
         <form action="/" method="get" role="search" className="pub-search">
-          <label className="sr-only" htmlFor="home-q">Search jobs</label>
+          <label className="sr-only" htmlFor="home-q">{sch ? 'Search scholarships' : 'Search jobs'}</label>
+          {sch && <input type="hidden" name="show" value="scholarships" />}
           <Search size={18} aria-hidden="true" />
           <input id="home-q" name="q" defaultValue={q ?? ''} placeholder="Title, skill or company" />
           <button className="btn btn-primary">Search</button>
@@ -40,13 +43,17 @@ export function LandingPage({ data = {} }) {
           <li><ShieldCheck size={16} aria-hidden="true" /> You approve every application</li>
         </ul>
       </section>
-      <section aria-labelledby="jobs-h">
+      <section id="listings" aria-labelledby="jobs-h">
+        <nav className="pub-tabs" aria-label="Show">
+          <a href={tabHref('jobs')} aria-current={sch ? undefined : 'page'}><Briefcase size={16} aria-hidden="true" /> Jobs</a>
+          <a href={tabHref('scholarships')} aria-current={sch ? 'page' : undefined}><GraduationCap size={16} aria-hidden="true" /> Scholarships</a>
+        </nav>
         <div className="spread" style={{ marginBottom: 16 }}>
-          <h2 id="jobs-h" className="pub-h2" style={{ margin: 0 }}>{q ? `Open remote jobs matching “${q}”` : 'Open remote jobs'}</h2>
-          <a className="link" href="/jobs">Filter by field</a>
+          <h2 id="jobs-h" className="pub-h2" style={{ margin: 0 }}>{sch ? (q ? `Open scholarships matching “${q}”` : 'Open scholarships') : (q ? `Open jobs matching “${q}”` : 'Open jobs')}</h2>
+          <a className="link" href={sch ? '/scholarships' : '/jobs'}>{sch ? 'Filter by level and country' : 'Filter by field'}</a>
         </div>
-        {items.length ? <div className="grid-3">{items.map((o) => <PublicCard key={o.id} o={o} />)}</div> : <p className="muted">{q ? 'No open jobs match that search. Try another word.' : 'No open jobs right now. New listings arrive daily.'}</p>}
-        <Pager base="/" page={page} hasNext={hasNext} q={q} />
+        {items.length ? <div className="grid-3">{items.map((o) => <PublicCard key={o.id} o={o} />)}</div> : <p className="muted">{q ? `No open ${sch ? 'scholarships' : 'jobs'} match that search. Try another word.` : `No open ${sch ? 'scholarships' : 'jobs'} right now. New listings are added as sources are checked.`}</p>}
+        <Pager base="/" page={page} hasNext={hasNext} q={q} extra={sch ? { show: 'scholarships' } : {}} />
       </section>
       <section className="pub-cta" style={{ margin: '40px 0 24px' }}>
         <h2 className="pub-cta__h">Want to know which ones fit you?</h2>

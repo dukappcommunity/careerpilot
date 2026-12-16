@@ -91,7 +91,7 @@ describe('guest browsing (no account needed)', () => {
     expect(r.data.items).toHaveLength(24);
     expect(r.data.hasNext).toBe(true);
     const html = renderToString(<PublicApp page={r.page} data={r.data} />);
-    expect(html).toContain('Open remote jobs');
+    expect(html).toContain('Open jobs');
     expect(html).toContain('href="/?page=2"');
     expect(html).not.toContain('rel="prev"');
     const p2 = await resolve('/', { db: pagedDb, siteUrl: '', search: '?page=2' });
@@ -100,6 +100,17 @@ describe('guest browsing (no account needed)', () => {
     expect(p2.head).toContain('noindex');
     const found = await resolve('/', { db: pagedDb, siteUrl: '', search: '?q=Job 2' });
     expect(renderToString(<PublicApp page={found.page} data={found.data} />)).toContain('matching');
+  });
+  it('the home page switches to scholarships and keeps that choice in search and paging', async () => {
+    const seen = [];
+    const db = { ...fakeDb(), listings: async (f) => { seen.push(f.type); return many.slice(f.offset ?? 0, (f.offset ?? 0) + f.limit); } };
+    const r = await resolve('/', { db, siteUrl: '', search: '?show=scholarships' });
+    expect(seen).toEqual(['scholarship']);
+    expect(r.head).toContain('noindex');
+    const html = renderToString(<PublicApp page={r.page} data={r.data} />);
+    expect(html).toContain('Open scholarships');
+    expect(html).toContain('name="show" value="scholarships"');
+    expect(html).toContain('href="/?show=scholarships&amp;page=2"');
   });
   it('the home page still renders when the database is unavailable', async () => {
     const r = await resolve('/', { db: { ...fakeDb(), listings: async () => { throw new Error('DB 503'); } }, siteUrl: '' });

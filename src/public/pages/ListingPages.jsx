@@ -31,10 +31,10 @@ export function PublicCard({ o }) {
 }
 
 /** Previous / next links for paged listing lists (plain links: works without JavaScript and for crawlers). */
-export function Pager({ base, page = 1, hasNext, q }) {
+export function Pager({ base, page = 1, hasNext, q, extra = {} }) {
   if (page <= 1 && !hasNext) return null;
   const href = (n) => {
-    const p = new URLSearchParams();
+    const p = new URLSearchParams(extra);
     if (q) p.set('q', q);
     if (n > 1) p.set('page', String(n));
     const qs = p.toString();
