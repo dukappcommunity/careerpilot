@@ -19,9 +19,22 @@ export class LlmOutputError extends Error {
 }
 
 let client;
+// After an account-level failure (no credits, invalid key) skip AI calls for a while instead of failing every one.
+let unavailableUntil = 0;
+let unavailableReason = '';
+
+/** Errors that mean "the AI service cannot be used right now", not "this request is bad". */
+export function isUnavailableError(e) {
+  const status = e?.status ?? e?.statusCode;
+  const msg = String(e?.message ?? '');
+  return status === 401 || status === 403 || status === 429 || status === 529 || status >= 500
+    || (status === 400 && /credit balance|billing|plans & billing|quota/i.test(msg));
+}
+
 function getClient() {
   const key = Deno.env.get('ANTHROPIC_API_KEY');
   if (!key) throw new LlmUnavailable();
+  if (Date.now() < unavailableUntil) throw new LlmUnavailable(unavailableReason);
   client ??= new Anthropic({ apiKey: key, maxRetries: 2, timeout: 120_000 });
   return client;
 }
@@ -40,7 +53,9 @@ export const MODEL = () => Deno.env.get('LLM_MODEL') ?? 'claude-opus-5-5';
 /** `track` = { admin, userId } to record token usage for cost monitoring (counts only). */
 export async function structured({ prompt, content, schema, effort = 'medium', maxTokens = 16000, track }) {
   const anthropic = getClient();
-  const res = await anthropic.beta.messages.create({
+  let res;
+  try {
+    res = await anthropic.beta.messages.create({
     model: MODEL(),
     max_tokens: maxTokens,
     // On a safety decline the API re-runs the request on a fallback model; we still check stop_reason below.
@@ -49,7 +64,17 @@ export async function structured({ prompt, content, schema, effort = 'medium', m
     system: prompt.system,
     output_config: { effort, format: { type: 'json_schema', schema: toStructuredSchema(schema) } },
     messages: [{ role: 'user', content }],
-  });
+    });
+  } catch (e) {
+    if (isUnavailableError(e)) {
+      // Account-level problems (no credits, bad key) pause AI for 10 minutes; overload / rate limits for 1 minute.
+      const account = e?.status === 400 || e?.status === 401 || e?.status === 403;
+      unavailableUntil = Date.now() + (account ? 600_000 : 60_000);
+      unavailableReason = String(e.message ?? '').slice(0, 200);
+      throw new LlmUnavailable(unavailableReason);
+    }
+    throw e;
+  }
   if (track?.admin) await recordLlmUsage(track.admin, { userId: track.userId ?? null, feature: prompt.id, model: res.model, usage: res.usage });
   if (res.stop_reason === 'refusal') throw new LlmOutputError('The AI declined this request');
   if (res.stop_reason === 'max_tokens') throw new LlmOutputError('The AI response was cut off');

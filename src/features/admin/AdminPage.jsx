@@ -131,7 +131,8 @@ function Sources() {
               <div className="adm-source__main">
                 <div className="row" style={{ gap: 8 }}><strong>{s.name}</strong>{failing && <span className="link-status link-status--bad">Failing</span>}</div>
                 <span className="hint">{s.key} · {s.access_method}{s.connector === 'manual' ? '' : ` · every ${s.schedule_every_hours ?? 24} h`}{s.config?.scope ? ` · ${s.config.scope === 'remote' ? 'remote roles only' : 'Africa and remote roles only'}` : ''}{s.config?.pages ? ` · ${s.config.pages.length} official pages` : ''}{s.allow_structured_data ? '' : ' · no JobPosting markup'} · last run {s.last_run_at ? ago(s.last_run_at) : 'never'}</span>
-                {failing && lastError(s.id) && <span className="hint" style={{ color: 'var(--danger)' }}>Last error: {lastError(s.id)}. {failureHint(lastError(s.id))}</span>}
+                {!s.enabled && /\bpaused: /.test(s.tos_notes ?? '') && <span className="hint" style={{ color: 'var(--danger)' }}>Paused automatically ({(s.tos_notes.match(/paused: ([^\]]+)/) ?? [])[1]}). Fix the cause, then switch it on again.</span>}
+                {s.enabled && failing && lastError(s.id) && <span className="hint" style={{ color: 'var(--danger)' }}>Last error: {lastError(s.id)}. {failureHint(lastError(s.id))}</span>}
                 {s.connector === 'reliefweb' && !s.config?.appname && <span className="hint" style={{ color: 'var(--danger)' }}>Needs a ReliefWeb app name: request one at apidoc.reliefweb.int, then add it under Terms.</span>}
                 <div className="row" style={{ gap: 6, marginTop: 4 }}>
                   {!s.tos_reviewed_at ? <span className="link-status link-status--bad">Terms not reviewed</span>

@@ -86,15 +86,39 @@ export async function runSource(admin, sourceId, { fetchFn } = {}) {
     return { run_id: run.id, enqueued, out_of_scope: outOfScope, closed };
   } catch (e) {
     await admin.rpc('add_run_error', { p_run: run.id, p_error: { stage: 'fetch', message: String(e.message).slice(0, 300) } });
-    await finishRun(admin, run.id, source, 'failed');
+    await finishRun(admin, run.id, source, 'failed', e);
     throw e;
   }
 }
 
-async function finishRun(admin, runId, source, status) {
+/**
+ * A failure that will not fix itself: the board is gone (404/410) or a required setting is missing.
+ * Such a source is paused automatically (after 3 runs for "not found", at once for a missing setting).
+ */
+export function pauseReason(error, failures) {
+  const msg = String(error?.message ?? '');
+  if (/config\.|appname|missing or invalid|is required|must be/i.test(msg)) return `paused: ${msg.slice(0, 160)}`;
+  if ((error?.status === 404 || error?.status === 410 || /HTTP 40[4]|HTTP 410/.test(msg)) && failures >= 3) return 'paused: the source answered "not found" 3 runs in a row (board moved or closed)';
+  return null;
+}
+
+async function finishRun(admin, runId, source, status, error = null) {
   await admin.from('ingestion_runs').update({ finished_at: new Date().toISOString(), status }).eq('id', runId);
   const failures = status === 'failed' ? (source.consecutive_failures ?? 0) + 1 : 0;
-  await admin.from('sources').update({ last_run_at: new Date().toISOString(), consecutive_failures: failures }).eq('id', source.id);
+  const pause = status === 'failed' ? pauseReason(error, failures) : null;
+  await admin.from('sources').update({
+    last_run_at: new Date().toISOString(), consecutive_failures: failures,
+    ...(pause ? { enabled: false, tos_notes: `${source.tos_notes ?? ''} [${new Date().toISOString().slice(0, 10)} ${pause}]`.trim().slice(0, 2000) } : {}),
+  }).eq('id', source.id);
+  if (pause) {
+    const { data: admins } = await admin.from('users').select('id').eq('role', 'admin');
+    for (const a of admins ?? [])
+      await admin.from('notifications').upsert(
+        { user_id: a.id, type: 'system', channel: 'in_app', title: `Source paused: ${source.name}`, body: pause, link: '/app/admin/sources', sent_at: new Date().toISOString(), dedupe_key: `source-paused:${source.id}:${runId}` },
+        { onConflict: 'user_id,channel,dedupe_key', ignoreDuplicates: true },
+      );
+    return;
+  }
   if (failures >= 2) {
     // Alert admins: a source failed 2 runs in a row.
     const { data: admins } = await admin.from('users').select('id').eq('role', 'admin');
@@ -230,7 +254,12 @@ export async function processListing(admin, msg) {
   // Sources whose facts come from reading a page (official_pages) wait for an admin before publication.
   if (source.config?.review_new && row.status !== 'flagged') row.status = 'pending_review';
   row.slug = listingSlug({ title: n.title, organization: n.organization, remote: n.remote_type === 'fully_remote', externalKey: `${source.connector}:${n.external_id}` });
-  const { data: created, error } = await admin.from('opportunities').insert(row).select('id, status, type, slug').single();
+  let { data: created, error } = await admin.from('opportunities').insert(row).select('id, status, type, slug').single();
+  if (error && /opportunities_slug_key/.test(error.message)) {
+    // Another listing already uses this address (e.g. one that earlier absorbed this posting): use a longer one.
+    row.slug = listingSlug({ title: n.title, organization: n.organization, remote: n.remote_type === 'fully_remote', externalKey: `${source.connector}:${n.external_id}:${sourceId}` });
+    ({ data: created, error } = await admin.from('opportunities').insert(row).select('id, status, type, slug').single());
+  }
   if (error) throw new Error(`insert failed: ${error.message}`);
   await admin.from('opportunity_sources').insert({ opportunity_id: created.id, source_id: sourceId, external_id: n.external_id, source_url: n.source_url });
   await admin.rpc('bump_run', { p_run: runId, p_field: 'new' });

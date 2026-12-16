@@ -62,6 +62,12 @@ serve(async (req) => {
       return json(req, { runs, queue_depths: depths ?? {}, pending_review: pending, flagged, submissions: { submitted, failed, error_rate: submitted + failed ? failed / (submitted + failed) : 0 }, email_failures: failedMail?.length ?? 0, database_mb: dbSize, database_limit_mb: Number(Deno.env.get('DB_LIMIT_MB') ?? 500), monitoring });
     }
     case 'update_source': {
+      if (body.patch.enabled) {
+        // Sources that cannot run without a setting are not switched on without it.
+        const { data: cur } = await admin.from('sources').select('connector, config').eq('id', body.source_id).single();
+        const cfg = { ...(cur?.config ?? {}), ...(body.patch.config ?? {}) };
+        if (cur?.connector === 'reliefweb' && !cfg.appname) throw new HttpError(400, 'Add the ReliefWeb app name (Terms → ReliefWeb app name) before switching this source on. Request one at apidoc.reliefweb.int.');
+      }
       const { error } = await admin.from('sources').update(body.patch).eq('id', body.source_id);
       if (error) throw new HttpError(400, /reviewed_before_enable/.test(error.message) ? 'Record the terms URL and review date before enabling a source.' : error.message);
       await log('source.updated', body.source_id, body.patch);

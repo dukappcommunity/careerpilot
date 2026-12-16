@@ -201,3 +201,21 @@ describe('career portal discovery', async () => {
     expect(found[0].config).toEqual({ host: 'fhi.wd1.myworkdayjobs.com', tenant: 'fhi', site: 'FHI_360_External_Career_Portal' });
   });
 });
+
+describe('source and AI failure handling', async () => {
+  const { pauseReason } = await import('../../supabase/functions/_shared/jobs/ingest.js');
+  const { isUnavailableError } = await import('../../supabase/functions/_shared/llm.js');
+  it('pauses a source whose board is gone (3 runs) or that misses a required setting (at once)', () => {
+    const notFound = Object.assign(new Error('HTTP 404'), { status: 404 });
+    expect(pauseReason(notFound, 2)).toBeNull();
+    expect(pauseReason(notFound, 3)).toMatch(/not found/);
+    expect(pauseReason(new Error('reliefweb: config.appname missing. Request an appname'), 1)).toMatch(/appname/);
+    expect(pauseReason(Object.assign(new Error('HTTP 503'), { status: 503 }), 9)).toBeNull(); // temporary: keep trying
+  });
+  it('treats "no credits", bad keys and overload as AI unavailable, so listings are saved without AI', () => {
+    expect(isUnavailableError({ status: 400, message: '400 Your credit balance is too low to access the Anthropic API.' })).toBe(true);
+    expect(isUnavailableError({ status: 401, message: 'invalid x-api-key' })).toBe(true);
+    expect(isUnavailableError({ status: 529, message: 'Overloaded' })).toBe(true);
+    expect(isUnavailableError({ status: 400, message: 'messages: field required' })).toBe(false);
+  });
+});
