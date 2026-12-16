@@ -8,6 +8,7 @@ import { detectApplyEmail, emailInstructions } from '../core/routes.js';
 import { clip, listingSlug } from '../core/text.js';
 import { mergeExtraction } from '../core/merge.js';
 import { LlmUnavailable, structured, untrusted } from '../llm.js';
+import { sectionsFromText } from '../core/sections.js';
 import { embed, listingText, toVector } from '../embeddings.js';
 import { listingExtract } from '../prompts/index.js';
 import { announce, listingUrl } from '../publish.js';
@@ -179,6 +180,8 @@ export async function processListing(admin, msg) {
   const extracted = await extractFields(n, admin);
   const merged = mergeExtraction(n, extracted, `${raw}\n${n.apply_email ?? ''}`);
   const applyEmail = merged.apply_email ?? n.apply_email ?? detectApplyEmail(raw);
+  // Without the AI step (or when it found nothing), the four sections come from the posting's own headings.
+  if (n.type === 'job' && !merged.description_sections) merged.description_sections = sectionsFromText(raw, n.organization);
   // Only compact fields are cached. The description is used here (extraction, flags, embedding) and then dropped:
   // it is fetched live from the source when someone opens the listing.
   const row = {

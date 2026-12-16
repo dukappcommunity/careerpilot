@@ -107,8 +107,10 @@ const CATEGORY_RULES = [
   ['health', /\b(nurse|medical|health|clinical|therap)\b/i],
   ['business', /\b(manager|operations|product|project|hr|recruit|people|business|legal|admin)/i],
 ];
+// Engineers outside software (mechanical, civil, electrical, ...) are not IT jobs.
+const NON_SOFTWARE_ENGINEER = /\b(mechanical|industrial|civil|electrical|electromechanical|structural|chemical|agricultural|water|sanitation|wash|environmental|mining|petroleum|biomedical|process|production|maintenance|site|field|construction|hydraulic|geotechnical|irrigation|energy|power|telecom(munications)?)\b[\w/ -]{0,30}?\b(engineer(ing)?|technician)s?\b/gi;
 export function categoryFrom(...texts) {
-  const t = texts.filter(Boolean).join(' ');
+  const t = texts.filter(Boolean).join(' ').replace(NON_SOFTWARE_ENGINEER, ' ');
   return CATEGORY_RULES.find(([, re]) => re.test(t))?.[0] ?? 'other';
 }
 

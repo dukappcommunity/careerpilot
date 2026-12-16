@@ -149,7 +149,7 @@ export function ListingPage({ data }) {
             {closed ? <li className="pl-hero__closed">Closed</li> : <li><CalendarClock size={14} aria-hidden="true" /> {dl.text}</li>}
             {pay && <li><Wallet size={14} aria-hidden="true" /> {pay}</li>}
             {where && <li><Globe2 size={14} aria-hidden="true" /> {where}</li>}
-            {o.type === 'job' && o.employment_type && <li>{EMPLOYMENT_LABEL[o.employment_type]}</li>}
+            {o.type === 'job' && o.employment_type && !(where ?? '').includes(EMPLOYMENT_LABEL[o.employment_type]) && <li>{EMPLOYMENT_LABEL[o.employment_type]}</li>}
           </ul>
         </div>
       </header>

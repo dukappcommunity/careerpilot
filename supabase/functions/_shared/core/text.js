@@ -2,13 +2,20 @@
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0', ndash: '–', mdash: '—', hellip: '…', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', bull: '•' };
 
+const ACCENTS = { acute: '\u0301', grave: '\u0300', circ: '\u0302', uml: '\u0308', tilde: '\u0303', cedil: '\u0327', ring: '\u030a' };
+const MORE_ENTITIES = { laquo: '«', raquo: '»', euro: '€', pound: '£', copy: '©', reg: '®', trade: '™', deg: '°', middot: '·', sbquo: '‚', bdquo: '„', oelig: 'œ', OElig: 'Œ', aelig: 'æ', AElig: 'Æ', szlig: 'ß', times: '×', shy: '' };
+
 export function decodeEntities(s = '') {
   return String(s).replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (m, e) => {
     if (e[0] === '#') {
       const code = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
       return Number.isFinite(code) && code > 0 && code < 0x110000 ? String.fromCodePoint(code) : '';
     }
-    return ENTITIES[e.toLowerCase()] ?? m;
+    if (ENTITIES[e.toLowerCase()]) return ENTITIES[e.toLowerCase()];
+    // Accented letters (&eacute; &agrave; &ccedil; ...), common in French and Portuguese postings.
+    const acc = e.match(/^([a-z])(acute|grave|circ|uml|tilde|cedil|ring)$/i);
+    if (acc) return `${acc[1]}${ACCENTS[acc[2].toLowerCase()]}`.normalize('NFC');
+    return MORE_ENTITIES[e] ?? m;
   });
 }
 

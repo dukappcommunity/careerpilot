@@ -9,6 +9,7 @@ import { embed, listingText, toVector } from '../_shared/embeddings.js';
 import { runSource } from '../_shared/jobs/ingest.js';
 import { CONNECTORS } from '../_shared/connectors/index.js';
 import { regionRank } from '../_shared/core/region.js';
+import { sectionsFromText } from '../_shared/core/sections.js';
 import { detectPortal, portalsInHtml } from '../_shared/core/portal.js';
 
 const UA = 'CareerPilotBot/1.0 (+https://careerpilot.app/editorial-policy)';
@@ -130,6 +131,7 @@ serve(async (req) => {
       const n = { type: body.type, title: body.title, organization: body.organization, description_md: md, locations: [], skills: [], apply_email: null, deadline: null, allowed_timezones: [] };
       const x = await extractFields(n, admin);
       const merged = mergeExtraction(n, x, md);
+      if (body.type === 'job' && !merged.description_sections) merged.description_sections = sectionsFromText(md, body.organization);
       const { data: src } = await admin.from('sources').select('id').eq('connector', 'manual').limit(1).single();
       const row = {
         type: body.type, title: body.title, organization: body.organization, source_id: src?.id ?? null, source_url: body.url, application_url: body.url,

@@ -49,7 +49,9 @@ export async function fetch(ctx) {
 
 export function normalize(raw, source) {
   const d = raw.detail ?? {};
-  const html = [d.ExternalDescriptionStr, d.ExternalResponsibilitiesStr, d.ExternalQualificationsStr, d.CorporateDescriptionStr].filter(Boolean).join('\n');
+  // Oracle's separate fields carry their own meaning; their names become headings so the parts stay apart.
+  const part = (title, h) => (h ? `${title ? `<h2>${title}</h2>` : ''}${h}` : null);
+  const html = [part('', d.ExternalDescriptionStr), part('Responsibilities', d.ExternalResponsibilitiesStr), part('Qualifications', d.ExternalQualificationsStr), part('About the organization', d.CorporateDescriptionStr)].filter(Boolean).join('\n');
   const description = htmlToMarkdown(html);
   const locations = [...new Set(locationsOf(raw))];
   const url = `https://${raw._host}/hcmUI/CandidateExperience/en/sites/${raw._site}/job/${raw.Id}`;

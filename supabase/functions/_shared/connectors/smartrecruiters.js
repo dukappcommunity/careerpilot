@@ -23,7 +23,9 @@ export async function fetch(ctx) {
 
 export function normalize(raw) {
   const s = raw.jobAd?.sections ?? {};
-  const description = htmlToMarkdown([s.jobDescription?.text, s.qualifications?.text, s.additionalInformation?.text].filter(Boolean).join('\n'));
+  // Each part keeps the employer's own heading ("Company Description", "Qualifications", ...).
+  const part = (p) => (p?.text ? `<h2>${p.title || ''}</h2>${p.text}` : null);
+  const description = htmlToMarkdown([part(s.companyDescription), part(s.jobDescription), part(s.qualifications), part(s.additionalInformation)].filter(Boolean).join('\n'));
   const loc = raw.location ?? {};
   const where = loc.fullLocation ?? [loc.city, loc.country?.toUpperCase()].filter(Boolean).join(', ');
   return {

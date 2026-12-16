@@ -28,7 +28,13 @@ export function eligibilityText(o) {
     ];
     return bits.filter(Boolean).join('; ');
   }
-  return o.eligible_countries?.length ? `Candidates in ${o.eligible_countries.map((c) => countryName(c)).join(', ')}` : 'Worldwide (as listed)';
+  if (o.eligible_countries?.length) return `Candidates in ${o.eligible_countries.map((c) => countryName(c)).join(', ')}`;
+  // On-site and hybrid roles are open to people who can work at the location, not "worldwide".
+  const where = (o.locations ?? []).filter(Boolean).slice(0, 3).join('; ');
+  if (o.remote_type === 'onsite' || o.remote_type === 'hybrid') return where ? `People able to work in ${where}` : 'Must work at the job location';
+  if (o.remote_type === 'remote_regions') return where ? `Remote from ${where}` : 'Remote, some regions only: check the official page';
+  if (o.remote_type === 'fully_remote') return 'Remote, open worldwide (as listed)';
+  return 'Not stated: check the official page';
 }
 
 export default function KeyFacts({ o, timeZone }) {

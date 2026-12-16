@@ -77,7 +77,7 @@ const addressText = (loc) => [].concat(loc ?? []).map((l) => {
 }).filter(Boolean);
 
 export function normalize(raw, source) {
-  const description = htmlToMarkdown(decodeEntities(String(raw.description ?? '')));
+  const description = htmlToMarkdown(decodeEntities(String(raw.description ?? '')).replace(/\r\n?/g, '\n'));
   const locations = [...new Set(addressText(raw.jobLocation))];
   const remote = /TELECOMMUTE/i.test(raw.jobLocationType ?? '') ? 'fully_remote' : remoteTypeFrom(...locations);
   const emp = [].concat(raw.employmentType ?? [])[0];
