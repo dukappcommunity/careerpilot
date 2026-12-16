@@ -94,6 +94,9 @@ describe('scam detection', () => {
   it('flags domain mismatch but allows ATS hosts', () => {
     expect(detectFlags({ type: 'job', organization_domain: 'acme.com', application_url: 'https://acme-jobs.xyz/apply' })).toContain('domain_mismatch');
     expect(detectFlags({ type: 'job', organization_domain: 'acme.com', application_url: 'https://boards.greenhouse.io/acme/1' })).toEqual([]);
+    // Official UN/NGO recruitment portals on Oracle Recruiting are trusted; other oraclecloud.com hosts are not.
+    expect(detectFlags({ type: 'job', organization_domain: 'undp.org', application_url: 'https://estm.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/38361', deadline: '2027-01-01' })).toEqual([]);
+    expect(detectFlags({ type: 'job', organization_domain: 'undp.org', application_url: 'https://objectstorage.us-ashburn-1.oraclecloud.com/n/x/apply' })).toContain('domain_mismatch');
   });
   it('maps flags to status', () => {
     expect(statusFor(['fee'])).toBe('flagged');
