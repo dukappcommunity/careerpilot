@@ -6,11 +6,11 @@ import { supabase } from '@/lib/supabase';
 import { PWNED_MESSAGE, timesPwned } from '@/lib/pwnedPassword';
 import { useAuth } from '@/hooks/useAuth';
 import { useUpdateUser } from '@/hooks/useProfile';
-import { AtSign, KeyRound, MailCheck, Smartphone } from 'lucide-react';
+import { AtSign, KeyRound, LogOut, MailCheck, Smartphone } from 'lucide-react';
 import { Group, Toggle } from './FormParts';
 
 export default function SecuritySettings() {
-  const { user, isAdmin, aal, reload } = useAuth();
+  const { user, isAdmin, aal, reload, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const updateUser = useUpdateUser();
@@ -104,6 +104,12 @@ export default function SecuritySettings() {
             <input className="input" type="password" autoComplete="new-password" aria-label="New password" placeholder="New password" value={password} onChange={(e) => setPassword(e.target.value)} />
             <button className="btn" disabled={!password}>Change password</button>
           </form>
+        </Group>
+        <Group icon={LogOut} tone="mint" title="Sign out" hint="Signing out of all devices ends every session, including phones and other browsers. Use it if you lost a device or think someone else is signed in.">
+          <div className="sec-row">
+            <button type="button" className="btn" onClick={() => logout('local')}>Sign out here</button>
+            <button type="button" className="btn btn-danger-outline" onClick={() => { if (window.confirm('Sign out of CareerPilot on every device?')) logout('global'); }}>Sign out of all devices</button>
+          </div>
         </Group>
       </div>
     </div>

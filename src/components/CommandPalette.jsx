@@ -1,9 +1,10 @@
 // Ctrl/⌘ K: search matches, applications, documents and pages from anywhere.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Bookmark, FileText, KanbanSquare, LayoutGrid, Search } from 'lucide-react';
+import { Bookmark, FileText, KanbanSquare, LayoutGrid, LogOut, Search } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Dialog } from './ui';
+import { useAuth } from '@/hooks/useAuth';
 
 const PAGES = [
   ['Home', '/app'], ['Find jobs', '/app/jobs'], ['Find scholarships', '/app/scholarships'], ['Applications', '/app/applications'], ['Calendar', '/app/calendar'], ['Saved', '/app/saved'], ['Settings', '/app/settings'],
@@ -11,6 +12,8 @@ const PAGES = [
   ['Notifications', '/app/settings/notifications'], ['Email accounts', '/app/settings/email'], ['Automation rules', '/app/settings/automation'],
   ['Privacy & data', '/app/settings/privacy'], ['Security', '/app/settings/security'], ['Activity log', '/app/activity'],
 ];
+
+const ADMIN_PAGES = [['Admin console', '/app/admin'], ['Admin: Sources', '/app/admin/sources'], ['Admin: Review queue', '/app/admin/review'], ['Admin: Add a listing', '/app/admin/curation']];
 
 const GROUPS = ['Pages', 'Matches', 'Applications', 'Documents'];
 const GROUP_ICON = { Pages: LayoutGrid, Matches: Bookmark, Applications: KanbanSquare, Documents: FileText };
@@ -21,6 +24,7 @@ export default function CommandPalette({ open, onClose }) {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const inputRef = useRef(null);
+  const { isAdmin, logout } = useAuth();
 
   useEffect(() => {
     if (open) {
@@ -33,7 +37,8 @@ export default function CommandPalette({ open, onClose }) {
   }, [open]);
 
   const items = useMemo(() => {
-    const out = PAGES.map(([label, to]) => ({ label, to, group: 'Pages' }));
+    const out = [...PAGES, ...(isAdmin ? ADMIN_PAGES : [])].map(([label, to]) => ({ label, to, group: 'Pages' }));
+    out.push({ label: 'Sign out', to: '#sign-out', group: 'Pages', run: () => logout(), icon: LogOut });
     for (const [, data] of qc.getQueriesData({ queryKey: ['matches'] })) for (const m of data ?? []) m.opportunity && out.push({ label: `${m.opportunity.title} · ${m.opportunity.organization}`, to: `/app/opportunities/${m.opportunity.id}`, group: 'Matches', meta: `${m.score}%` });
     for (const [, data] of qc.getQueriesData({ queryKey: ['applications'] })) for (const a of data ?? []) a.opportunity && out.push({ label: `${a.opportunity.title} · ${a.opportunity.organization}`, to: `/app/applications/${a.id}`, group: 'Applications' });
     for (const [, data] of qc.getQueriesData({ queryKey: ['documents'] })) for (const d of data ?? []) out.push({ label: d.file_name, to: '/app/profile#documents', group: 'Documents' });
@@ -43,11 +48,12 @@ export default function CommandPalette({ open, onClose }) {
     // Without a search term, keep the list short: a few pages plus recent items of each kind.
     const per = term ? 6 : 4;
     return GROUPS.flatMap((g) => found.filter((i) => i.group === g).slice(0, per));
-  }, [q, qc, open]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [q, qc, open, isAdmin]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const go = (i) => {
     onClose();
-    navigate(i.to);
+    if (i.run) i.run();
+    else navigate(i.to);
   };
 
   return (
@@ -77,7 +83,7 @@ export default function CommandPalette({ open, onClose }) {
         </div>
         <ul id="palette-list" role="listbox" aria-label="Results" className="list-plain palette__list">
           {items.map((i, idx) => {
-            const Icon = GROUP_ICON[i.group];
+            const Icon = i.icon ?? GROUP_ICON[i.group];
             return (
               <li key={i.label + i.to} role="presentation">
                 {(idx === 0 || items[idx - 1].group !== i.group) && <div className="palette__group" role="presentation">{i.group}</div>}

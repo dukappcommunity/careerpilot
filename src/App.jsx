@@ -38,6 +38,7 @@ const AutomationSettings = lazy(withI18n(() => import('@/features/settings/Autom
 const SecuritySettings = lazy(withI18n(() => import('@/features/settings/SecuritySettings')));
 const PrivacySettings = lazy(withI18n(() => import('@/features/settings/PrivacySettings')));
 const AdminPage = lazy(withI18n(() => import('@/features/admin/AdminPage')));
+const AdminShell = lazy(() => import('@/features/admin/AdminShell'));
 
 function Page({ children }) {
   const { pathname } = useLocation();
@@ -93,7 +94,7 @@ function RequireUser() {
 }
 
 /** Admins only, with an authenticator-app session (aal2). The database enforces the same rule. */
-function RequireAdmin() {
+export function RequireAdmin() {
   const { isAdmin, aal } = useAuth();
   const location = useLocation();
   if (!isAdmin) return <Navigate to="/app" replace />;
@@ -113,6 +114,13 @@ export default function App() {
       <Route path="/auth/callback" element={<Page><AuthCallback /></Page>} />
 
       <Route element={<RequireUser />}>
+        {/* Admin console: its own layout and menu. Admins can still open the user app at /app. */}
+        <Route element={<RequireAdmin />}>
+          <Route path="/app/admin" element={<Page><AdminShell /></Page>}>
+            <Route index element={<Page><AdminPage /></Page>} />
+            <Route path=":section" element={<Page><AdminPage /></Page>} />
+          </Route>
+        </Route>
         <Route path="/app" element={<AppShell />}>
           <Route index element={<Page><HomePage /></Page>} />
           <Route path="welcome" element={<Page><Onboarding /></Page>} />
@@ -136,9 +144,6 @@ export default function App() {
             <Route path="automation" element={<Page><AutomationSettings /></Page>} />
             <Route path="security" element={<Page><SecuritySettings /></Page>} />
             <Route path="privacy" element={<Page><PrivacySettings /></Page>} />
-          </Route>
-          <Route element={<RequireAdmin />}>
-            <Route path="admin" element={<Page><AdminPage /></Page>} />
           </Route>
           <Route path="*" element={<div className="dash-card page-error"><span className="page-error__icon" aria-hidden="true">?</span><h1 className="gd-h">We couldn&apos;t find that page</h1><p className="hint">The link may be old, or the item may have been removed.</p><div className="row"><a className="btn btn-primary" href="/app">Go home</a><a className="btn" href="/app/jobs">Find jobs</a></div></div>} />
         </Route>

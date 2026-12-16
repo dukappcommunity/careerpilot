@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { NavLink, Link, Outlet, useLocation } from 'react-router';
 import { useT, withI18n } from '@/i18n/lazy';
-import { Briefcase, CalendarDays, GraduationCap, Home, KanbanSquare, PanelRight, Search, Settings, ShieldCheck, Compass } from 'lucide-react';
+import { Briefcase, CalendarDays, GraduationCap, Home, KanbanSquare, PanelRight, Search, Settings, ShieldCheck, Compass, LogOut } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useNotifications } from '@/hooks/useDashboard';
 import { useRealtime } from '@/hooks/useRealtime';
@@ -24,7 +24,7 @@ function RailItem({ to, icon: Icon, label, dot, end }) {
 
 export default function AppShell() {
   const { t } = useT();
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, logout } = useAuth();
   const [panelOpen, setPanelOpen] = useState(false);
   const [palette, setPalette] = useState(false);
   const location = useLocation();
@@ -65,12 +65,16 @@ export default function AppShell() {
         <RailItem to="/app/applications" icon={KanbanSquare} label={t('nav.applications')} dot={unread(['needs_information', 'awaiting_approval', 'failed', 'reply'])} />
         <RailItem to="/app/calendar" icon={CalendarDays} label={t('nav.calendar')} dot={unread(['deadline'])} />
         <RailItem to="/app/settings" icon={Settings} label={t('nav.settings')} />
-        {isAdmin && <RailItem to="/app/admin" icon={ShieldCheck} label={t('nav.admin')} />}
+        {isAdmin && <RailItem to="/app/admin" icon={ShieldCheck} label={t('nav.adminConsole')} />}
         <div className="rail__spacer" />
         <NavLink to="/app/profile" className="rail__me" aria-label={t('nav.profile')}>
           <span className="avatar" aria-hidden="true">{initials(user?.full_name ?? user?.email)}</span>
           <span className="rail__me-text"><span className="rail__me-name">{user?.full_name || user?.email || t('nav.profile')}</span><span className="rail__me-sub">{t('nav.profile')}</span></span>
         </NavLink>
+        <button type="button" className="rail__item rail__signout" onClick={() => logout()}>
+          <span className="rail__icon" aria-hidden="true"><LogOut size={20} /></span>
+          <span className="rail__label">{t('nav.signOut')}</span>
+        </button>
       </nav>
 
       <main id="main" className="main" tabIndex={-1}>
@@ -81,6 +85,7 @@ export default function AppShell() {
             <span className="searchbox__keys" aria-hidden="true"><kbd>{isMac ? '⌘' : 'Ctrl'}</kbd><kbd>K</kbd></span>
           </button>
           <button className="btn icon-btn panel-toggle" onClick={() => setPanelOpen(true)} aria-label={t('nav.openPanel')} aria-expanded={panelOpen}><PanelRight size={20} /></button>
+          <button type="button" className="btn icon-btn topbar-signout" onClick={() => logout()} aria-label={t('nav.signOut')} title={t('nav.signOut')}><LogOut size={20} /></button>
         </div>
         <Outlet />
       </main>

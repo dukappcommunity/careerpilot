@@ -1,5 +1,6 @@
 // Admin (MFA required): health, source registry with terms reviews, scholarship curation by URL, listing review queue.
 import { useState } from 'react';
+import { Navigate, useParams } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from '@/lib/toast';
 import { CheckCircle2, Download, FileSearch, Globe, Inbox, Play, ShieldAlert, ShieldCheck } from 'lucide-react';
@@ -264,17 +265,27 @@ function Support() {
   );
 }
 
+/** One admin section per URL (/app/admin, /app/admin/sources, …), shown inside the admin console layout. */
+export const ADMIN_SECTIONS = [
+  { key: '', label: 'Overview', title: 'Overview', intro: 'Health of the pipeline, queues, costs and recent source runs.', Component: Health },
+  { key: 'sources', label: 'Sources', title: 'Sources', intro: 'Where listings come from. A source runs only after its terms review is recorded.', Component: Sources },
+  { key: 'review', label: 'Review queue', title: 'Review queue', intro: 'Listings that need a person to check them before they are shown.', Component: ReviewQueue },
+  { key: 'curation', label: 'Add a listing', title: 'Add a listing', intro: 'Add a scholarship or job from its official page.', Component: Curation },
+  { key: 'support', label: 'Support', title: 'Support', intro: "Open a user's documents while they have given support access.", Component: Support },
+];
+
 export default function AdminPage() {
-  const [tab, setTab] = useState('health');
-  const tabs = [['health', 'Health'], ['sources', 'Sources'], ['curation', 'Add a listing'], ['queue', 'Review queue'], ['support', 'Support']];
+  const { section = '' } = useParams();
+  const s = ADMIN_SECTIONS.find((x) => x.key === section);
+  if (!s) return <Navigate to="/app/admin" replace />;
+  const { Component } = s;
   return (
     <div className="stack">
       <header>
-        <h1 className="page-title">Admin</h1>
-        <p className="muted">Health, sources, curation and review. Every action here is logged.</p>
+        <h1 className="page-title">{s.title}</h1>
+        <p className="muted">{s.intro} Every action here is logged.</p>
       </header>
-      <div className="pill-row" role="tablist">{tabs.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className="choice-chip" onClick={() => setTab(k)}>{l}</button>)}</div>
-      <div role="tabpanel">{tab === 'health' ? <Health /> : tab === 'sources' ? <Sources /> : tab === 'curation' ? <Curation /> : tab === 'support' ? <Support /> : <ReviewQueue />}</div>
+      <Component />
     </div>
   );
 }

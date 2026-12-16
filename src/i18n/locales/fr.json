@@ -9,6 +9,8 @@
     "profile": "Profil",
     "activity": "Journal d'activité",
     "admin": "Administration",
+    "adminConsole": "Console admin",
+    "signOut": "Se déconnecter",
     "skip": "Aller au contenu",
     "search": "Rechercher",
     "openPanel": "Ouvrir le panneau du profil"

@@ -72,6 +72,19 @@ export function AuthProvider({ children }) {
         await supabase.auth.signOut({ scope: 'local' });
         await clearAllCaches();
       },
+      /**
+       * Logout button: ends the session ('local' = this device, 'global' = every device, which revokes all refresh
+       * tokens on the server), wipes cached data, then does a full page load of the public home page so nothing
+       * from the signed-in app stays in memory.
+       */
+      logout: async (scope = 'local') => {
+        try {
+          await supabase.auth.signOut({ scope });
+        } finally {
+          await clearAllCaches();
+          window.location.replace('/');
+        }
+      },
     }),
     [session, user, status, aal, refresh],
   );

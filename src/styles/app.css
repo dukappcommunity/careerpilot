@@ -50,6 +50,19 @@
 
 .bottom-tabs { display: none; }
 
+/* Sign out: a plain button styled like a menu item; on phones (no side menu) it sits in the top bar. */
+.rail__signout { border: 0; background: none; font: inherit; width: 100%; cursor: pointer; text-align: left; color: var(--ink-2); }
+.rail__signout:hover { color: var(--ink); }
+.topbar-signout { display: none; }
+
+/* Admin console: no context panel, and a badge so it is never mistaken for the user app. */
+.shell--admin { grid-template-columns: var(--rail-w) minmax(0, 1fr); }
+.shell--admin .rail__logo { background: var(--lavender); color: var(--pastel-ink); }
+.admin-topbar { flex-wrap: wrap; }
+.admin-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: var(--r-pill); background: var(--lavender); color: var(--pastel-ink); font-size: 13px; font-weight: 600; }
+.admin-topbar__actions { gap: var(--s2); display: none; }
+.admin-topbar__actions .topbar-signout { display: inline-flex; }
+
 @media (max-width: 1279px) {
   .shell { grid-template-columns: var(--rail-w) minmax(0, 1fr); }
   .context-panel { position: fixed; right: 0; top: 0; bottom: 0; width: min(var(--panel-w), 90vw); z-index: 40; transform: translateX(100%); transition: transform 200ms; }
@@ -66,6 +79,10 @@
   }
   .bottom-tabs a { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: var(--touch); justify-content: center; font-size: 11px; text-decoration: none; color: var(--ink-2); position: relative; }
   .bottom-tabs a[aria-current='page'] { color: var(--ink); font-weight: 600; }
+  .topbar-signout { display: inline-flex; }
+  .shell--admin { grid-template-columns: minmax(0, 1fr); }
+  .admin-topbar__actions { display: flex; }
+  .bottom-tabs a { text-align: center; line-height: 1.15; }
 }
 
 /* Right panel widgets */

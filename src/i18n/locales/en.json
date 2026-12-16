@@ -9,6 +9,8 @@
     "profile": "Profile",
     "activity": "Activity log",
     "admin": "Admin",
+    "adminConsole": "Admin console",
+    "signOut": "Sign out",
     "skip": "Skip to content",
     "search": "Search",
     "openPanel": "Open profile panel"
