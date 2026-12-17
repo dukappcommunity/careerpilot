@@ -94,6 +94,9 @@ describe('scam detection', () => {
     expect(detectFlags({ application_url: 'https://example.org/apply', type: 'job', description_md: 'We will never ask for payment, gift cards, cryptocurrency, or banking information.' })).toEqual([]);
     expect(detectFlags({ application_url: 'https://example.org/apply', type: 'job', description_md: 'Sensitive personal information, such as bank details, will only be requested after a formal offer.' })).toEqual([]);
     expect(detectFlags({ application_url: 'https://example.org/apply', type: 'scholarship', deadline: '2027-01-01', description_md: 'The Foundation does not charge an application fee at any stage.' })).toEqual([]);
+    // UN Careers: a UN entity's own domain (ITC: intracen.org) matches un.org; an outside domain still does not.
+    expect(detectFlags({ type: 'job', application_url: 'https://careers.un.org/jobSearchDescription/290647', organization_domain: 'un.org', apply_email: 'hrs-jobs@intracen.org', description_md: 'ITC does NOT charge any fees or request money from candidates, nor does it concern itself with bank account details of applicants.' })).toEqual([]);
+    expect(detectFlags({ type: 'job', application_url: 'https://careers.un.org/x', organization_domain: 'un.org', apply_email: 'jobs@un-recruitment.net' })).toContain('domain_mismatch');
     // ...but a denial elsewhere does not excuse a real request.
     expect(detectFlags({ type: 'job', description_md: 'This is not a scam, trust us. Send your bank account details and pay the processing fee to start.' })).toEqual(expect.arrayContaining(['fee', 'bank_details']));
     expect(detectFlags({ type: 'job', description_md: 'There is no application fee.', application_url: 'https://acme.com' })).toEqual([]);

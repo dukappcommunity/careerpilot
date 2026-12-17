@@ -35,6 +35,12 @@ const ATS = ['greenhouse.io', 'lever.co', 'ashbyhq.com', 'workable.com', 'smartr
   'successfactors.com', 'successfactors.eu', 'csod.com', 'pageuppeople.com'];
 // Oracle Recruiting (UNDP, UNFPA, UN Women, NRC…) runs on Oracle Fusion application hosts only, not any oraclecloud.com.
 const ATS_PATTERNS = [/\.fa\.[a-z0-9]+\.oraclecloud\.com$/i];
+// UN Careers lists jobs of every UN entity under un.org; each entity applies or receives mail on its own domain.
+const UN_FAMILY = new Set(['un.org', 'undp.org', 'unicef.org', 'unhcr.org', 'wfp.org', 'who.int', 'ilo.org', 'unesco.org', 'fao.org', 'unep.org', 'unops.org',
+  'unfpa.org', 'unwomen.org', 'iom.int', 'itu.int', 'wipo.int', 'unctad.org', 'uneca.org', 'unescap.org', 'unece.org', 'cepal.org', 'intracen.org',
+  'unido.org', 'ifad.org', 'unaids.org', 'unhabitat.org', 'unrwa.org', 'unodc.org', 'ohchr.org', 'unicc.org', 'unu.edu', 'unitar.org', 'unv.org', 'unfccc.int',
+  'cbd.int', 'wmo.int', 'imo.org', 'icao.int', 'upu.int', 'iaea.org', 'unwto.org', 'untourism.int', 'itcilo.org', 'unssc.org', 'unjspf.org', 'un-habitat.org', 'ctbto.org', 'opcw.org']);
+const sameOrg = (a, b) => a === b || (UN_FAMILY.has(a) && UN_FAMILY.has(b));
 const isAts = (host) => ATS.some((a) => host.endsWith(a)) || ATS_PATTERNS.some((re) => re.test(host));
 
 /**
@@ -50,11 +56,11 @@ export function detectFlags(listing, { linkOk } = {}) {
 
   const orgDomain = listing.organization_domain ? root(listing.organization_domain.replace(/^https?:\/\//, '')) : null;
   const appHost = host(listing.application_url);
-  if (orgDomain && appHost && !isAts(appHost) && root(appHost) !== orgDomain) flags.push('domain_mismatch');
+  if (orgDomain && appHost && !isAts(appHost) && !sameOrg(root(appHost), orgDomain)) flags.push('domain_mismatch');
   if (listing.apply_email) {
     if (FREE_MAIL.test(listing.apply_email) && listing.type === 'job') flags.push('free_email');
     const mailRoot = root(listing.apply_email.split('@')[1]);
-    if (orgDomain && mailRoot && mailRoot !== orgDomain && !FREE_MAIL.test(listing.apply_email)) flags.push('domain_mismatch');
+    if (orgDomain && mailRoot && !sameOrg(mailRoot, orgDomain) && !FREE_MAIL.test(listing.apply_email)) flags.push('domain_mismatch');
   }
   if (listing.type === 'scholarship' && !listing.deadline) flags.push('no_deadline');
   if (linkOk === false) flags.push('broken_link');
