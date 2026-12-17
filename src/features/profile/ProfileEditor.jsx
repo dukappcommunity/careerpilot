@@ -194,22 +194,30 @@ export default function ProfileEditor({ compact = false, onDone, submitLabel = '
         <>
           <Section {...sectionProps('certifications')} summary={summaries.certifications}>
             {certs.fields.map((f, i) => (
-              <div key={f.id} className="form-grid">
-                <input className="input" aria-label="Certification" placeholder="Name" {...register(`certifications.${i}.name`)} />
-                <input className="input" aria-label="Issuer" placeholder="Issuer" {...register(`certifications.${i}.issuer`)} />
-                <input className="input" aria-label="Date" {...ym} {...register(`certifications.${i}.date`, { setValueAs: (v) => v || null })} />
-                <button type="button" className="btn btn-ghost btn-sm" onClick={() => certs.remove(i)}>Remove</button>
-              </div>
+              <fieldset key={f.id} className="pe-item">
+                <legend className="sr-only">Certification {i + 1}</legend>
+                <div className="pe-item__fields">
+                  <div className="pe-item__wide"><Field label="Certification" htmlFor={`cert-${i}-name`} error={errors.certifications?.[i]?.name?.message}><input id={`cert-${i}-name`} className="input" placeholder="e.g. Fundamentals of Digital Marketing" {...register(`certifications.${i}.name`)} /></Field></div>
+                  <Field label="Issued by" htmlFor={`cert-${i}-issuer`}><input id={`cert-${i}-issuer`} className="input" placeholder="e.g. Google" {...register(`certifications.${i}.issuer`)} /></Field>
+                  <Field label="Issued" htmlFor={`cert-${i}-date`} error={errors.certifications?.[i]?.date?.message}><input id={`cert-${i}-date`} className="input" {...ym} {...register(`certifications.${i}.date`, { setValueAs: (v) => v || null })} /></Field>
+                  <Field label="Expires" htmlFor={`cert-${i}-exp`} error={errors.certifications?.[i]?.expires?.message}><input id={`cert-${i}-exp`} className="input" {...ym} placeholder="Never" {...register(`certifications.${i}.expires`, { setValueAs: (v) => v || null })} /></Field>
+                </div>
+                <button type="button" className="btn btn-ghost icon-btn pe-item__remove" aria-label={`Remove certification ${i + 1}`} onClick={() => certs.remove(i)}><Trash2 size={16} /></button>
+              </fieldset>
             ))}
             <AddButton empty={!certs.fields.length} onClick={() => certs.append({ name: '', issuer: null, date: null, expires: null })}>Add a certification</AddButton>
           </Section>
           <Section {...sectionProps('awards')} summary={summaries.awards}>
             {awards.fields.map((f, i) => (
-              <div key={f.id} className="form-grid">
-                <input className="input" aria-label="Award" placeholder="Award" {...register(`awards.${i}.title`)} />
-                <input className="input" aria-label="Year" placeholder="Year" {...register(`awards.${i}.year`)} />
-                <button type="button" className="btn btn-ghost btn-sm" onClick={() => awards.remove(i)}>Remove</button>
-              </div>
+              <fieldset key={f.id} className="pe-item">
+                <legend className="sr-only">Award {i + 1}</legend>
+                <div className="pe-item__fields pe-item__fields--two">
+                  <div className="pe-item__wide"><Field label="Award" htmlFor={`award-${i}-title`} error={errors.awards?.[i]?.title?.message}><input id={`award-${i}-title`} className="input" placeholder="e.g. Employee of the Year" {...register(`awards.${i}.title`)} /></Field></div>
+                  <Field label="Given by" htmlFor={`award-${i}-issuer`}><input id={`award-${i}-issuer`} className="input" placeholder="Organization" {...register(`awards.${i}.issuer`, { setValueAs: (v) => v || null })} /></Field>
+                  <Field label="Year" htmlFor={`award-${i}-year`}><input id={`award-${i}-year`} className="input" placeholder="YYYY" inputMode="numeric" maxLength={4} {...register(`awards.${i}.year`, { setValueAs: (v) => v || null })} /></Field>
+                </div>
+                <button type="button" className="btn btn-ghost icon-btn pe-item__remove" aria-label={`Remove award ${i + 1}`} onClick={() => awards.remove(i)}><Trash2 size={16} /></button>
+              </fieldset>
             ))}
             <AddButton empty={!awards.fields.length} onClick={() => awards.append({ title: '', issuer: null, year: null })}>Add an award</AddButton>
           </Section>
@@ -230,8 +238,13 @@ export default function ProfileEditor({ compact = false, onDone, submitLabel = '
   return (
     <div className="side-by-side">
       <div className="stack-sm" style={{ position: 'sticky', top: 16 }}>
-        <h2 style={{ fontSize: 16 }}>Your original resume</h2>
-        <iframe title="Original resume" src={preview} sandbox="allow-same-origin" />
+        <div className="spread">
+          <h2 style={{ fontSize: 16 }}>Your original resume</h2>
+          <a className="link small" href={preview} target="_blank" rel="noopener noreferrer">Open in a new tab</a>
+        </div>
+        {/* No sandbox: browsers refuse to show PDFs in sandboxed frames. The file is served from the storage domain
+            (a different origin), so it cannot reach this page or the session either way. */}
+        <iframe title="Original resume" src={preview} referrerPolicy="no-referrer" />
       </div>
       {editor}
     </div>
