@@ -2,6 +2,7 @@
 import { Component } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { reportError } from '@/lib/sentry';
+import { isStaleBuildError, reloadForNewBuild } from '@/lib/staleBuild';
 
 export default class PageErrorBoundary extends Component {
   constructor(props) {
@@ -14,6 +15,8 @@ export default class PageErrorBoundary extends Component {
   }
 
   componentDidCatch(error, info) {
+    // An app update replaced the file this page needed: load the new version instead of showing an error.
+    if (isStaleBuildError(error) && reloadForNewBuild()) return;
     // Reported to Sentry when it has loaded (it scrubs personal data first); never shown to the user.
     reportError(error, { componentStack: info?.componentStack });
   }

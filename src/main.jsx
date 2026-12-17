@@ -8,6 +8,7 @@ import '@/styles/app.css';
 import '@/i18n/lazy'; // starts loading i18next after the shell
 import { persistOptions, queryClient } from '@/lib/queryClient';
 import { initSentryWhenIdle } from '@/lib/sentry';
+import { reloadForNewBuild } from '@/lib/staleBuild';
 import { AuthProvider } from '@/hooks/useAuth';
 import App from './App';
 
@@ -27,3 +28,7 @@ createRoot(document.getElementById('root')).render(
 );
 
 initSentryWhenIdle();
+// Vite reports a failed on-demand load (old tab after a deploy) here: reload once to get the new build.
+window.addEventListener('vite:preloadError', (e) => {
+  if (reloadForNewBuild()) e.preventDefault();
+});
