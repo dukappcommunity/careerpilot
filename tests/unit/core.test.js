@@ -89,6 +89,13 @@ describe('scam detection', () => {
   it('flags fees and bank details', () => {
     expect(detectFlags({ type: 'job', description_md: 'Pay a small fee of $50 to register.' })).toContain('fee');
     expect(detectFlags({ type: 'job', description_md: 'Send us your bank account details for payroll.' })).toContain('bank_details');
+    // Employers' own scam warnings are not requests (JumpCloud, Twilio, Salsify on Remote OK).
+    expect(detectFlags({ application_url: 'https://example.org/apply', type: 'job', description_md: 'JumpCloud will never ask for any personal account information, such as credit card details or bank account numbers, during the recruitment process.' })).toEqual([]);
+    expect(detectFlags({ application_url: 'https://example.org/apply', type: 'job', description_md: 'We will never ask for payment, gift cards, cryptocurrency, or banking information.' })).toEqual([]);
+    expect(detectFlags({ application_url: 'https://example.org/apply', type: 'job', description_md: 'Sensitive personal information, such as bank details, will only be requested after a formal offer.' })).toEqual([]);
+    expect(detectFlags({ application_url: 'https://example.org/apply', type: 'scholarship', deadline: '2027-01-01', description_md: 'The Foundation does not charge an application fee at any stage.' })).toEqual([]);
+    // ...but a denial elsewhere does not excuse a real request.
+    expect(detectFlags({ type: 'job', description_md: 'This is not a scam, trust us. Send your bank account details and pay the processing fee to start.' })).toEqual(expect.arrayContaining(['fee', 'bank_details']));
     expect(detectFlags({ type: 'job', description_md: 'There is no application fee.', application_url: 'https://acme.com' })).toEqual([]);
   });
   it('flags domain mismatch but allows ATS hosts', () => {

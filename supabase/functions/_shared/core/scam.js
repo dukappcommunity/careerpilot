@@ -5,6 +5,21 @@ const BANK = /\b(bank\s+(account|details|login)|credit\s+card\s+(number|details)
 const URGENT_MONEY = /\b(guaranteed\s+(job|income|visa)|earn\s+\$?\d{3,}\s*(per|a)\s*(day|hour)|no\s+interview\s+required)\b/i;
 const FREE_MAIL = /@(gmail|yahoo|hotmail|outlook|aol|proton(mail)?|icloud|mail|yandex)\.(com|me|ru|net)$/i;
 
+// Employers' own scam warnings ("we will never ask for bank details or a fee") are not requests.
+const WARNING = /\b(never|will not|won['’]t|do(es)? not|don['’]t|doesn['’]t|at no (point|time|stage))\b[^.!?\n]{0,80}\b(ask|request|charge|require|collect|solicit)|\bonly be (requested|collected|asked for) after\b|\bclear sign of (a )?(scam|fraud)/i;
+/** True when the pattern appears in a sentence that is not a warning or a denial. */
+function asked(re, text) {
+  const g = new RegExp(re.source, re.flags.includes('g') ? re.flags : `${re.flags}g`);
+  for (const m of String(text).matchAll(g)) {
+    const before = text.slice(0, m.index);
+    const start = Math.max(before.search(/[^.!?\n]*$/), 0);
+    const endRel = text.slice(m.index).search(/[.!?\n]/);
+    const sentence = text.slice(start, endRel < 0 ? undefined : m.index + endRel);
+    if (!WARNING.test(sentence)) return true;
+  }
+  return false;
+}
+
 const host = (u) => {
   try {
     return new URL(u).hostname.replace(/^www\./, '').toLowerCase();
@@ -29,8 +44,8 @@ export function detectFlags(listing, { linkOk } = {}) {
   const flags = [];
   const text = [listing.title, listing.description_md, listing.apply_instructions].filter(Boolean).join('\n');
   // "No fee" statements are fine; only flag positive fee requests.
-  if (FEE.test(text) && !/\b(no|free of|without( any)?)\s+(application\s+)?(fee|charge)s?\b/i.test(text)) flags.push('fee');
-  if (BANK.test(text)) flags.push('bank_details');
+  if (asked(FEE, text) && !/\b(no|free of|without( any)?)\s+(application\s+)?(fee|charge)s?\b/i.test(text)) flags.push('fee');
+  if (asked(BANK, text)) flags.push('bank_details');
   if (URGENT_MONEY.test(text)) flags.push('too_good');
 
   const orgDomain = listing.organization_domain ? root(listing.organization_domain.replace(/^https?:\/\//, '')) : null;
